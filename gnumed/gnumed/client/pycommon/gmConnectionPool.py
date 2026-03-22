@@ -860,8 +860,8 @@ class gmConnectionPool(gmBorg.cBorg):
 			)
 		if readonly and pooled:
 			# monkey patch close() for pooled RO connections
-			conn.original_close = conn.close								# type: ignore [attr-defined]
-			conn.close = _raise_exception_on_pooled_ro_conn_close			# typeXX: ignore [assignment]
+			conn.original_close = conn.close											# type: ignore [attr-defined]
+			conn.close = types.MethodType(_raise_exception_on_pooled_ro_conn_close)		# typeXX: ignore [assignment]
 		# set connection properties
 		# - client encoding
 		encoding = 'UTF8'
@@ -941,6 +941,15 @@ class gmConnectionPool(gmBorg.cBorg):
 		conn.readonly = readonly
 		# - assume verbose=True to mean we want debugging in the database, too
 		if verbose or _VERBOSE_PG_LOG:
+			_log.debug('setting client_min_messages to DEBUG1')
+			curs = conn.cursor()
+			try:
+				curs.execute("SET client_min_messages TO debug1")
+			except Exception:
+				_log.exception('cannot set <client_min_messages>')
+			finally:
+				curs.close()
+				conn.commit()
 			_log.debug('enabling <plpgsql.extra_warnings/_errors>')
 			curs = conn.cursor()
 			try:
