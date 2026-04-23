@@ -83,6 +83,7 @@ DEP: removed LibreOffice forms engine
 
 FIX: more robust UI update when quickly scrolling document tree
 FIX: more robust handling of DICOM instance download issues
+FIX: more robust Orthanc DICOM instance parsing
 
 	1.8.23
 
@@ -2393,6 +2394,12 @@ FIX: revoke CREATE from PUBLIC on schema PUBLIC (thanks PG)
 ------------------------------------------------
 # gnumed_v22
 ------------------------------------------------
+
+	22.34
+
+FIX: bootstrapping: chicken-egg-problem with gm-dbo vs groups creation
+FIX: bootstrapping: use pg_roles rather than pg_user b/c of collation dependance
+FIX: gm.transfer_users(): switch from pg_user to pg_roles
 
 	22.33
 
