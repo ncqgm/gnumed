@@ -5,8 +5,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GNUmed\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-14 16:28+0100\n"
-"PO-Revision-Date: 2026-03-14 16:27+0100\n"
+"POT-Creation-Date: 2026-04-28 23:45+0200\n"
+"PO-Revision-Date: 2026-04-26 16:46+0200\n"
 "Last-Translator: Karsten Hilbert <Karsten.Hilbert@gmx.net>\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -91,8 +91,76 @@ msgstr ""
 "Editor für folgenden Dateityp registriert zu sein:\n"
 " [%s]"
 
+msgid ""
+"Hints##tx: notes on substance intake for patient/providers/ourselves in grid "
+"view"
+msgstr "Notizen"
+
 msgid "Translate this or i18n into <en_EN> will not work properly !"
 msgstr "Übersetzen oder Bauchplatscher !"
+
+msgid ""
+"Dear Translator !\n"
+"\n"
+"(You don't need to translate this text. It is intended for translation "
+"guidance only.)\n"
+"\n"
+"Strings to be translated can contain %s and %(keyword)s\n"
+"style placeholders, as well as comments.\n"
+"\n"
+"\n"
+"%(keyword)s-style placeholders:\n"
+"\n"
+"   They can be shuffled around inside the translation as\n"
+"   required by the target language.\n"
+"\n"
+"   If you are absolutely positively sure you know what you\n"
+"   are doing the translation need not necessarily contain\n"
+"   _all_ of the original %(keyword)s placeholders.\n"
+"\n"
+"\n"
+"%s-style placeholders:\n"
+"\n"
+"   They will be replaced in their pre-existing order, and\n"
+"   their number must match between orignal and translation.\n"
+"\n"
+"\n"
+"single-character trigger strings:\n"
+"\n"
+"   Some strings contain runs of a few characters not\n"
+"   resembling a known word. Such strings are used in, for\n"
+"   example, localizing keyboard shortcuts in, say, date/time\n"
+"   input fields, where certain characters trigger generation\n"
+"   of a certain dates (e.g. 't' -> today's date).\n"
+"\n"
+"   In such cases order is important and a comment attached\n"
+"   to the original string should tell you so. You need not\n"
+"   (but can) translate the comment, it will be stripped off\n"
+"   when the string is used in the GUI.\n"
+"\n"
+"\n"
+"per-string translator comments:\n"
+"\n"
+"   Such comments may appear at the end of strings to\n"
+"   translate. They will start off with the indicator\n"
+"   sequence '##tx:'. Anything beyond (and including) the\n"
+"   right-most occurrence of that indicator will be stripped\n"
+"   off during translation. There is no need to translate the\n"
+"   comment itself, the translation may simply omit it.\n"
+"\n"
+"   Whitespace to the left of the indication is treated as\n"
+"   significant. If a string, stripped of its comment,\n"
+"   evaluates to an empty string the original text (including\n"
+"   the comment) is passed back as the translation such that\n"
+"   it will flag the issue right in the frontend.\n"
+"\n"
+"   Such comments may be used to indicate the context of\n"
+"   original strings if they can be translated in different\n"
+"   ways depending on where they are used, eg: the word\n"
+"   'Notes' may need to be translated to 'Notizen',\n"
+"   'Einträge', 'Hinweise', ... depending on which meaning is\n"
+"   contextually correct.\n"
+msgstr ""
 
 msgid "1 Byte"
 msgstr "1 Byte"
@@ -809,17 +877,17 @@ msgstr "Dokumententypen editieren"
 msgid "GFR: ?"
 msgstr "gFR: ?"
 
-msgid "Sort by:"
-msgstr "Sortierung:"
+msgid "Add intake."
+msgstr "Einnahme hinzufügen."
 
-msgid "einlangerstring einlangerstring"
-msgstr ""
+msgid "Edit selected intake."
+msgstr "Die markierte Einnahme bearbeiten."
 
-msgid "Include:"
-msgstr "Einschließen:"
+msgid "Delete selected intake."
+msgstr "Die markierte Einnahme löschen."
 
-msgid "Discontinued"
-msgstr "Beendet"
+msgid "Discontinued ##tx: \"discontinued intakes\""
+msgstr "Beendete"
 
 msgid ""
 "Show discontinued substance intakes ?\n"
@@ -836,19 +904,10 @@ msgstr ""
 "Achtung: dies bezieht sich nicht auf historische Einnahmepläne _aktiver_ "
 "Wirkstoffeinnahmen."
 
-msgid "Add intake."
-msgstr "Einnahme hinzufügen."
-
-msgid "Edit selected intake."
-msgstr "Die markierte Einnahme bearbeiten."
-
-msgid "Delete selected intake."
-msgstr "Die markierte Einnahme löschen."
-
 msgid "Print medication list."
 msgstr "Medikamentenliste drucken."
 
-msgid "℞"
+msgid " ℞ "
 msgstr ""
 
 msgid ""
@@ -862,38 +921,38 @@ msgstr ""
 "- den markierten Einträgen\n"
 "- einer Kopie des letzten Rezepts"
 
-msgid "🛈"
+msgid " 🛈 "
 msgstr ""
 
 msgid "Show in-depth information on the selected substance if available."
 msgstr "Fachinformationen zur markierten Substanz anzeigen, sofern verfügbar."
 
-msgid "🫀"
+msgid " 🫀 "
 msgstr ""
 
 msgid "Cardiological data."
 msgstr "Kardiologische Informationen."
 
-msgid "🫘"
+msgid " 🫘 "
 msgstr ""
 
 msgid ""
 "Handling of drugs / the selected drug in the presence of renal insufficiency."
 msgstr "Vorgehen bei Niereninsuffizienz."
 
-msgid "🫁"
+msgid " 🫁 "
 msgstr ""
 
 msgid "Pulmonary toxicity information."
 msgstr "Pneumologische Informationen."
 
-msgid "🤰"
+msgid " 🤰 "
 msgstr ""
 
 msgid "Embryo toxicity information."
 msgstr "Embryologische Informationen."
 
-msgid "🗘?"
+msgid " 🗘? "
 msgstr ""
 
 msgid ""
@@ -905,14 +964,14 @@ msgstr ""
 "\n"
 "Schließt alle ein, wenn keine markiert sind."
 
-msgid "⚠!"
+msgid " ⚠! "
 msgstr ""
 
 msgid "Discontinue selected intake due to an allergy or intolerance."
 msgstr ""
 "Den gewählten Eintrag wegen einer Allergie oder Unverträglichkeit beenden."
 
-msgid "🖄"
+msgid " 🖄 "
 msgstr ""
 
 msgid "Report an Adverse Drug Reaction."
@@ -1500,14 +1559,15 @@ msgid "Move"
 msgstr "Verschieben"
 
 msgid "Moving narrative to another episode"
-msgstr "Karteieinträge einer anderen Episode zuordnen"
+msgstr "Krankenblatteinträge einer anderen Episode zuordnen"
 
 msgid "Select the episode you want to move the narrative to."
 msgstr ""
-"Wählen Sie die Episode, der die Karteieinträge zugeordnet werden sollen."
+"Wählen Sie die Episode, der die Krankenblatteinträge zugeordnet werden "
+"sollen."
 
 msgid "Move the narrative from the source to the target episode."
-msgstr "Verschiebe die Karteieinträge von der Quell- zur Zielepisode."
+msgstr "Verschiebe die Krankenblatteinträge von der Quell- zur Zielepisode."
 
 msgid "Cancel moving the narrative entries and leave them where they are."
 msgstr "Abbruch des Verschiebens. Die Einträge verbleiben wo sie sind."
@@ -1516,17 +1576,19 @@ msgid "Source episode"
 msgstr "Quellepisode"
 
 msgid "The episode the displayed narrative currently belongs to."
-msgstr "Die Episode, zu der die gezeigten Karteieinträge derzeit gehören."
+msgstr ""
+"Die Episode, zu der die gezeigten Krankenblatteinträge derzeit gehören."
 
 msgid "Target episode"
 msgstr "Zielepisode"
 
 msgid "The episode you want to move the displayed narrative to."
 msgstr ""
-"Die Episode, der die angezeigten Karteieinträge zugeordnet werden sollen."
+"Die Episode, der die angezeigten Krankenblatteinträge zugeordnet werden "
+"sollen."
 
 msgid "Narrative"
-msgstr "Karteieintrag"
+msgstr "Krankenblatteintrag"
 
 msgid "&Active"
 msgstr "&aktiv"
@@ -1697,7 +1759,7 @@ msgid "All"
 msgstr "Alles"
 
 msgid "Refresh display from the patient's chart."
-msgstr "Zeitlinie aus Karteikarte neu aufbauen."
+msgstr "Zeitlinie aus Krankenblatt neu aufbauen."
 
 msgid "Save timeline as images."
 msgstr "Zeitstrahl als Bilder speichern."
@@ -2378,8 +2440,8 @@ msgid ""
 "A short alias identifying the GNUmed user. It is used in the clinical record "
 "among other places."
 msgstr ""
-"Das Kürzel für den GNUmed-Nutzer. Dieses wird unter anderem in der "
-"Karteikarte genutzt."
+"Das Kürzel für den GNUmed-Nutzer. Dieses wird unter anderem im Krankenblatt "
+"genutzt."
 
 msgid "Account"
 msgstr "Konto"
@@ -2643,7 +2705,7 @@ msgid "Select episode under which to archive a copy of the document(s)."
 msgstr "Wählen Sie die Episode, der die Dokumente zugeordnet werden sollen."
 
 msgid "Enter a SOAP note to be put into the chart."
-msgstr "Geben Sie hier eine Verlaufsnotiz für die Kartei ein."
+msgstr "Geben Sie hier eine Verlaufsnotiz für das Krankenblatt ein."
 
 msgid ""
 "Print document(s)\n"
@@ -3425,7 +3487,7 @@ msgid ""
 "notes for it)."
 msgstr ""
 "Das markierte Problem löschen (nur möglich, wenn es dazu keine "
-"Karteieinträge gibt)."
+"Krankenblatteinträge gibt)."
 
 msgid "Enter your SOAP note here."
 msgstr "Geben Sie hier die Verlaufsnotiz ein."
@@ -4053,6 +4115,9 @@ msgstr "Letzte Informationen zum obigen Problem"
 msgid "Active problems"
 msgstr "Aktuelle Probleme"
 
+msgid "Include:"
+msgstr "Einschließen:"
+
 msgid "Schock index"
 msgstr "Schockindex"
 
@@ -4377,8 +4442,7 @@ msgid ""
 "Import [x]-checked entries from incoming area into patient chart as a single "
 "document."
 msgstr ""
-"Die [x]-markierten Einträge als ein Dokument in die Patientenkartei "
-"überführen."
+"Die [x]-markierten Einträge als ein Dokument in das Krankenblatt überführen."
 
 msgid "Clear document property fields."
 msgstr "Felder für Dokumenteneigenschaften leeren."
@@ -4743,6 +4807,9 @@ msgstr "Ziel"
 msgid "Advice"
 msgstr "Hinweis"
 
+msgid "Discontinued"
+msgstr "Beendet"
+
 msgid "Select an existing or type in a new substance."
 msgstr "Wählen Sie eine Substanz oder geben Sie eine neue ein."
 
@@ -4970,30 +5037,30 @@ msgstr ""
 msgid "Removable media"
 msgstr "Entfernbares Medium"
 
-msgid "&Modification"
-msgstr "&Bearbeitung"
-
-msgid "&Event"
-msgstr "&Ereignis"
+msgid "Order by:"
+msgstr "Sortieren nach:"
 
 msgid "Order by start of encounter a chart entry is linked to."
 msgstr "Nach Beginn des APK, zu welchem ein Eintrag gehört, ordnen."
 
+msgid "&Modification"
+msgstr "&Bearbeitung"
+
 msgid "Order by time of most recent edit of each chart entry."
 msgstr "Nach Zeitpunkt der letzten Bearbeitung des jeweiligen Eintrags ordnen."
+
+msgid "&Event"
+msgstr "&Ereignis"
 
 msgid "Order by time documented as actual occurrence of each chart entry."
 msgstr ""
 "Nach Zeitpunkt des eigentlichen Geschehens des jeweiligen Eintrags ordnen."
 
 msgid "Edit the selected chart entry."
-msgstr "Den markierten Karteieintrag bearbeiten."
+msgstr "Den markierten Krankenblatteintrag bearbeiten."
 
 msgid "Delete selected chart entry."
-msgstr "Den markierten Karteieintrag löschen."
-
-msgid "Order by:"
-msgstr "Sortiere anhand von:"
+msgstr "Den markierten Krankenblatteintrag löschen."
 
 msgid "Chec&k"
 msgstr "&Prüfen"
@@ -5616,7 +5683,7 @@ msgid "Form"
 msgstr "Formular"
 
 msgid "Clinical Notes"
-msgstr "Karteieinträge"
+msgstr "Krankenblatteinträge"
 
 msgid "Urgent"
 msgstr "Dringlich"
@@ -5933,13 +6000,25 @@ msgstr ""
 msgid "Research"
 msgstr "Recherche"
 
+msgid "🫀"
+msgstr ""
+
 msgid "Cardiac information relevant to this substance."
 msgstr ""
 "Kardiologische Fachinformationen zeigen, die für die Substanz relevant sind."
 
+msgid "🫘"
+msgstr ""
+
 msgid "Renal insufficiency information related to this substance."
 msgstr ""
 "Nephrologische Fachinformationen zeigen, die für die Substanz relevant sind."
+
+msgid "🫁"
+msgstr ""
+
+msgid "🤰"
+msgstr ""
 
 msgid "Edit staff details"
 msgstr "Mitarbeiterdaten .ändern"
@@ -6298,10 +6377,10 @@ msgid "&Last modification time"
 msgstr "&Letzter Bearbeitungszeitpunkt"
 
 msgid "Show journal ordered by encounter."
-msgstr "Zeige Journal nach APK sortiert."
+msgstr "Krankenjournal nach APK sortieren."
 
 msgid "Show journal ordered by time of last modification."
-msgstr "Karteijournal sortiert nach letztem Bearbeitungszeitpunkt zeigen."
+msgstr "Krankenjournal nach letztem Bearbeitungszeitpunkt sortieren."
 
 msgid "Show search dialog."
 msgstr "Suchfunktion anzeigen."
@@ -6711,8 +6790,8 @@ msgid "units"
 msgstr "Einheiten"
 
 #, python-format
-msgid "Substance: %s %s"
-msgstr "Substanz: %s %s"
+msgid "Substance: %s %s %s"
+msgstr "Substanz: %s %s %s"
 
 #, python-format
 msgid "Regimen: %s"
@@ -6891,12 +6970,15 @@ msgstr "Revision Einnahme: #%(row_ver)s, %(mod_when)s durch %(mod_by)s."
 msgid "Regimen revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
 msgstr "Revision Einnahmeschema: #%(row_ver)s, %(mod_when)s durch %(mod_by)s."
 
-msgid "Inactive"
-msgstr "Inaktive"
+msgid "Ongoing intake"
+msgstr "Derzeitige Einnahme"
+
+msgid "Inactive intake"
+msgstr "Frühere Einnahme"
 
 #, python-format
-msgid "%s intake of \"%s\""
-msgstr "%s Einnahme von \"%s\""
+msgid "%s of \"%s\""
+msgstr "%s von \"%s\""
 
 #, python-format
 msgid "Amount: %s %s"
@@ -7454,7 +7536,7 @@ msgid ""
 msgstr ""
 "Medizinische Probleme: %(problems)s\n"
 "Konsultationen: %(encounters)s\n"
-"Karteieinträge: %(items)s\n"
+"Krankenblatteinträge: %(items)s\n"
 "Medikamente: %(active_drugs)s\n"
 "Dokumente: %(documents)s\n"
 "Testergebnisse: %(results)s\n"
@@ -7858,12 +7940,8 @@ msgid "Inbox message"
 msgstr "Nachricht"
 
 #, python-format
-msgid "                        rev %s (%s) by %s in <%s>"
-msgstr "                        v%s (%s) durch %s in <%s>"
-
-#, python-format
-msgid "Chart entry (%s): %s       [#%s in %s]"
-msgstr "Karteieintrag (%s): %s       [#%s in %s]"
+msgid "                          rev %s (%s) by %s"
+msgstr "                          v%s (%s) durch %s"
 
 #, python-format
 msgid " Modified: %s by %s (%s rev %s)"
@@ -8773,7 +8851,7 @@ msgstr ""
 "Genaue Fehlerbeschreibung in der Logdatei."
 
 msgid "EMR Journal sorted by last modification time\n"
-msgstr "Krankenblatt, sortiert nach letztem Bearbeitungszeitpunkt\n"
+msgstr "Krankenjournal sortiert nach letztem Bearbeitungszeitpunkt\n"
 
 #, python-format
 msgid "Patient: %s (%s), No: %s\n"
@@ -9044,7 +9122,7 @@ msgid "Select one or more codes that apply."
 msgstr "Wählen Sie einen oder mehrere Codes, die zutreffen."
 
 msgid "Select the narrative you are interested in ..."
-msgstr "Wählen Sie die Karteieinträge, die von Interesse sind ..."
+msgstr "Wählen Sie die Krankenblatteinträge, die von Interesse sind ..."
 
 msgid "when"
 msgstr "wann"
@@ -9059,11 +9137,11 @@ msgid "entry"
 msgstr "Eintrag"
 
 msgid "There is no narrative for this episode in this encounter."
-msgstr "Keine Karteieinträge für diese Episode gefunden."
+msgstr "Keine Krankenblatteinträge für diese Episode gefunden."
 
 msgid "Must select episode to move narrative to first."
 msgstr ""
-"Sie müssen erst eine Episode zum Verschieben der Karteieinträge wählen."
+"Sie müssen erst eine Episode zum Verschieben der Krankenblatteinträge wählen."
 
 msgid "Last"
 msgstr "Zuletzt"
@@ -9108,7 +9186,8 @@ msgstr "Editor für Verlaufsnotiz öffnen"
 
 msgid "Cannot save all editors. Some were kept open."
 msgstr ""
-"Kann nicht alle Karteieinträge speichern. Einige Editoren bleiben geöffnet."
+"Kann nicht alle Krankenblatteinträge speichern. Einige Editoren bleiben "
+"geöffnet."
 
 msgid "new problem"
 msgstr "neues Problem"
@@ -9156,7 +9235,7 @@ msgid "Adding a problem"
 msgstr "Ein Problem hinzufügen"
 
 msgid "Cannot delete problem. There is still clinical data recorded for it."
-msgstr "Kann das Problem nicht löschen. Es enthält Karteieinträge."
+msgstr "Kann das Problem nicht löschen. Es enthält Krankenblatteinträge."
 
 #, python-format
 msgid "GNUmed: configuring [%s] (%s plugins)"
@@ -9216,11 +9295,11 @@ msgstr "Ihre ursprüngliche Verlaufsnotiz:"
 
 #, python-format
 msgid ""
-"Original progress note by %s [%s]\n"
-"(will be notified of changes):"
+"Progress note (%s) -- %s (v%s)\n"
+"Author: %s [%s] (will be notified of modifications)"
 msgstr ""
-"Bisherige Verlaufsnotiz von %s [%s]\n"
-"(wird über Änderungen benachrichtigt):"
+"Verlaufsnotiz (%s) -- %s (v%s)\n"
+"Autor: %s [%s] (wird über Änderungen informiert)"
 
 #, python-format
 msgid ""
@@ -9300,7 +9379,7 @@ msgid ""
 "to be unlawful in some jurisdictions.\n"
 msgstr ""
 "Sind Sie absolut sicher, daß Sie diese Verlaufs-\n"
-"notiz aus der Karteikarte löschen möchten ?\n"
+"notiz aus dem Krankenblatt löschen möchten ?\n"
 "\n"
 "Der Eintrag bleibt immer (unsichtbar) im Audit-System\n"
 "erhalten, auch wenn Sie sich für das Löschen entscheiden.\n"
@@ -9416,7 +9495,8 @@ msgid "Who"
 msgstr "Wer"
 
 msgid "No narrative available for this health issue."
-msgstr "Für die gewählte Grunderkrankung sind keine Karteieinträge vorhanden."
+msgstr ""
+"Für die gewählte Grunderkrankung sind keine Krankenblatteinträge vorhanden."
 
 #, python-format
 msgid "Pick the [%s] narrative you want to include in the report."
@@ -9449,13 +9529,13 @@ msgstr "Notizen aus&wählen"
 
 #, python-format
 msgid "Pick [%s] entries from selected health issue"
-msgstr "[%s]-Karteieinträge der markierten Grunderkrankung auswählen"
+msgstr "[%s]-Krankenblatteinträge der markierten Grunderkrankung auswählen"
 
 msgid "No episodes with progress notes found."
 msgstr "Keine Episoden mit Verlaufsnotizen gefunden."
 
 msgid "No narrative available for selected episode."
-msgstr "Für die gewählte Episode sind keine Karteieinträge vorhanden."
+msgstr "Für die gewählte Episode sind keine Krankenblatteinträge vorhanden."
 
 msgid ""
 "\n"
@@ -9470,7 +9550,7 @@ msgstr "Wähle [%s] aus Episoden"
 
 #, python-format
 msgid "Pick [%s] entries from selected episode"
-msgstr "[%s]-Karteieinträge der markierten Episode auswählen"
+msgstr "[%s]-Krankenblatteinträge der markierten Episode auswählen"
 
 msgid ""
 "\n"
@@ -9494,7 +9574,7 @@ msgstr ""
 " Markieren Sie hier die Episoden, über die berichtet werden soll.\n"
 
 msgid "No narrative available for selected episodes."
-msgstr "Keine Karteieinträge für die gewählten Episoden vorhanden."
+msgstr "Keine Krankenblatteinträge für die gewählten Episoden vorhanden."
 
 #, python-format
 msgid ""
@@ -9504,7 +9584,7 @@ msgid ""
 " Now, mark the entries you want to include in your report.\n"
 msgstr ""
 "\n"
-" Dies sind die Karteieinträge (Typ %s) für die ausgewählten Episoden.\n"
+" Dies sind die Krankenblatteinträge (Typ %s) für die ausgewählten Episoden.\n"
 "\n"
 " Markieren Sie die Einträge, die in den Bericht einfließen sollen.\n"
 
@@ -10626,16 +10706,20 @@ msgid ""
 "Enter the shell command with which to start\n"
 "the image editor for visual progress notes.\n"
 "\n"
-"Any \"%(img)s\" included with the arguments\n"
-"will be replaced by the file name of the\n"
-"note template."
+"Any \"%(img)s\" included with the arguments will be\n"
+"replaced by the file name of the note template.\n"
+"\n"
+"If you leave this unset GNUmed will show and store\n"
+"the image but will not detect any modifications."
 msgstr ""
 "Geben Sie die Befehlszeile zum Starten der\n"
 "Bildbearbeitungssoftware für Bildnotizen ein.\n"
 "\n"
-"Jedes \"%(img)s\" in der Befehlszeile wird\n"
-"beim Aufruf von GNUmed durch den Dateinamen\n"
-"der Vorlage ersetzt."
+"Jedes \"%(img)s\" in der Befehlszeile wird beim Aufruf\n"
+"von GNUmed durch den Dateinamen der Vorlage ersetzt.\n"
+"\n"
+"Wenn hier nichts eingestellt wird, wird die Bildnotiz angezeigt\n"
+"und gespeichert, es können aber Änderungen nicht verfolgt werden."
 
 msgid "Choose file to use as template for new visual progress note"
 msgstr "Wählen Sie eine Datei als Vorlage für die neue Bildnotiz"
@@ -10662,60 +10746,14 @@ msgstr "Bildquellen (Scanner, Kameras, usw)"
 msgid "Cannot export visual progress note template for [%s]."
 msgstr "Kann Bildnotiz-Vorlage [%s] nicht exportieren."
 
-msgid "Cannot export visual progress note to file."
-msgstr "Kann Bildnotiz nicht in eine Datei exportieren."
-
-msgid "Editor for visual progress note not configured."
+msgid "Editor for visual progress note left configured."
 msgstr "Kein Editor für Bildnotizen konfiguriert."
 
-#, python-format
-msgid ""
-"There is no editor for visual progress notes defined.\n"
-"Also, there is no editor command defined for the file type\n"
-"\n"
-" [%s].\n"
-"\n"
-"Therefor GNUmed attempted to at least *show* this\n"
-"visual progress note. That failed as well, however:\n"
-"\n"
-"%s"
-msgstr ""
-"Es ist kein Editor für Bildnotizen eingestellt.\n"
-"Es ist auch kein Editor für Dateien folgenden Typs bekannt:\n"
-"\n"
-" [%s]\n"
-"\n"
-"Daher hat GNUmed versucht, die Bildnotiz wenigstens\n"
-"anzuzeigen. Das hat aber auch nicht funktioniert:\n"
-"\n"
-"%s"
+msgid "visual progress notes"
+msgstr "Bildnotizen"
 
-msgid "Editing visual progress note"
-msgstr "Bearbeite Bildnotiz"
-
-#, python-format
-msgid ""
-"There was a problem running the editor\n"
-"\n"
-" [%s] (%s)\n"
-"\n"
-"on the visual progress note.\n"
-"\n"
-"Therefor GNUmed attempted to at least *show* it.\n"
-"That failed as well, however:\n"
-"\n"
-"%s"
-msgstr ""
-"Der Editor für Bildnotizen\n"
-"\n"
-" [%s] (%s)\n"
-"\n"
-"funktionierte nicht.\n"
-"\n"
-"GNUmed versuchte, die Bildnotiz wenigstens anzuzeigen.\n"
-"Das hat aber auch nicht geklappt:\n"
-"\n"
-"%s"
+msgid "Cannot export visual progress note to file."
+msgstr "Kann Bildnotiz nicht in eine Datei exportieren."
 
 #, python-format
 msgid ""
@@ -10734,27 +10772,50 @@ msgstr ""
 msgid "Saving visual progress note"
 msgstr "Speichere Bildnotiz"
 
+#, python-format
 msgid ""
-"You either created a visual progress note from a template\n"
-"in the database (rather than from a file on disk) or you\n"
-"edited an existing visual progress note.\n"
+"There is no editor for visual progress notes defined.\n"
+"Also, there is no editor command defined for image files.\n"
 "\n"
-"The template/original was not modified at all, however.\n"
+"GNUmed attempted to at least *show* this\n"
+"visual progress note. That failed as well:\n"
 "\n"
-"Do you still want to save the unmodified image as a\n"
-"visual progress note into the EMR of the patient ?\n"
+"%s"
 msgstr ""
-"Sie haben diese Bildnotiz entweder aus einer Vorlage aus\n"
-"der Datenbank (anstelle aus einer Datei) erzeugt oder Sie\n"
-"haben eine existierende Bildnotiz bearbeitet.\n"
+"Es ist kein Editor für Bildnotizen eingestellt.\n"
+"Es ist auch kein Editor für Bilder allgemein hinterlegt.\n"
 "\n"
-"Die Vorlage/Vornotiz wurde aber nicht verändert.\n"
+"Daher hat GNUmed versucht, die Bildnotiz wenigstens\n"
+"anzuzeigen. Das hat aber auch nicht funktioniert:\n"
 "\n"
-"Wollen Sie das unveränderte Bild trotzdem als Bildnotiz\n"
-"im Krankenblatt des Patienten speichern ?\n"
+"%s"
 
-msgid "visual progress notes"
-msgstr "Bildnotizen"
+msgid "Editing visual progress note"
+msgstr "Bearbeite Bildnotiz"
+
+#, python-format
+msgid ""
+"There was a problem running the editor\n"
+"\n"
+" [%s]\n"
+"\n"
+"on the visual progress note.\n"
+"\n"
+"GNUmed attempted to at least *show* it.\n"
+"That failed as well:\n"
+"\n"
+"%s"
+msgstr ""
+"Der Editor für Bildnotizen\n"
+"\n"
+" [%s]\n"
+"\n"
+"funktionierte nicht.\n"
+"\n"
+"GNUmed versuchte, die Bildnotiz wenigstens anzuzeigen.\n"
+"Das hat aber auch nicht geklappt:\n"
+"\n"
+"%s"
 
 #, python-format
 msgid " [part 1 of %s]"
@@ -11092,6 +11153,410 @@ msgstr "Ein Wirkstoff, optional mit Stärke, oder ein Arzneiprodukt."
 msgid "Notes for the patient on this substance intake."
 msgstr "Hinweise für den Patienten zur Einnahme dieses Wirkstoffs."
 
+msgid "Authority"
+msgstr "Zuständigkeit"
+
+msgid "Method"
+msgstr "Methode"
+
+msgid "Body part"
+msgstr "Körperteil"
+
+msgid "DICOM field"
+msgstr "DICOM-Feld"
+
+msgid "Show in DICOM viewer"
+msgstr "Bild in DICOM-Betrachter zeigen"
+
+msgid "Show in image viewer"
+msgstr "Bild in Bildbetrachter zeigen"
+
+msgid "Copy to export area"
+msgstr "In Sammelmappe legen"
+
+msgid "Save as DICOM file (.dcm)"
+msgstr "Als DICOM-Datei speichern (.dcm)"
+
+msgid "Save as image file (.png)"
+msgstr "Als Bilddatei speichern (.png)"
+
+msgid "Selected into export area"
+msgstr "Markierte in Sammelmappe"
+
+msgid "ZIP of selected into export area"
+msgstr "Markierte als ZIP in Sammelmappe"
+
+msgid "All into export area"
+msgstr "Alle in Sammelmappe"
+
+msgid "ZIP of all into export area"
+msgstr "ZIP aller in Sammelmappe"
+
+msgid "Save selected"
+msgstr "Markierte speichern"
+
+msgid "Save ZIP of selected"
+msgstr "Markierte als ZIP speichern"
+
+msgid "Save all"
+msgstr "Alle speichern"
+
+msgid "Save ZIP of all"
+msgstr "Alle als ZIP speichern"
+
+msgid "Add file to study (PDF/image)"
+msgstr "Datei (PDF/Bild) der Studie hinzufügen"
+
+msgid "Cannot connect without port (try 8042)."
+msgstr "Kann ohne Port nicht verbinden (versuchen Sie 8042)."
+
+msgid "Invalid port (try 8042)."
+msgstr "Ungültiger Port (versuchen Sie 8042)."
+
+#, python-format
+msgid "Connect to [%s] @ port %s as \"%s\"."
+msgstr "Verbinden mit [%s] @ port %s als \"%s\"."
+
+msgid "Cannot connect to PACS."
+msgstr "Kann keine Verbindung zum PACS herstellen."
+
+#, python-format
+msgid "PACS (Orthanc): \"%s\" (AET \"%s\") [%s]"
+msgstr "PACS (Orthanc): \"%s\" (AET \"%s\") [%s]"
+
+msgid "no SSL"
+msgstr "kein SSL"
+
+msgid "SSL: in use"
+msgstr "SSL: aktiv"
+
+msgid "SSL: NOT in use"
+msgstr "SSL: nicht in Gebrauch"
+
+msgid "Server details:"
+msgstr "Serverdetails:"
+
+msgid "Known PACS IDs:"
+msgstr "Bekannte PACS-IDs:"
+
+#, python-format
+msgid "stored: \"%(value)s\" @ [%(issuer)s]"
+msgstr "gespeichert: \"%(value)s\" @ [%(issuer)s]"
+
+msgid "Patients found in PACS:"
+msgstr "Im PACS gefundene Patienten:"
+
+msgid "PACS: no patients with matching IDs found"
+msgstr "PACS: kein Patient mit passender ID gefunden"
+
+msgid ""
+"PACS: more than one patient with matching IDs found, carefully check studies"
+msgstr ""
+"PACS: mehr als ein Patient mit passender ID gefunden, sorgfältig die Studien "
+"durchsehen"
+
+#, python-format
+msgid "Studies found: %s"
+msgstr "Studien gefunden: %s"
+
+#, python-format
+msgid "%s series%s"
+msgstr "%s Serie(n)%s"
+
+msgid "Series"
+msgstr "Serien"
+
+#, python-format
+msgid "Image %s/%s"
+msgstr "Bild %s/%s"
+
+#, python-format
+msgid ""
+"Cannot show image:\n"
+"%s"
+msgstr ""
+"Kann Bild nicht anzeigen:\n"
+"%s"
+
+msgid "Previewing DICOM image"
+msgstr "Zeige DICOM-Vorschau"
+
+#, python-format
+msgid ""
+"Cannot show in DICOM or image viewer:\n"
+"%s"
+msgstr ""
+"Kann Bild nicht in DICOM- oder Bildbetrachter anzeigen:\n"
+"%s"
+
+msgid "Cannot save image as DICOM file."
+msgstr "Kann Bild nicht im DICOM-Format speichern."
+
+msgid "Saving DICOM image"
+msgstr "Speichere DICOM-Bild"
+
+#, python-format
+msgid "Successfully saved as [%s]."
+msgstr "Erfolgreich gespeichert als [%s]."
+
+msgid "Cannot save image as PNG file."
+msgstr "Kann Bild nicht als PNG-Format speichern."
+
+#, python-format
+msgid "DICOM image of [%s] from Orthanc PACS \"%s\" (AET \"%s\")"
+msgstr "DICOM-Bild zu [%s] aus dem Orthanc-PACS \"%s\" (AET \"%s\")"
+
+msgid "Successfully stored in export area."
+msgstr "Erfolgreich in Sammelmappe gelegt."
+
+msgid "Showing DICOM studies"
+msgstr "DICOM-Studien zeigen"
+
+msgid "Unable to show selected studies."
+msgstr "Kann markierte Studien nicht anzeigen."
+
+msgid "Copying DICOM studies"
+msgstr "DICOM-Studien kopieren"
+
+msgid "Unable to put studies into export area."
+msgstr "Kann markierte Studien nicht in Sammelmappe legen."
+
+#, python-format
+msgid "DICOM studies of [%s] from Orthanc PACS \"%s\" (AET \"%s\") [%s/]"
+msgstr "DICOM-Studien zu [%s] aus dem Orthanc PACS \"%s\" (AET \"%s\") [%s/]"
+
+msgid "Adding DICOM studies to export area"
+msgstr "DICOM-Studien in Sammelmappe legen"
+
+#, python-format
+msgid ""
+"Cannot add the following path to the export area:\n"
+"%s "
+msgstr ""
+"Kann folgendes Verzeichnis nicht in die Sammelmappe legen:\n"
+"%s "
+
+msgid "Unable to put ZIP of studies into export area."
+msgstr "Kann ZIP der markierten Studien nicht in Sammelmappe legen."
+
+msgid "Exporting DICOM studies"
+msgstr "DICOM-Studien exportieren"
+
+#, python-format
+msgid ""
+"The DICOM studies are %s in compressed size.\n"
+"\n"
+"Really move into export area ?"
+msgstr ""
+"Die DICOM-Studien belegen %s (komprimierte Größe).\n"
+"\n"
+"Wirklich in die Sammelmappe legen ?"
+
+#, python-format
+msgid "DICOM studies of [%s] from Orthanc PACS \"%s\" (AET \"%s\")"
+msgstr "DICOM-Studien zu [%s] aus dem Orthanc PACS \"%s\" (AET \"%s\")"
+
+#, python-format
+msgid ""
+"Cannot add the following archive to the export area:\n"
+"%s "
+msgstr ""
+"Kann folgendes Archiv nicht in die Sammelmappe legen:\n"
+"%s "
+
+msgid "Select the directory into which to save the DICOM studies."
+msgstr ""
+"Wählen Sie das Verzeichnis, in welches die Studien gespeichert werden sollen."
+
+msgid "Saving DICOM studies"
+msgstr "Speichere DICOM-Studien"
+
+msgid "Unable to save DICOM studies."
+msgstr "Kann DICOM-Studien nicht speichern."
+
+#, python-format
+msgid "Successfully saved to [%s]."
+msgstr "Erfolgreich gespeichert als [%s]."
+
+msgid "Select the directory into which to save the DICOM studies ZIP."
+msgstr ""
+"Wählen Sie das Verzeichnis, in welches das ZIP-Archiv der Studien "
+"gespeichert werden soll."
+
+msgid "Unable to save DICOM studies as ZIP."
+msgstr "Kann DICOM-Studien nicht als ZIP speichern."
+
+msgid "Adding file to DICOM study"
+msgstr "Ein Datei zu einer DICOM-Studie hinzufügen"
+
+msgid "For adding a file there must be exactly one (1) DICOM study selected."
+msgstr ""
+"Um einer Studie eine Datei hinzuzufügen, muß exakt eine (1) Studie markiert "
+"sein."
+
+msgid "Select file (image or PDF) to add to DICOM study"
+msgstr ""
+"Datei (Bild oder PDF) auswählen, die der Studie hinzugefügt werden soll"
+
+msgid "PDF files"
+msgstr "PDF-Dateien"
+
+#, python-format
+msgid ""
+"Cannot turn file\n"
+"\n"
+" %s\n"
+"\n"
+" into DICOM file."
+msgstr ""
+"Kann Datei\n"
+"\n"
+" %s\n"
+"\n"
+"nicht ins DICOM-Format umwandeln."
+
+#, python-format
+msgid "Successfully uploaded [%s] to Orthanc DICOM server."
+msgstr "[%s] erfolgreich in Orthanc DICOM-Server geladen."
+
+#, python-format
+msgid ""
+"Cannot updload DICOM file\n"
+"\n"
+" %s\n"
+"\n"
+" into Orthanc PACS."
+msgstr ""
+"Kann DICOM-Datei\n"
+"\n"
+" %s\n"
+"\n"
+"nicht ins Orthanc PACS laden."
+
+#, python-format
+msgid "%s image(s)%s"
+msgstr "%s Bild(er)%s"
+
+msgid "Select the directory from which to recursively upload DICOM files."
+msgstr ""
+"Wählen Sie das Verzeichnis, aus welchem DICOM-Dateien rekursiv hochgeladen "
+"werden sollen."
+
+msgid "No files uploaded."
+msgstr "Keine Dateien hochgeladen."
+
+msgid "Uploading DICOM files"
+msgstr "Lade DICOM-Dateien hoch"
+
+msgid "Delete the uploaded DICOM files now ?"
+msgstr "Die hochgeladenen DICOM-Dateien jetzt löschen ?"
+
+msgid ""
+"Some files have not been uploaded.\n"
+"\n"
+"Do you want to delete those DICOM files which *have* been sent to the PACS "
+"successfully ?"
+msgstr ""
+"Einige Dateien wurden nicht hochgeladen.\n"
+"\n"
+"Wollen Sie die _erfolgreich_ hochgeladenen DICOM-Dateien jetzt löschen ?"
+
+msgid ""
+"Information has been added to the PACS for the following patients:\n"
+"\n"
+msgstr ""
+"Für die folgenden Patienten wurden Daten ins PACS geladen:\n"
+"\n"
+
+#, python-format
+msgid "Working on: Orthanc \"%s\" (AET \"%s\" @ %s:%s, Version %s)"
+msgstr "Verbunden mit: Orthanc \"%s\" (AET \"%s\" @ %s:%s, Version %s)"
+
+msgid "Successfully verified DICOM data of patient."
+msgstr "DICOM-Daten dieses Patienten erfolgreich geprüft."
+
+msgid "DICOM data error"
+msgstr "DICOM-Datenfehler"
+
+msgid ""
+"There seems to be a data error in the DICOM files\n"
+"stored in the Orthanc server.\n"
+"\n"
+"Please check the inbox."
+msgstr ""
+"Es scheint einen Datenfehler in den DICOM-Dateien\n"
+"zu geben, die im Orthanc-Server gespeichert sind.\n"
+"\n"
+"Bitte den Posteingang prüfen."
+
+msgid ""
+"Checksum error in DICOM data of this patient.\n"
+"\n"
+msgstr ""
+"Prüfsummenfehler in den DICOM-Daten dieses Patienten.\n"
+"\n"
+
+#, python-format
+msgid ""
+"DICOM server: %s\n"
+"\n"
+msgstr ""
+"DICOM-Server: %s\n"
+"\n"
+
+#, python-format
+msgid ""
+"Orthanc patient ID [%s]\n"
+" %s: [%s]\n"
+msgstr ""
+"Pat-ID in Orthanc [%s]\n"
+" %s: [%s]\n"
+
+msgid "error report"
+msgstr "Fehlerbericht"
+
+msgid "DICOM data corruption"
+msgstr "DICOM-Datenfehler"
+
+msgid "Study date"
+msgstr "Datum der Studie"
+
+msgid "Patient ID (DICOM study)"
+msgstr "Patienten-ID (DICOM)"
+
+msgid "Birth date"
+msgstr "Geburtsdatum"
+
+msgid "Patient UID (Orthanc)"
+msgstr "Patienten-ID (Orthanc)"
+
+msgid "Modifying patient ID"
+msgstr "Patienten-ID bearbeiten"
+
+#, python-format
+msgid ""
+"Really modify %s DICOM studies to have the new patient ID\n"
+"\n"
+" [%s]\n"
+"\n"
+"stored in the Orthanc DICOM server ?"
+msgstr ""
+"Wirklich %s DICOM-Studien so verändern, daß als neue "
+"Patientenidentifikation\n"
+"\n"
+" [%s]\n"
+"\n"
+"im Orthanc DICOM-Server gespeichert wird ?"
+
+msgid ""
+"I was unable to modify all DICOM studies selected.\n"
+"\n"
+"Please refer to the log file."
+msgstr ""
+"GNUmed konnte nicht alle gewählten DICOM-Studien bearbeiten.\n"
+"\n"
+"Näheres ist in der Logdatei zu finden."
+
 msgid "icon_syringe"
 msgstr "icon_syringe"
 
@@ -11113,11 +11578,11 @@ msgstr "&Zusammenfassung"
 msgid "icon_clinical_summary"
 msgstr "icon_clinical_summary"
 
+msgid "Substance##tx: active ingredient"
+msgstr "Wirkstoff"
+
 msgid "Timeframe"
 msgstr "Zeitraum"
-
-msgid "Notes"
-msgstr "Karteieintrag"
 
 #, python-format
 msgid "Patient: %s"
@@ -11144,6 +11609,16 @@ msgstr "Ihre Installation (%s) ist auf dem neuesten Stand."
 msgid "Checking for client updates"
 msgstr "Updates suchen"
 
+msgid "<any user>"
+msgstr "<beliebiger Nutzer>"
+
+#, python-format
+msgid "workplace \"%s\""
+msgstr "Arbeitsplatz \"%s\""
+
+msgid "<any workplace>"
+msgstr "<beliebiger Arbeitsplatz>"
+
 msgid "Deleting option"
 msgstr "Löschen einer Konfigurationseinstellung"
 
@@ -11164,14 +11639,14 @@ msgstr "Alle derzeitigen Einstellungen aus der Datenbank."
 msgid "All configured options"
 msgstr "Alle Einstellungen"
 
+msgid "Option"
+msgstr "Einstellung"
+
 msgid "User"
 msgstr "Nutzer"
 
 msgid "Workplace"
 msgstr "Arbeitsplatz"
-
-msgid "Option"
-msgstr "Einstellung"
 
 msgid "Configuration"
 msgstr "Konfiguration"
@@ -12318,23 +12793,6 @@ msgstr ""
 msgid "Configuring workplace plugins ..."
 msgstr "Konfiguration der GNUmed-Arbeitsplätze ..."
 
-#, python-format
-msgid ""
-"\n"
-"Select the plugin(s) to be loaded the next time\n"
-"the client is restarted under the workplace:\n"
-"\n"
-" [%s]\n"
-msgstr ""
-"\n"
-"Wählen Sie die Module, die beim nächsten Start von GNUmed\n"
-"aktiv sein sollen für den Arbeitsplatz:\n"
-"\n"
-" [%s]\n"
-
-msgid "Plugins"
-msgstr "Module"
-
 msgid "Enter a name for the new workplace !"
 msgstr "Geben Sie dem neuen Arbeitsplatz einen aussagekräftigen Namen !"
 
@@ -13204,14 +13662,14 @@ msgid ""
 msgstr ""
 "%s, %s  [#%s]\n"
 "\n"
-"Diese Karteikarte wurde erst kürzlich bearbeitet:\n"
+"Dieses Krankenblatt wurde erst kürzlich bearbeitet:\n"
 "\n"
 " %s\n"
 "Wollen Sie diese Konsultation fortsetzen ?\n"
 " (wenn nicht, wird eine neue Konsultation begonnen)\n"
 
 msgid "Pulling chart"
-msgstr "Ziehen der Karteikarte"
+msgstr "Ziehen des Krankenblatt"
 
 msgid "Continue recent"
 msgstr "Fortsetzen"
@@ -13844,25 +14302,25 @@ msgid ""
 "\n"
 "Are you sure you want to draw this chart ?"
 msgstr ""
-"Sie haben die Karteikarte eines Mitarbeiters gewählt.\n"
+"Sie haben das Krankenblatt eines Mitarbeiters gewählt.\n"
 "Bei diesen ist der Schutz der Privatsphäre besonders wichtig:\n"
 "\n"
 "  %s, %s\n"
 "\n"
 "Je nach Umständen kann dies beabsichtigt sein.\n"
 "\n"
-"Bedenken Sie, daß alle Karteizugriffe aufgezeichnet\n"
+"Bedenken Sie, daß alle Krankenblattzugriffe aufgezeichnet\n"
 "und daß %s%s über den Zugriff\n"
 "informiert wird, wenn Sie fortfahren.\n"
 "\n"
-"Wollen Sie dennoch diese Kartei aufrufen ?"
+"Wollen Sie dennoch dieses Krankenblatt aufrufen ?"
 
 msgid "Privacy notice"
 msgstr "Datenschutzhinweis"
 
 #, python-format
 msgid "%s: Your chart has been accessed by %s."
-msgstr "%s: Ihre Karteikarte wurde von %s aufgerufen."
+msgstr "%s: Ihr Krankenblatt wurde von %s aufgerufen."
 
 #, python-format
 msgid "%s: Staff member %s has been notified of your chart access."
@@ -13887,7 +14345,7 @@ msgstr ""
 "\n"
 "Der Geburtstag dieser Person ist unbekannt !\n"
 "\n"
-"Sie können trotzdem mit dieser Karteikarte arbeiten,\n"
+"Sie können trotzdem mit diesem Krankenblatt arbeiten,\n"
 "aber GNUmed kann Sie dann bei altersbezogenen\n"
 "Entscheidungen nicht unterstützen.\n"
 
@@ -13990,7 +14448,7 @@ msgstr ""
 "mehrere solcher Editoren gleichzeitig zulassen wollen."
 
 msgid "Save progress note into medical record and close this editor."
-msgstr "Verlaufsnotiz in Kartei abspeichern und Editor schließen."
+msgstr "Verlaufsnotiz in Krankenblatt speichern und Editor schließen."
 
 msgid "Clear this progress note editor."
 msgstr "Editor für Verlaufsnotiz leeren."
@@ -14036,13 +14494,13 @@ msgid "save"
 msgstr "speichern"
 
 msgid "save clinical note in EMR"
-msgstr "Karteieintrag abspeichern"
+msgstr "Krankenblatteintrag abspeichern"
 
 msgid "discard"
 msgstr "verwerfen"
 
 msgid "discard clinical note"
-msgstr "Karteieintrag verwerfen"
+msgstr "Krankenblatteintrag verwerfen"
 
 msgid "clinical progress note"
 msgstr "klinische Verlaufsnotiz"
@@ -14171,14 +14629,6 @@ msgstr "Wählen Sie ein Verzeichnis zur Aufnahme in die Sammelmappe"
 
 msgid "Adding path to export area"
 msgstr "Verzeichnis in die Sammelmappe legen"
-
-#, python-format
-msgid ""
-"Cannot add the following path to the export area:\n"
-"%s "
-msgstr ""
-"Kann folgendes Verzeichnis nicht in die Sammelmappe legen:\n"
-"%s "
 
 msgid "Select the documents to be put into the export area:"
 msgstr "Wählen Sie die Dokumente, die in die Sammelmappe gelegt werden sollen:"
@@ -15316,402 +15766,6 @@ msgstr "Sind Sie sicher, daß das Dokument gelöscht werden soll ?"
 msgid "Deleting document"
 msgstr "Dokument löschen"
 
-msgid "Authority"
-msgstr "Zuständigkeit"
-
-msgid "Method"
-msgstr "Methode"
-
-msgid "Body part"
-msgstr "Körperteil"
-
-msgid "DICOM field"
-msgstr "DICOM-Feld"
-
-msgid "Show in DICOM viewer"
-msgstr "Bild in DICOM-Betrachter zeigen"
-
-msgid "Show in image viewer"
-msgstr "Bild in Bildbetrachter zeigen"
-
-msgid "Copy to export area"
-msgstr "In Sammelmappe legen"
-
-msgid "Save as DICOM file (.dcm)"
-msgstr "Als DICOM-Datei speichern (.dcm)"
-
-msgid "Save as image file (.png)"
-msgstr "Als Bilddatei speichern (.png)"
-
-msgid "Selected into export area"
-msgstr "Markierte in Sammelmappe"
-
-msgid "ZIP of selected into export area"
-msgstr "Markierte als ZIP in Sammelmappe"
-
-msgid "All into export area"
-msgstr "Alle in Sammelmappe"
-
-msgid "ZIP of all into export area"
-msgstr "ZIP aller in Sammelmappe"
-
-msgid "Save selected"
-msgstr "Markierte speichern"
-
-msgid "Save ZIP of selected"
-msgstr "Markierte als ZIP speichern"
-
-msgid "Save all"
-msgstr "Alle speichern"
-
-msgid "Save ZIP of all"
-msgstr "Alle als ZIP speichern"
-
-msgid "Add file to study (PDF/image)"
-msgstr "Datei (PDF/Bild) der Studie hinzufügen"
-
-msgid "Cannot connect without port (try 8042)."
-msgstr "Kann ohne Port nicht verbinden (versuchen Sie 8042)."
-
-msgid "Invalid port (try 8042)."
-msgstr "Ungültiger Port (versuchen Sie 8042)."
-
-#, python-format
-msgid "Connect to [%s] @ port %s as \"%s\"."
-msgstr "Verbinden mit [%s] @ port %s als \"%s\"."
-
-msgid "Cannot connect to PACS."
-msgstr "Kann keine Verbindung zum PACS herstellen."
-
-#, python-format
-msgid "PACS (Orthanc): \"%s\" (AET \"%s\") [%s]"
-msgstr "PACS (Orthanc): \"%s\" (AET \"%s\") [%s]"
-
-msgid "no SSL"
-msgstr "kein SSL"
-
-msgid "SSL: in use"
-msgstr "SSL: aktiv"
-
-msgid "SSL: NOT in use"
-msgstr "SSL: nicht in Gebrauch"
-
-msgid "Server details:"
-msgstr "Serverdetails:"
-
-msgid "Known PACS IDs:"
-msgstr "Bekannte PACS-IDs:"
-
-#, python-format
-msgid "stored: \"%(value)s\" @ [%(issuer)s]"
-msgstr "gespeichert: \"%(value)s\" @ [%(issuer)s]"
-
-msgid "Patients found in PACS:"
-msgstr "Im PACS gefundene Patienten:"
-
-msgid "PACS: no patients with matching IDs found"
-msgstr "PACS: kein Patient mit passender ID gefunden"
-
-msgid ""
-"PACS: more than one patient with matching IDs found, carefully check studies"
-msgstr ""
-"PACS: mehr als ein Patient mit passender ID gefunden, sorgfältig die Studien "
-"durchsehen"
-
-#, python-format
-msgid "Studies found: %s"
-msgstr "Studien gefunden: %s"
-
-#, python-format
-msgid "%s series%s"
-msgstr "%s Serie(n)%s"
-
-msgid "Series"
-msgstr "Serien"
-
-#, python-format
-msgid "Image %s/%s"
-msgstr "Bild %s/%s"
-
-#, python-format
-msgid ""
-"Cannot show image:\n"
-"%s"
-msgstr ""
-"Kann Bild nicht anzeigen:\n"
-"%s"
-
-msgid "Previewing DICOM image"
-msgstr "Zeige DICOM-Vorschau"
-
-#, python-format
-msgid ""
-"Cannot show in DICOM or image viewer:\n"
-"%s"
-msgstr ""
-"Kann Bild nicht in DICOM- oder Bildbetrachter anzeigen:\n"
-"%s"
-
-msgid "Cannot save image as DICOM file."
-msgstr "Kann Bild nicht im DICOM-Format speichern."
-
-msgid "Saving DICOM image"
-msgstr "Speichere DICOM-Bild"
-
-#, python-format
-msgid "Successfully saved as [%s]."
-msgstr "Erfolgreich gespeichert als [%s]."
-
-msgid "Cannot save image as PNG file."
-msgstr "Kann Bild nicht als PNG-Format speichern."
-
-#, python-format
-msgid "DICOM image of [%s] from Orthanc PACS \"%s\" (AET \"%s\")"
-msgstr "DICOM-Bild zu [%s] aus dem Orthanc-PACS \"%s\" (AET \"%s\")"
-
-msgid "Successfully stored in export area."
-msgstr "Erfolgreich in Sammelmappe gelegt."
-
-msgid "Showing DICOM studies"
-msgstr "DICOM-Studien zeigen"
-
-msgid "Unable to show selected studies."
-msgstr "Kann markierte Studien nicht anzeigen."
-
-msgid "Copying DICOM studies"
-msgstr "DICOM-Studien kopieren"
-
-msgid "Unable to put studies into export area."
-msgstr "Kann markierte Studien nicht in Sammelmappe legen."
-
-#, python-format
-msgid "DICOM studies of [%s] from Orthanc PACS \"%s\" (AET \"%s\") [%s/]"
-msgstr "DICOM-Studien zu [%s] aus dem Orthanc PACS \"%s\" (AET \"%s\") [%s/]"
-
-msgid "Adding DICOM studies to export area"
-msgstr "DICOM-Studien in Sammelmappe legen"
-
-msgid "Unable to put ZIP of studies into export area."
-msgstr "Kann ZIP der markierten Studien nicht in Sammelmappe legen."
-
-msgid "Exporting DICOM studies"
-msgstr "DICOM-Studien exportieren"
-
-#, python-format
-msgid ""
-"The DICOM studies are %s in compressed size.\n"
-"\n"
-"Really move into export area ?"
-msgstr ""
-"Die DICOM-Studien belegen %s (komprimierte Größe).\n"
-"\n"
-"Wirklich in die Sammelmappe legen ?"
-
-#, python-format
-msgid "DICOM studies of [%s] from Orthanc PACS \"%s\" (AET \"%s\")"
-msgstr "DICOM-Studien zu [%s] aus dem Orthanc PACS \"%s\" (AET \"%s\")"
-
-#, python-format
-msgid ""
-"Cannot add the following archive to the export area:\n"
-"%s "
-msgstr ""
-"Kann folgendes Archiv nicht in die Sammelmappe legen:\n"
-"%s "
-
-msgid "Select the directory into which to save the DICOM studies."
-msgstr ""
-"Wählen Sie das Verzeichnis, in welches die Studien gespeichert werden sollen."
-
-msgid "Saving DICOM studies"
-msgstr "Speichere DICOM-Studien"
-
-msgid "Unable to save DICOM studies."
-msgstr "Kann DICOM-Studien nicht speichern."
-
-#, python-format
-msgid "Successfully saved to [%s]."
-msgstr "Erfolgreich gespeichert als [%s]."
-
-msgid "Select the directory into which to save the DICOM studies ZIP."
-msgstr ""
-"Wählen Sie das Verzeichnis, in welches das ZIP-Archiv der Studien "
-"gespeichert werden soll."
-
-msgid "Unable to save DICOM studies as ZIP."
-msgstr "Kann DICOM-Studien nicht als ZIP speichern."
-
-msgid "Adding file to DICOM study"
-msgstr "Ein Datei zu einer DICOM-Studie hinzufügen"
-
-msgid "For adding a file there must be exactly one (1) DICOM study selected."
-msgstr ""
-"Um einer Studie eine Datei hinzuzufügen, muß exakt eine (1) Studie markiert "
-"sein."
-
-msgid "Select file (image or PDF) to add to DICOM study"
-msgstr ""
-"Datei (Bild oder PDF) auswählen, die der Studie hinzugefügt werden soll"
-
-msgid "PDF files"
-msgstr "PDF-Dateien"
-
-#, python-format
-msgid ""
-"Cannot turn file\n"
-"\n"
-" %s\n"
-"\n"
-" into DICOM file."
-msgstr ""
-"Kann Datei\n"
-"\n"
-" %s\n"
-"\n"
-"nicht ins DICOM-Format umwandeln."
-
-#, python-format
-msgid "Successfully uploaded [%s] to Orthanc DICOM server."
-msgstr "[%s] erfolgreich in Orthanc DICOM-Server geladen."
-
-#, python-format
-msgid ""
-"Cannot updload DICOM file\n"
-"\n"
-" %s\n"
-"\n"
-" into Orthanc PACS."
-msgstr ""
-"Kann DICOM-Datei\n"
-"\n"
-" %s\n"
-"\n"
-"nicht ins Orthanc PACS laden."
-
-#, python-format
-msgid "%s image(s)%s"
-msgstr "%s Bild(er)%s"
-
-msgid "Select the directory from which to recursively upload DICOM files."
-msgstr ""
-"Wählen Sie das Verzeichnis, aus welchem DICOM-Dateien rekursiv hochgeladen "
-"werden sollen."
-
-msgid "No files uploaded."
-msgstr "Keine Dateien hochgeladen."
-
-msgid "Uploading DICOM files"
-msgstr "Lade DICOM-Dateien hoch"
-
-msgid "Delete the uploaded DICOM files now ?"
-msgstr "Die hochgeladenen DICOM-Dateien jetzt löschen ?"
-
-msgid ""
-"Some files have not been uploaded.\n"
-"\n"
-"Do you want to delete those DICOM files which *have* been sent to the PACS "
-"successfully ?"
-msgstr ""
-"Einige Dateien wurden nicht hochgeladen.\n"
-"\n"
-"Wollen Sie die _erfolgreich_ hochgeladenen DICOM-Dateien jetzt löschen ?"
-
-msgid ""
-"Information has been added to the PACS for the following patients:\n"
-"\n"
-msgstr ""
-"Für die folgenden Patienten wurden Daten ins PACS geladen:\n"
-"\n"
-
-#, python-format
-msgid "Working on: Orthanc \"%s\" (AET \"%s\" @ %s:%s, Version %s)"
-msgstr "Verbunden mit: Orthanc \"%s\" (AET \"%s\" @ %s:%s, Version %s)"
-
-msgid "Successfully verified DICOM data of patient."
-msgstr "DICOM-Daten dieses Patienten erfolgreich geprüft."
-
-msgid "DICOM data error"
-msgstr "DICOM-Datenfehler"
-
-msgid ""
-"There seems to be a data error in the DICOM files\n"
-"stored in the Orthanc server.\n"
-"\n"
-"Please check the inbox."
-msgstr ""
-"Es scheint einen Datenfehler in den DICOM-Dateien\n"
-"zu geben, die im Orthanc-Server gespeichert sind.\n"
-"\n"
-"Bitte den Posteingang prüfen."
-
-msgid ""
-"Checksum error in DICOM data of this patient.\n"
-"\n"
-msgstr ""
-"Prüfsummenfehler in den DICOM-Daten dieses Patienten.\n"
-"\n"
-
-#, python-format
-msgid ""
-"DICOM server: %s\n"
-"\n"
-msgstr ""
-"DICOM-Server: %s\n"
-"\n"
-
-#, python-format
-msgid ""
-"Orthanc patient ID [%s]\n"
-" %s: [%s]\n"
-msgstr ""
-"Pat-ID in Orthanc [%s]\n"
-" %s: [%s]\n"
-
-msgid "error report"
-msgstr "Fehlerbericht"
-
-msgid "DICOM data corruption"
-msgstr "DICOM-Datenfehler"
-
-msgid "Study date"
-msgstr "Datum der Studie"
-
-msgid "Patient ID (DICOM study)"
-msgstr "Patienten-ID (DICOM)"
-
-msgid "Birth date"
-msgstr "Geburtsdatum"
-
-msgid "Patient UID (Orthanc)"
-msgstr "Patienten-ID (Orthanc)"
-
-msgid "Modifying patient ID"
-msgstr "Patienten-ID bearbeiten"
-
-#, python-format
-msgid ""
-"Really modify %s DICOM studies to have the new patient ID\n"
-"\n"
-" [%s]\n"
-"\n"
-"stored in the Orthanc DICOM server ?"
-msgstr ""
-"Wirklich %s DICOM-Studien so verändern, daß als neue "
-"Patientenidentifikation\n"
-"\n"
-" [%s]\n"
-"\n"
-"im Orthanc DICOM-Server gespeichert wird ?"
-
-msgid ""
-"I was unable to modify all DICOM studies selected.\n"
-"\n"
-"Please refer to the log file."
-msgstr ""
-"GNUmed konnte nicht alle gewählten DICOM-Studien bearbeiten.\n"
-"\n"
-"Näheres ist in der Logdatei zu finden."
-
 #, python-format
 msgid "You are logged in as %s%s.%s (%s). DB account <%s>."
 msgstr "Sie sind als %s%s.%s (%s) angemeldet. Datenbankkonto <%s>."
@@ -15880,7 +15934,7 @@ msgstr "ABDT-Felder"
 
 msgid "Configure SOAP editor - individual SOAP fields vs text editor like"
 msgstr ""
-"Kartei-Editor konfigurieren - einzelne Felder oder a la Textverarbeitung"
+"Krankenblatt-Editor konfigurieren - einzelne Felder oder wie Textverarbeitung"
 
 msgid "Progress notes handling ..."
 msgstr "Management Verlaufsnotizen ..."
@@ -17045,7 +17099,7 @@ msgstr ""
 "Patienten mehrere Masken für neue, unzugeordnete\n"
 "Episoden gleichzeitig zulassen ?\n"
 "\n"
-"Dies kann besonders beim Schreiben von Karteieinträgen zu\n"
+"Dies kann besonders beim Schreiben von Krankenblatteinträgen zu\n"
 "ganz neuen Patienten nützlich sein, die ja oft mit einer\n"
 "Vielzahl von Problemen vorstellig werden."
 
@@ -17078,7 +17132,7 @@ msgid ""
 "all SOAP categories which can then be set per line\n"
 "of input ?"
 msgstr ""
-"Soll GNUmed bei der Bearbeitung von Karteieinträgen\n"
+"Soll GNUmed bei der Bearbeitung von Krankenblatteinträgen\n"
 "je ein Feld für jede der ABDT-Kategorien zeigen oder\n"
 "soll ein gemeinsames Feld, ähnlich einer Textverar-\n"
 "beitung für alle ABDT-Kategorien gemeinsam genutzt\n"
@@ -17223,7 +17277,7 @@ msgid ""
 "set this option to an improbable value.\n"
 msgstr ""
 "Sobald ein Patient aktiviert wird, prüft GNUmed\n"
-"die Karteikarte auf APK ohne jegliche Einträge.\n"
+"das Krankenblatt auf APK ohne jegliche Einträge.\n"
 "\n"
 "Diejenigen davon, die älter als der hier gesetzte\n"
 "Wert sind, werden aus der Karteikarte gelöscht.\n"
@@ -17971,7 +18025,7 @@ msgid ""
 "\n"
 "[%s]\n"
 "\n"
-"It may be prudent to edit (before deletion) the details\n"
+"It may be prudent to edit - before deletion - the details\n"
 "of this substance intake entry so as to leave behind\n"
 "some indication of why it was deleted.\n"
 msgstr ""
@@ -19481,7 +19535,7 @@ msgstr ""
 " \"%s\"\n"
 
 msgid "Cannot delete episode. There is still clinical data recorded for it."
-msgstr "Kann die Episode nicht löschen. Sie enthält noch Karteieinträge."
+msgstr "Kann die Episode nicht löschen. Sie enthält noch Krankenblatteinträge."
 
 msgid "ongoing episode"
 msgstr "offene Episode"
@@ -19524,7 +19578,8 @@ msgstr ""
 msgid ""
 "Cannot delete health issue. There is still clinical data recorded for it."
 msgstr ""
-"Kann die Grunderkrankung nicht löschen. Sie enthält noch Karteieinträge."
+"Kann die Grunderkrankung nicht löschen. Sie enthält noch "
+"Krankenblatteinträge."
 
 msgid ""
 "*** CONFIDENTIAL ***\n"
@@ -19556,46 +19611,10 @@ msgid "&New notes %s"
 msgstr "Neue &Einträge %s"
 
 msgid "Find text in EMR Journal"
-msgstr "Finde Text im Krankenblatt"
+msgstr "Finde Text im Krankenjournal"
 
 msgid "Happened"
 msgstr "Passiert"
-
-msgid "Who / When"
-msgstr "Wer / Wann"
-
-#, python-format
-msgid ""
-"Chart entry: %s       [#%s in %s]\n"
-" Modified: %s by %s (%s rev %s)\n"
-"\n"
-"Health issue: %s%s\n"
-"Episode: %s%s\n"
-"Encounter: %s%s"
-msgstr ""
-"Karteieintrag: %s       [#%s in %s]\n"
-" Modifiziert: %s von %s (%s Rev %s)\n"
-"\n"
-"Grunderkrankung: %s%s\n"
-"Episode: %s%s\n"
-"APK: %s%s"
-
-#, python-format
-msgid ""
-"%s\n"
-"\n"
-"                        rev %s (%s) by %s in <%s>"
-msgstr ""
-"%s\n"
-"\n"
-"                        Rev %s (%s) von %s in <%s>"
-
-#, python-format
-msgid ""
-"%s\n"
-"%s\n"
-"%s"
-msgstr ""
 
 msgid "Editing tag"
 msgstr "Symbol bearbeiten"
@@ -19731,7 +19750,7 @@ msgid ""
 "\n"
 "%s\n"
 msgstr ""
-"Sind Sie sicher, daß Sie die folgende Patientenkartei\n"
+"Sind Sie sicher, daß Sie die folgende Patientenakte\n"
 "wirklich und tatsächlich deaktivieren wollen ?\n"
 "\n"
 " %s %s %s\n"
@@ -20439,7 +20458,7 @@ msgid "loading plugin <%s>"
 msgstr "lade Modul <%s>"
 
 msgid "EMR TL"
-msgstr "Kartei-Strahl"
+msgstr "PA: Zeitstrahl"
 
 msgid "EMR: T&imeline"
 msgstr "Krankenblatt: &Zeitstrahl"
@@ -20463,10 +20482,10 @@ msgid "&SimpleNotes"
 msgstr "&EinfachKartei"
 
 msgid "EMR Tree"
-msgstr "Krankenblattbaum"
+msgstr "PA: Baum"
 
 msgid "EMR: &Tree"
-msgstr "Kartei: &Baum"
+msgstr "Krankenblatt: &Baum"
 
 msgid "Print Manager"
 msgstr "Druckcenter"
@@ -20475,7 +20494,7 @@ msgid "&Print Manager"
 msgstr "&Druckcenter"
 
 msgid "EMR List"
-msgstr "Kartei-Liste"
+msgstr "PA: Liste"
 
 msgid "EMR: &List Journal"
 msgstr "Krankenblatt: &Liste"
@@ -20520,7 +20539,7 @@ msgid "User &manual (local)"
 msgstr "&Handbuch (lokal)"
 
 msgid "EMR Text"
-msgstr "Kartei-Text"
+msgstr "PA: Journal"
 
 msgid "EMR: Te&xt Journal"
 msgstr "Krankenblatt: &Journal"
@@ -20621,8 +20640,11 @@ msgstr "Verlaufsnotizen (Sash)"
 msgid "progress notes"
 msgstr "Verlaufsnotizen"
 
+msgid "Notes"
+msgstr "PA: Editor"
+
 msgid "&Notes"
-msgstr "Kartei: &Editor"
+msgstr "Krankenblatt: &Editor"
 
 msgid "Billing"
 msgstr "Abrechnung"
@@ -20673,6 +20695,85 @@ msgstr "Abbrechen"
 
 msgid "Abort and do NOT connect to GNUmed."
 msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
+
+#, python-format
+#~ msgid "Chart entry (%s): %s       [#%s in %s]"
+#~ msgstr "Krankenblatteintrag (%s): %s       [#%s in %s]"
+
+#~ msgid "Who / When"
+#~ msgstr "Wer / Wann"
+
+#, python-format
+#~ msgid ""
+#~ "Chart entry: %s       [#%s in %s]\n"
+#~ " Modified: %s by %s (%s rev %s)\n"
+#~ "\n"
+#~ "Health issue: %s%s\n"
+#~ "Episode: %s%s\n"
+#~ "Encounter: %s%s"
+#~ msgstr ""
+#~ "Krankenblatteintrag: %s       [#%s in %s]\n"
+#~ " Modifiziert: %s von %s (%s Rev %s)\n"
+#~ "\n"
+#~ "Grunderkrankung: %s%s\n"
+#~ "Episode: %s%s\n"
+#~ "APK: %s%s"
+
+#, python-format
+#~ msgid ""
+#~ "%s\n"
+#~ "\n"
+#~ "                        rev %s (%s) by %s in <%s>"
+#~ msgstr ""
+#~ "%s\n"
+#~ "\n"
+#~ "                        Rev %s (%s) von %s in <%s>"
+
+#~ msgid "Sort by:"
+#~ msgstr "Sortierung:"
+
+#~ msgid "Inactive"
+#~ msgstr "Inaktive"
+
+#, python-format
+#~ msgid "%s intake of \"%s\""
+#~ msgstr "%s Einnahme von \"%s\""
+
+#~ msgid ""
+#~ "You either created a visual progress note from a template\n"
+#~ "in the database (rather than from a file on disk) or you\n"
+#~ "edited an existing visual progress note.\n"
+#~ "\n"
+#~ "The template/original was not modified at all, however.\n"
+#~ "\n"
+#~ "Do you still want to save the unmodified image as a\n"
+#~ "visual progress note into the EMR of the patient ?\n"
+#~ msgstr ""
+#~ "Sie haben diese Bildnotiz entweder aus einer Vorlage aus\n"
+#~ "der Datenbank (anstelle aus einer Datei) erzeugt oder Sie\n"
+#~ "haben eine existierende Bildnotiz bearbeitet.\n"
+#~ "\n"
+#~ "Die Vorlage/Vornotiz wurde aber nicht verändert.\n"
+#~ "\n"
+#~ "Wollen Sie das unveränderte Bild trotzdem als Bildnotiz\n"
+#~ "im Krankenblatt des Patienten speichern ?\n"
+
+#, python-format
+#~ msgid ""
+#~ "\n"
+#~ "Select the plugin(s) to be loaded the next time\n"
+#~ "the client is restarted under the workplace:\n"
+#~ "\n"
+#~ " [%s]\n"
+#~ msgstr ""
+#~ "\n"
+#~ "Wählen Sie die Module, die beim nächsten Start von GNUmed\n"
+#~ "aktiv sein sollen für den Arbeitsplatz:\n"
+#~ "\n"
+#~ " [%s]\n"
+
+#~ msgid "Plugins"
+#~ msgstr "Module"
 
 #~ msgid "Whole Timeline"
 #~ msgstr "Ganze Zeitlinie"
@@ -22518,7 +22619,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgstr "Ergebnistage: %s"
 
 #~ msgid "save entry into medical record"
-#~ msgstr "Daten in Kartei abspeichern"
+#~ msgstr "Daten in Krankenblatt abspeichern"
 
 #~ msgid "Reset"
 #~ msgstr "Zurücksetzen"
@@ -22732,7 +22833,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgstr "Verarbeite vorbereitete HL7-Daten."
 
 #~ msgid "Import HL7 data into patient chart"
-#~ msgstr "Importiere HL7-Daten in die Karteikarte"
+#~ msgstr "Importiere HL7-Daten in das Krankenblatt"
 
 #~ msgid "Export to &file"
 #~ msgstr "In &Datei exportieren"
@@ -23032,9 +23133,6 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgstr ""
 #~ "Schützt\n"
 #~ "vor"
-
-#~ msgid "Inactive vaccine"
-#~ msgstr "Totimpfstoff"
 
 #~ msgid "indication"
 #~ msgstr "Indikation"
@@ -24022,13 +24120,14 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ "nicht ins DICOM-Format umwandeln."
 
 #~ msgid "No EMR data loaded."
-#~ msgstr "Keine Karteieinträge geladen."
+#~ msgstr "Keine Krankenblatteinträge geladen."
 
 #~ msgid "EMR text dump"
 #~ msgstr "Textauszug der Kartei"
 
 #~ msgid "Currently there is no active patient. Cannot retrieve EMR text."
-#~ msgstr "Derzeit kein Patient aktiviert. Kann keine Karteieinträge laden."
+#~ msgstr ""
+#~ "Derzeit kein Patient aktiviert. Kann keine Krankenblatteinträge laden."
 
 #~ msgid "No matching drug found."
 #~ msgstr "Keine passenden Medikamente gefunden."
@@ -25905,7 +26004,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ "\n"
 #~ "Are you sure you want to draw this chart ?"
 #~ msgstr ""
-#~ "Sie haben die Karteikarte eines Mitarbeiters gewählt.\n"
+#~ "Sie haben das Krankenblatt eines Mitarbeiters gewählt.\n"
 #~ "Bei diesen ist der Schutz der Privatsphäre besonders wichtig:\n"
 #~ "\n"
 #~ "  %s, %s\n"
@@ -25916,7 +26015,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ "und daß %s%s über den Zugriff\n"
 #~ "informiert wird, wenn Sie fortfahren.\n"
 #~ "\n"
-#~ "Wollen Sie dennoch diese Kartei aufrufen ?"
+#~ "Wollen Sie dennoch dieses Krankenblatt aufrufen ?"
 
 #~ msgid ""
 #~ "There is no chart for the following person yet:\n"
@@ -26094,7 +26193,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgstr "kopieren"
 
 #~ msgid "Cannot load clinical narrative. No active patient."
-#~ msgstr "Kann Karteieinträge nicht laden. Kein Patient aktiv."
+#~ msgstr "Kann Krankenblatteinträge nicht laden. Kein Patient aktiv."
 
 #~ msgid ""
 #~ "There was a problem printing.\n"
@@ -27622,7 +27721,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgstr "soap_Vw"
 
 #~ msgid "Most Recent Related Notes"
-#~ msgstr "Letzte Karteieinträge zum Problem"
+#~ msgstr "Letzte Krankenblatteinträge zum Problem"
 
 #~ msgid "&Notelet"
 #~ msgstr "&Eintrag"
@@ -27786,9 +27885,6 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgid "normal"
 #~ msgstr "normal"
 
-#~ msgid "Workplaces"
-#~ msgstr "Arbeitsplätze"
-
 #~ msgid "GNUmed: Starting up ..."
 #~ msgstr "GNUmedL: Starte ..."
 
@@ -27805,7 +27901,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgstr "xDT-Feld"
 
 #~ msgid "Today's Notes"
-#~ msgstr "Heutige Karteieinträge"
+#~ msgstr "Heutige Krankenblatteinträge"
 
 #~ msgid "Open a new progress note editor."
 #~ msgstr "Einen neuen Editor für eine Verlaufsnotiz öffnen."
@@ -28282,7 +28378,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ " \"%s\"\n"
 #~ "Please select the episode you want to move them to:"
 #~ msgstr ""
-#~ "Die Karteieinträge dieser APK waren folgender Episode zugeordnet:\n"
+#~ "Die Krankenblatteinträge dieser APK waren folgender Episode zugeordnet:\n"
 #~ "\"%s\"\n"
 #~ "Bitte die Episode wählen, zu der die Einträge verschoben werden sollen:"
 
@@ -28912,7 +29008,7 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ "%s"
 
 #~ msgid "save focussed progress note into medical record"
-#~ msgstr "aktivierte Verlaufsnotiz in Kartei abspeichern"
+#~ msgstr "aktivierte Verlaufsnotiz in Krankenblatt abspeichern"
 
 #~ msgid "close focussed progress note"
 #~ msgstr "gewählte Verlaufsnotiz schließen"

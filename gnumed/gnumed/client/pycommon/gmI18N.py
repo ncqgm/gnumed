@@ -73,7 +73,7 @@ if __name__ == "__main__":
 	del _
 	from Gnumed.pycommon import gmI18N
 	gmI18N.activate_locale()
-	gmI18N.install_domain()
+	gmI18N.install_domain(domain = 'gnumed', prefer_local_catalog = True)
 """
 #===========================================================================
 # SPDX-License-Identifier: GPL-2.0-or-later
@@ -100,6 +100,8 @@ if __name__ == "__main__":
 
 system_locale = ''
 system_locale_level = {}
+
+TRANSLATOR_COMMENT_INDICATOR = r'##tx:'
 
 _translate_via_gettext = lambda x:x
 _substitutes_regex = regex.compile(r'%\(.+?\)s')
@@ -254,30 +256,61 @@ def __log_locale_settings(message=None):
 	__log_nl_langinfo(loc_enc)
 
 #---------------------------------------------------------------------------
+def __decomment_string(term:str) -> str:
+	"""Remove translator comment (%s) from string.""" % TRANSLATOR_COMMENT_INDICATOR
+	decommented = term.rsplit(sep = TRANSLATOR_COMMENT_INDICATOR, maxsplit = 1)[0]
+	if decommented.strip():
+		return decommented
+
+	_log.debug('string >>>%s<<< decomments to empty, returning full string', term)
+	return term
+
+#---------------------------------------------------------------------------
 def _translate_safely(term):
 	"""This wraps _().
 
-	It protects against translation errors such as a different number of "%s".
-	"""
-	translation = _translate_via_gettext(term)
+	It protects against translation errors such as a different number of "%%s".
 
+	It also removes trailing translator comments starting with %(ind)s:
+
+		'string to translate   ##tx: a free comment for translators, such as a hint regarding the intended meaning in-context'
+
+	GNUmed will strip trailing characters, starting with the
+	rightmost occurrence of '%(ind)s', up until the right-hand
+	end of the string. Note that whitespace trailing the
+	to-be-translated string is treated as significant:
+
+		"Note (%(ind)s):  %(ind)s to mean <clinical note>, or <EMR entry>, not <indication> or <hint>"
+
+		-> "Note (%(ind)s):  " -> looked up for translation
+
+	In case stripping leads to an emtpy string the original
+	string is returned such that the translation issue will
+	show up in in the GUI.
+	""" % {'ind': TRANSLATOR_COMMENT_INDICATOR}
+	term_decommented = __decomment_string(term)
+	trans = _translate_via_gettext(term)
+	trans_decommented = __decomment_string(trans)
 	# different number of %s substitutes ?
-	if translation.count('%s') != term.count('%s'):
+	if trans_decommented.count('%s') != term_decommented.count('%s'):
 		_log.error('count("%s") mismatch, returning untranslated string')
 		_log.error('original   : %s', term)
-		_log.error('translation: %s', translation)
-		return term
+		_log.error('original   : %s (decommented)', term_decommented)
+		_log.error('translation: %s', trans)
+		_log.error('translation: %s (decommented)', trans_decommented)
+		return term_decommented
 
-	substitution_keys_in_original = set(_substitutes_regex.findall(term))
-	substitution_keys_in_translation = set(_substitutes_regex.findall(translation))
-
+	substitution_keys_in_original = set(_substitutes_regex.findall(term_decommented))
+	substitution_keys_in_translation = set(_substitutes_regex.findall(trans_decommented))
 	if not substitution_keys_in_translation.issubset(substitution_keys_in_original):
 		_log.error('"%(...)s" keys in translation not a subset of keys in original, returning untranslated string')
 		_log.error('original   : %s', term)
-		_log.error('translation: %s', translation)
-		return term
+		_log.error('original   : %s (decommented)', term_decommented)
+		_log.error('translation: %s', trans)
+		_log.error('translation: %s (decommented)', trans_decommented)
+		return term_decommented
 
-	return translation
+	return trans_decommented
 
 #---------------------------------------------------------------------------
 # external API
@@ -536,6 +569,7 @@ if __name__ == "__main__":
 	sys.path.insert(0, '../../')
 	from Gnumed.pycommon import gmLog2
 	gmLog2.print_logfile_name()
+
 	#----------------------------------------------------------------------
 	def test_strcoll():
 		candidates = [
@@ -562,12 +596,16 @@ if __name__ == "__main__":
 
 	#----------------------------------------------------------------------
 	def test_translating():
-		txt = 'test without placeholder'
-		print(txt, '->', _(txt))
-		txt = 'test with placeholder: %s'
-		print(txt, '->', _(txt))
-		txt = 'test with placeholder and percent (%) sign: %s'
-		print(txt, '->', _(txt))
+		print(_('Hints##tx: notes on substance intake for patient/providers/ourselves in grid view'))
+#		txt = 'test without placeholder'
+#		print(txt, '->', _(txt))
+#		txt = 'test with placeholder: %s'
+#		print(txt, '->', _(txt))
+#		txt = 'test with placeholder and percent (%) sign: %s'
+#		print(txt, '->', _(txt))
+#		txt = 'test with comment (starting with "##tx:")   ##tx: this is the comment'
+#		print('>>>%s<<<' % txt)
+#		print('==> >>>%s<<<' % _(txt))
 
 	#----------------------------------------------------------------------
 	print("======================================================================")
@@ -583,7 +621,7 @@ if __name__ == "__main__":
 
 	if len(sys.argv) > 2:
 		print('attempting to install domain:', sys.argv[2])
-		print(install_domain(domain = sys.argv[2]))
+		print(install_domain(domain = sys.argv[2], prefer_local_catalog = True))
 	else:
 		print('attempting to install "default" domain')
 		print(install_domain())
@@ -591,7 +629,7 @@ if __name__ == "__main__":
 	print(_(__orig_tag__))			# type: ignore
 
 	test_translating()
-	test_strcoll()
+	#test_strcoll()
 
 	# ********************************************************************* #
 	# == do not remove this line ========================================== #
@@ -601,3 +639,64 @@ if __name__ == "__main__":
 	tmp = _('Translate this or i18n into <en_EN> will not work properly !') # type: ignore
 	# ********************************************************************* #
 	# ********************************************************************* #
+
+	TRANSLATOR_NOTES = _("""Dear Translator !
+
+(You don't need to translate this text. It is intended for translation guidance only.)
+
+Strings to be translated can contain %s and %(keyword)s
+style placeholders, as well as comments.
+
+
+%(keyword)s-style placeholders:
+
+   They can be shuffled around inside the translation as
+   required by the target language.
+
+   If you are absolutely positively sure you know what you
+   are doing the translation need not necessarily contain
+   _all_ of the original %(keyword)s placeholders.
+
+
+%s-style placeholders:
+
+   They will be replaced in their pre-existing order, and
+   their number must match between orignal and translation.
+
+
+single-character trigger strings:
+
+   Some strings contain runs of a few characters not
+   resembling a known word. Such strings are used in, for
+   example, localizing keyboard shortcuts in, say, date/time
+   input fields, where certain characters trigger generation
+   of a certain dates (e.g. 't' -> today's date).
+
+   In such cases order is important and a comment attached
+   to the original string should tell you so. You need not
+   (but can) translate the comment, it will be stripped off
+   when the string is used in the GUI.
+
+
+per-string translator comments:
+
+   Such comments may appear at the end of strings to
+   translate. They will start off with the indicator
+   sequence '##tx:'. Anything beyond (and including) the
+   right-most occurrence of that indicator will be stripped
+   off during translation. There is no need to translate the
+   comment itself, the translation may simply omit it.
+
+   Whitespace to the left of the indication is treated as
+   significant. If a string, stripped of its comment,
+   evaluates to an empty string the original text (including
+   the comment) is passed back as the translation such that
+   it will flag the issue right in the frontend.
+
+   Such comments may be used to indicate the context of
+   original strings if they can be translated in different
+   ways depending on where they are used, eg: the word
+   'Notes' may need to be translated to 'Notizen',
+   'Einträge', 'Hinweise', ... depending on which meaning is
+   contextually correct.
+""")
