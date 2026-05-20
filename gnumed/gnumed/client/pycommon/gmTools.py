@@ -1508,19 +1508,17 @@ def strip_leading_empty_lines(lines=None, text=None, eol='\n', return_list=True)
 def strip_trailing_empty_lines(lines=None, text=None, eol='\n', return_list=True):
 	if lines is None:
 		lines = text.split(eol)
-
 	while True:
 		if lines[-1].strip(eol).strip() != '':
 			break
 		lines = lines[:-1]
-
 	if return_list:
 		return lines
 
 	return eol.join(lines)
 
 #---------------------------------------------------------------------------
-def strip_empty_lines(lines=None, text=None, eol='\n', return_list=True):
+def strip_empty_lines(lines:list[str]=None, text:str=None, eol:str='\n', return_list:bool=True):
 	return strip_trailing_empty_lines (
 		lines = strip_leading_empty_lines(lines = lines, text = text, eol = eol, return_list = True),
 		text = None,
@@ -2070,6 +2068,7 @@ def dicts2table_columns(dict_list, left_margin=0, eol='\n', keys2ignore=None, co
 		max_width_this_col = max(col_max_width[dict_idx], len(equality_value)) if show_only_changes else col_max_width[dict_idx]
 		max_len_str = '%s.%s' % (max_width_this_col, max_width_this_col)
 		field_template = ' %' + max_len_str + 's'
+		equal_field_template = ' %s' + (' ' * max_width_this_col)
 		d = dict_list[dict_idx]
 		for key in keys2show:
 			try:
@@ -2088,7 +2087,8 @@ def dicts2table_columns(dict_list, left_margin=0, eol='\n', keys2ignore=None, co
 				if lines[key][-1] != prev_vals[key]:
 					prev_vals[key] = '%s' % lines[key][-1]
 					continue
-				lines[key][-1] = field_template % equality_value
+					equal_field_template
+				lines[key][-1] = equal_field_template % equality_value
 
 	# format data into table
 	table_lines = []
