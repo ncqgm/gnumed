@@ -35,7 +35,7 @@ if __name__ == '__main__':
 from Gnumed.pycommon import gmLoginInfo
 from Gnumed.pycommon import gmExceptions
 from Gnumed.pycommon import gmDateTime
-from Gnumed.pycommon import gmLog2
+from Gnumed.pycommon import gmLog
 from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmConnectionPool
 from Gnumed.pycommon.gmTools import prompted_input
@@ -287,6 +287,14 @@ WHERE
 	is_tc.constraint_type = 'PRIMARY KEY';
 """
 
+
+# auditing system definitions
+AUDIT_LOG_TABLE_PREFIX = 'log_'					# the audit trail tables start with this prefix
+AUDIT_SCHEMA = 'audit'							# audit stuff lives in this schema
+AUDIT_TRAIL_PARENT_TABLE = 'audit_trail'		# and inherit from this table
+AUDIT_FIELDS_TABLE = 'audit_fields'				# audited tables inherit these fields
+
+
 __MIND_MELD = '_ı/'
 __LLAP = '_\\//'
 
@@ -327,7 +335,7 @@ def __request_login_params_tui(user:str=None):
 			login.user = prompted_input(prompt = "user name", default = '')
 		tmp = 'password for "%s" (not shown): ' % login.user
 		login.password = getpass.getpass(tmp)
-		gmLog2.add_word2hide(login.password)
+		gmLog.add_word2hide(login.password)
 		login.port = prompted_input(prompt = "port", default = 5432)
 	except KeyboardInterrupt:
 		_log.warning("user cancelled text mode login dialog")
@@ -365,7 +373,7 @@ def __request_login_params_gui_wx():
 	if login is None:
 		raise gmExceptions.ConnectionError(_("Can't connect to database without login information!"))
 
-	gmLog2.add_word2hide(login.password)
+	gmLog.add_word2hide(login.password)
 	creds = gmConnectionPool.cPGCredentials()
 	creds.database = login.database
 	creds.host = login.host
@@ -378,7 +386,8 @@ def __request_login_params_gui_wx():
 def request_login_params (
 	setup_pool:bool=False,
 	force_tui:bool=False,
-	user:str=None
+	user:str=None,
+	force_gui:bool=False
 ) -> tuple[gmLoginInfo.LoginInfo, gmConnectionPool.cPGCredentials]:
 	"""Request login parameters for database connection.
 
@@ -387,7 +396,7 @@ def request_login_params (
 		force_tui: do not attempt to use wxPython as UI
 
 	Returns:
-		A tuple with login info.
+		A tuple with credentials as (login info, pool credentials).
 	"""
 	# are we inside X ?
 	# if we aren't wxGTK would crash hard at the C-level with "can't open Display"
@@ -395,12 +404,16 @@ def request_login_params (
 		try:
 			# try wxPython GUI
 			login, creds = __request_login_params_gui_wx()
+			if setup_pool:
+				pool = gmConnectionPool.gmConnectionPool()
+				pool.credentials = creds
+			return login, creds
+
 		except Exception:
 			_log.exception('cannot request creds via wxPython')
-		if setup_pool:
-			pool = gmConnectionPool.gmConnectionPool()
-			pool.credentials = creds
-		return login, creds
+			if force_gui:
+				_log.error('GUI login required, but failed')
+				raise
 
 	# well, either we are on the console or
 	# wxPython does not work, use text mode
@@ -744,10 +757,10 @@ def get_db_fingerprint(conn=None, fname:str=None, with_dump:bool=False, eol:str=
 		('Objects', "SELECT COUNT(*) FROM blobs.doc_obj"),
 		('Organizations', "SELECT COUNT(*) FROM dem.org"),
 		("Organizational units", "SELECT COUNT(*) FROM dem.org_unit"),
-		('   Earliest .modified_when', "SELECT min(modified_when) FROM audit.audit_fields"),
-		('Most recent .modified_when', "SELECT max(modified_when) FROM audit.audit_fields"),
-		('      Earliest .audit_when', "SELECT min(audit_when) FROM audit.audit_trail"),
-		('   Most recent .audit_when', "SELECT max(audit_when) FROM audit.audit_trail")
+		('   Earliest .modified_when', "SELECT min(modified_when) FROM %s.%s" % (AUDIT_SCHEMA, AUDIT_FIELDS_TABLE)),
+		('Most recent .modified_when', "SELECT max(modified_when) FROM %s.%s" % (AUDIT_SCHEMA, AUDIT_FIELDS_TABLE)),
+		('   Earliest .version_logged_when', 'SELECT min(version_logged_when) FROM %s.%s' % (AUDIT_SCHEMA, AUDIT_TRAIL_PARENT_TABLE)),
+		('Most recent .version_logged_when', 'SELECT max(version_logged_when) FROM %s.%s' % (AUDIT_SCHEMA, AUDIT_TRAIL_PARENT_TABLE))
 	]
 	if conn is None:
 		conn = get_connection(readonly = True)
@@ -989,9 +1002,10 @@ def get_foreign_key_names(src_schema=None, src_table=None, src_column=None, targ
 	return rows
 
 #------------------------------------------------------------------------
-def get_child_tables(schema='public', table=None, link_obj=None):
+def get_child_tables(schema:str='public', table:str=None, link_obj:_TLnkObj=None):
 	"""Return child tables of <table>."""
-	cmd = """
+	args = {'schema': schema, 'table': table}
+	SQL = """
 select
 	pgn.nspname as namespace,
 	pgc.relname as table
@@ -1008,7 +1022,7 @@ where
 				relname = %(table)s
 		)
 	)"""
-	rows = run_ro_queries(link_obj = link_obj, queries = [{'sql': cmd, 'args': {'schema': schema, 'table': table}}])
+	rows = run_ro_query(link_obj = link_obj, sql = SQL, args = args)
 	return rows
 
 #------------------------------------------------------------------------
@@ -1079,7 +1093,7 @@ def get_col_indices(cursor = None):
 	return col_indices
 
 #------------------------------------------------------------------------
-def get_col_defs(link_obj:_TLnkObj=None, schema='public', table=None):
+def get_col_defs(link_obj:_TLnkObj=None, schema='public', table=None) -> list:
 	args = {'schema': schema, 'table': table}
 	rows = run_ro_queries(link_obj = link_obj, queries = [{'sql': SQL__col_defs4table, 'args': args}])
 	col_names = []
@@ -1101,10 +1115,18 @@ def get_col_names(link_obj:_TLnkObj=None, schema='public', table=None):
 	"""Return column attributes of table"""
 	args = {'schema': schema, 'table': table}
 	rows = run_ro_queries(link_obj = link_obj, queries = [{'sql': SQL__cols4table, 'args': args}])
-	return [ row[0] for row in rows]
+	return [ row[0] for row in rows ]
 
 #------------------------------------------------------------------------
-def get_row_history(link_obj:_TLnkObj=None, schema:str=None, table:str=None, pk:int|str=None) -> list:
+def get_primary_key_column_names(link_obj:_TLnkObj=None, schema:str=None, table:str=None) -> list[str]:
+	args = {'schema': schema, 'table': table}
+	col_names = run_ro_query(sql = SQL_get_primary_key_name, args = args)
+	return [ c[0] for c in col_names ]
+
+#------------------------------------------------------------------------
+def get_row_history(link_obj:_TLnkObj=None, schema:str=None, table:str=None, pk_audit:int=None, pk:int|str=None) -> list:
+	assert gmTools.xor(pk, pk_audit, [None]), 'either <pk> or <pk_audit> must be passed in'
+
 	args = {'schema': schema, 'table': table, 'pk': pk}
 	SQL = 'SELECT 1 FROM audit.audited_tables WHERE schema = %(schema)s and table_name = %(table)s'
 	rows = run_ro_query(link_obj = link_obj, sql = SQL, args = args)
@@ -1112,21 +1134,37 @@ def get_row_history(link_obj:_TLnkObj=None, schema:str=None, table:str=None, pk:
 		_log.error('table [%s.%s] not registered for auditing', schema, table)
 		return None
 
-	rows = run_ro_query(link_obj = link_obj, sql = SQL_get_primary_key_name, args = args)
-	if not rows:
-		_log.error('table [%s.%s] does not have a primary key, cannot retrieve audited rows', schema, table)
-		return None
+	if not pk_audit:
+		pk_names = get_primary_key_column_names(link_obj = link_obj, schema = schema, table = table)
+		if not pk_names:
+			_log.error('table [%s.%s] does not have a primary key', schema, table)
+			return None
 
-	if len(rows) > 1:
-		_log.info('table [%s.%s] has multi-column primary key, cannot retrieve audited rows', schema, table)
-		return None
+		if len(pk_names) > 1:
+			_log.error('table [%s.%s] has multi-column primary key, cannot retrieve row history by PK', schema, table)
+			return None
 
-	pk_name = rows[0][0]
-	where_parts = ["orig_tableoid = '%s.%s'::regclass" % (schema, table)]
-	where_parts.append('%s = %%(pk)s' % pk_name)
-	SQL = 'SELECT * FROM audit.log_%s' % table
+		pk_col = pk_names[0]
+		SQL = 'SELECT pk_audit FROM %s.%s WHERE %s = %%(pk)s' % (schema, table, pk_col)
+		rows = run_ro_query(link_obj = link_obj, sql = SQL, args = args)
+		if not rows:
+			_log.error('table [%s.%s] row with .%s=%s not found', schema, table, pk_col, pk)
+			return None
+
+		if len(rows) > 1:
+			_log.error('table [%s.%s] more than one row with .%s=%s found', schema, table, pk_col, pk)
+			return None
+
+		pk_audit = rows[0]['pk_audit']
+
+	args['pk_audit'] = pk_audit
+	where_parts = [
+		"src_table_oid = '%s.%s'::regclass" % (schema, table),
+		'src_row_pk_audit = %(pk_audit)s'
+	]
+	SQL = 'SELECT * FROM %s.%s%s' % (AUDIT_SCHEMA, AUDIT_LOG_TABLE_PREFIX, table)
 	SQL += '\nWHERE %s' % ' AND '.join(where_parts)
-	SQL += '\nORDER by orig_version'
+	SQL += '\nORDER by row_version'
 	rows = run_ro_query(link_obj = link_obj, sql = SQL, args = args)
 	return rows
 
@@ -1566,7 +1604,7 @@ def get_current_user_language():
 	return rows[0][0]
 
 #------------------------------------------------------------------------
-def set_user_language(user=None, language=None):
+def set_user_language(user:str=None, language:str=None) -> bool:
 	"""Set the user language in the database.
 
 	user = None: current db user
@@ -1576,16 +1614,17 @@ def set_user_language(user=None, language=None):
 	args = {'usr': user, 'lang': language}
 	if language is None:
 		if user is None:
-			queries = [{'sql': 'select i18n.unset_curr_lang()'}]
+			SQL = 'select i18n.unset_curr_lang()'
 		else:
-			queries = [{'sql': 'select i18n.unset_curr_lang(%(usr)s)', 'args': args}]
-		queries.append({'sql': 'select True'})
+			SQL = 'select i18n.unset_curr_lang(%(usr)s)'
+		run_rw_query(sql = SQL, args = args)
+		return True
+
+	if user is None:
+		SQL = 'select i18n.set_curr_lang(%(lang)s)'
 	else:
-		if user is None:
-			queries = [{'sql': 'select i18n.set_curr_lang(%(lang)s)', 'args': args}]
-		else:
-			queries = [{'sql': 'select i18n.set_curr_lang(%(lang)s, %(usr)s)', 'args': args}]
-	rows = run_rw_queries(queries = queries, return_data = True)
+		SQL = 'select i18n.set_curr_lang(%(lang)s, %(usr)s)'
+	rows = run_rw_query(sql = SQL, args = args, return_data = True)
 	if not rows[0][0]:
 		_log.error('cannot set database language to [%s] for user [%s]', language, user)
 	return rows[0][0]
@@ -2529,7 +2568,7 @@ def run_ro_queries (
 
 #------------------------------------------------------------------------
 def log_notices(notices_accessor=None):
-	gmLog2.log_multiline (
+	gmLog.log_multiline (
 		line_prefix = ' >PG:',
 		text = [ n.strip('\n') for n in notices_accessor.notices ]
 	)
@@ -2675,13 +2714,13 @@ def run_rw_queries (
 				close_conn
 			)
 			__perhaps_reraise_as_permissions_error(pg_exc, curs)
-			gmLog2.log_stack_trace()
+			gmLog.log_stack_trace()
 			raise
 
 		except Exception:						# other exceptions
 			_log.exception('error running query in RW connection')
 			gmConnectionPool.log_cursor_state(curs)
-			gmLog2.log_stack_trace()
+			gmLog.log_stack_trace()
 			__safely_close_cursor_and_rollback_close_conn (
 				close_cursor,
 				rollback_tx,
@@ -2704,7 +2743,7 @@ def run_rw_queries (
 		data = curs.fetchall()
 	except Exception:
 		_log.exception('error fetching data from RW query')
-		gmLog2.log_stack_trace()
+		gmLog.log_stack_trace()
 		__safely_close_cursor_and_rollback_close_conn (
 			close_cursor,
 			rollback_tx,
@@ -3049,7 +3088,7 @@ if __name__ == "__main__":
 	#from Gnumed.pycommon.gmTools import file2md5
 
 	logging.basicConfig(level=logging.DEBUG)
-	gmLog2.print_logfile_name()
+	gmLog.print_logfile_name()
 
 	#--------------------------------------------------------------------
 	def test_file2bytea():
@@ -3686,7 +3725,7 @@ SELECT to_timestamp (foofoo,'YYMMDD.HH24MI') FROM (
 		hx = get_row_history (
 			schema = 'clin',
 			table = 'episode',
-			pk = 1
+			pk_audit = 12178
 		)
 		for r in hx:
 			print (r)

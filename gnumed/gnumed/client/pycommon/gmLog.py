@@ -9,7 +9,7 @@ Theory of operation:
 This module tailors the standard logging framework to
 the needs of GNUmed.
 
-By importing gmLog2 into your code you'll get the root
+By importing gmLog into your code you'll get the root
 logger send to a unicode file with messages in a format useful
 for debugging. The filename is either taken from the
 command line (--log-file=...) or derived from the name
@@ -32,7 +32,7 @@ By importing "logging" and getting a logger your modules
 never need to worry about the real message destination or whether
 at any given time there's a valid logger available.
 
-Your MAIN module simply imports gmLog2 and all other modules
+Your MAIN module simply imports gmLog and all other modules
 will merrily and automagically start logging away.
 
 
@@ -59,6 +59,7 @@ import sys
 import os
 import datetime as pydt
 import random
+from typing import Callable
 
 
 _logfile_name = None
@@ -292,9 +293,9 @@ def add_word2hide(word:str):
 		__words2hide.append(str(word))
 
 #---------------------------------------------------------------
-__original_logger_write_func = None
+__original_logger_write_func:Callable = None
 
-def __safe_logger_write_func(s):
+def __safe_logger_write_func(s:str):
 	for word in __words2hide:
 		# throw away up to 4 bits (plus the randint() cost)
 		random.getrandbits(random.randint(1, 4))
@@ -398,7 +399,7 @@ if __name__ == '__main__':
 	def test():
 		print_logfile_name()
 		log_step(message = 'testing')
-		logger = logging.getLogger('gmLog2.test')
+		logger = logging.getLogger('gmLog.test')
 		log_step()
 		logger.error('test %s', [1,2,3])
 		log_step(message = 'still testing')

@@ -25,7 +25,7 @@ else:
 		gmI18N.activate_locale()
 		gmI18N.install_domain()
 from Gnumed.pycommon import gmPG2
-from Gnumed.pycommon import gmLog2
+from Gnumed.pycommon import gmLog
 
 from Gnumed.business import gmPraxis
 from Gnumed.business import gmPerson
@@ -82,16 +82,16 @@ def test_widget(widget_class, *widget_args, patient:int=-1, size=None, setup_db:
 	try:
 		app.MainLoop()
 	except Exception:
-		gmLog2.log_stack_trace(message = 'test failure')
+		gmLog.log_stack_trace(message = 'test failure')
 	return widget
 
 #==============================================================================
-def setup_widget_test_env(patient=-1):
+def setup_widget_test_env(patient:int=-1):
 	"""Setup widget test environment.
 
 	- connect to DB
 	- setup praxis branch
-	- setup active patient, asking for patient if not given
+	- setup active patient, asking for patient if not given and not None
 	- setup wx app
 	- setup wx frame as topwindow
 
@@ -109,9 +109,9 @@ def setup_widget_test_env(patient=-1):
 	gmPG2.request_login_params(setup_pool = True, force_tui = True)
 	if not __activate_patient(patient = patient):
 		sys.exit()
+
 	gmPraxis.gmCurrentPraxisBranch.from_first_branch()
 	gmStaff.set_current_provider_to_logged_on_user()
-
 	app = inspection.InspectableApp()
 	app.SetAssertMode(wx.APP_ASSERT_EXCEPTION | wx.APP_ASSERT_LOG)
 	app.InitInspection()

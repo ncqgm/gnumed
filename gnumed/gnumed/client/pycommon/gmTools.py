@@ -25,7 +25,7 @@ import importlib
 import datetime as pydt
 import re as regex
 import xml.sax.saxutils as xml_tools
-from typing import Any, overload, Literal, Optional
+from typing import Any, overload, Literal, Optional, Iterable
 from types import ModuleType
 # old:
 import pickle, zlib
@@ -118,11 +118,13 @@ u_box_horiz_heavy_light = '\u257e'
 
 u_skull_and_crossbones = '\u2620'
 u_caduceus = '\u2624'
+u_menu_burger = '\u2630'
 u_frowning_face = '\u2639'
 u_smiling_face = '\u263a'
-u_black_heart = '\u2665'
 u_female = '\u2640'
 u_male = '\u2642'
+u_black_heart = '\u2665'
+u_gear = '\u2699'
 u_male_female = '\u26a5'
 u_chain = '\u26d3'
 
@@ -945,9 +947,9 @@ def file2chunked_md5(filename=None, chunk_size=500*_MB):
 	return hex_digest
 
 #---------------------------------------------------------------------------
-default_csv_reader_rest_key = 'list_of_values_of_unknown_fields'
+default_csv_reader_rest_key = 'list_of_values_in_unknown_csv_fields'
 
-def unicode_csv_reader(unicode_csv_data, dialect=csv.excel, encoding='utf-8', **kwargs):
+def csv_reader(csv_data_source:Iterable[str], dialect=csv.excel, encoding:str='utf-8', **kwargs):
 	try:
 		is_dict_reader = kwargs['dict']
 		del kwargs['dict']
@@ -956,52 +958,9 @@ def unicode_csv_reader(unicode_csv_data, dialect=csv.excel, encoding='utf-8', **
 
 	if is_dict_reader:
 		kwargs['restkey'] = default_csv_reader_rest_key
-		return csv.DictReader(unicode_csv_data, dialect=dialect, **kwargs)
-	return csv.reader(unicode_csv_data, dialect=dialect, **kwargs)
+		return csv.DictReader(csv_data_source, dialect = dialect, **kwargs)
 
-
-
-
-def old_unicode2charset_encoder(unicode_csv_data, encoding='utf-8'):
-	for line in unicode_csv_data:
-		yield line.encode(encoding)
-
-#def utf_8_encoder(unicode_csv_data):
-#	for line in unicode_csv_data:
-#		yield line.encode('utf-8')
-
-def old_unicode_csv_reader(unicode_csv_data, dialect=csv.excel, encoding='utf-8', **kwargs):
-
-	# csv.py doesn't do Unicode; encode temporarily as UTF-8:
-	try:
-		is_dict_reader = kwargs['dict']
-		del kwargs['dict']
-		if is_dict_reader is not True:
-			raise KeyError
-		kwargs['restkey'] = default_csv_reader_rest_key
-		csv_reader = csv.DictReader(old_unicode2charset_encoder(unicode_csv_data), dialect=dialect, **kwargs)
-	except KeyError:
-		is_dict_reader = False
-		csv_reader = csv.reader(old_unicode2charset_encoder(unicode_csv_data), dialect=dialect, **kwargs)
-
-	for row in csv_reader:
-		# decode ENCODING back to Unicode, cell by cell:
-		if is_dict_reader:
-			for key in row:
-				if key == default_csv_reader_rest_key:
-					old_data = row[key]
-					new_data = []
-					for val in old_data:
-						new_data.append(str(val, encoding))
-					row[key] = new_data
-					if default_csv_reader_rest_key not in csv_reader.fieldnames:
-						csv_reader.fieldnames.append(default_csv_reader_rest_key)
-				else:
-					row[key] = str(row[key], encoding)
-			yield row
-		else:
-			yield [ str(cell, encoding) for cell in row ]
-			#yield [str(cell, 'utf-8') for cell in row]
+	return csv.reader(csv_data_source, dialect = dialect, **kwargs)
 
 #---------------------------------------------------------------------------
 def fname_sanitize(filename:str) -> str:
@@ -1250,7 +1209,7 @@ def bool2str(boolean=None, true_str='True', false_str='False'):
 	)
 
 #---------------------------------------------------------------------------
-def xor(val1, val2, mutually_exclusive_values:list=None, check_defined:bool=False) -> bool:
+def xor(val1, val2, mutually_exclusive_values:list=None) -> bool:
 	"""Test values for not BOTH being in list of mutually exclusive values.
 
 	This can be used to assert mutually exclusive function
@@ -2062,13 +2021,13 @@ def dicts2table_columns(dict_list, left_margin=0, eol='\n', keys2ignore=None, co
 		col_max_width[dict_idx] = max(field_lengths)
 
 	# pivot data into dict of lists per line
-	lines = { k: [] for k in keys2show }
+	lines:dict[list, Any] = { k: [] for k in keys2show }
 	prev_vals = {}
 	for dict_idx in range(len(dict_list)):
 		max_width_this_col = max(col_max_width[dict_idx], len(equality_value)) if show_only_changes else col_max_width[dict_idx]
 		max_len_str = '%s.%s' % (max_width_this_col, max_width_this_col)
 		field_template = ' %' + max_len_str + 's'
-		equal_field_template = ' %s' + (' ' * max_width_this_col)
+		equal_field_template = ' %s' + (' ' * (max_width_this_col-1))	# the -1 because we already have a ' ' in front of the %s
 		d = dict_list[dict_idx]
 		for key in keys2show:
 			try:
@@ -2948,10 +2907,15 @@ second line\n
 			))
 
 	#-----------------------------------------------------------------------
+	def test_csv():
+		print(csv_reader('no such file', dialect=csv.excel, encoding='utf-8'))
+
+	#-----------------------------------------------------------------------
 	#test_xor()
 	#test_coalesce()
 	#test_capitalize()
-	test_import_module()
+	test_csv()
+	#test_import_module()
 	#test_mkdir()
 	#test_gmPaths()
 	#test_none_if()

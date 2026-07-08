@@ -768,6 +768,7 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 		try:
 			codecs.encode(data_str, self.__data_encoding, 'strict')
 			return data_str
+
 		except UnicodeEncodeError:
 			_log.error('cannot strict-encode string into [%s]: %s', self.__data_encoding, data_str)
 
@@ -780,7 +781,7 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 			_log.debug('cannot transliterate, <unidecode> module not installed')
 			return codecs.encode(data_str, self.__data_encoding, 'replace').decode(self.__data_encoding)
 
-		return unidecode.unidecode(data_str).decode('utf8')
+		return unidecode.unidecode(data_str)#.decode('utf8')
 
 	#--------------------------------------------------------
 	# __getitem__ API
@@ -1662,7 +1663,7 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 
 		if 'select' in options:
 			options.remove('select')
-			branch = 'select branch'
+			branch = 'select branch'		# not implemented yet
 		else:
 			branch = gmPraxis.cPraxisBranch(aPK_obj = gmPraxis.gmCurrentPraxisBranch()['pk_praxis_branch'])
 
@@ -3129,7 +3130,8 @@ class cMacroPrimitives:
 	#-----------------------------------------------------------------
 	def version(self):
 		ver = _cfg.get(option = 'client_version')
-		return "GNUmed %s, %s $Revision: 1.51 $" % (ver, self.__class__.__name__)
+		return "GNUmed %s, %s" % (ver, self.__class__.__name__)
+
 	#-----------------------------------------------------------------
 	def shutdown_gnumed(self, auth_cookie=None, forced=False):
 		"""Shuts down this client instance."""
@@ -3322,8 +3324,8 @@ if __name__ == '__main__':
 	gmI18N.activate_locale()
 	gmI18N.install_domain('gnumed')
 	from Gnumed.pycommon import gmPG2
-	from Gnumed.pycommon import gmLog2
-	gmLog2.print_logfile_name()
+	from Gnumed.pycommon import gmLog
+	gmLog.print_logfile_name()
 
 	#--------------------------------------------------------
 	def __test_placeholders():

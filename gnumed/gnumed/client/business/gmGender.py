@@ -12,7 +12,7 @@ import logging
 # GNUmed
 if __name__ == '__main__':
 	sys.path.insert(0, '../../')
-from Gnumed.pycommon import gmLog2
+from Gnumed.pycommon import gmLog
 from Gnumed.pycommon import gmI18N
 if __name__ == '__main__':
 	_ = lambda x:x
@@ -80,8 +80,8 @@ class cGenderDef(gmBusinessDBObject.cBusinessDBObject):
 		self.refetch_payload(link_obj = link_obj)
 
 	#--------------------------------------------------------
-	def save_payload(self, conn:gmPG2.dbapi.extras.DictConnection=None) -> tuple[bool, tuple]:
-		result = super().save_payload(conn = conn)
+	def save_payload(self, conn:gmPG2.dbapi.extras.DictConnection=None, verbose:bool=False) -> tuple[bool, tuple]:
+		result = super().save_payload(conn = conn, verbose = verbose)
 		invalidate_genders_cache()
 		return result
 
@@ -273,7 +273,7 @@ if __name__ == '__main__':
 	if sys.argv[1] != 'test':
 		sys.exit()
 
-	gmLog2.print_logfile_name()
+	gmLog.print_logfile_name()
 
 	#--------------------------------------------------------
 	def test_gender_list():

@@ -206,7 +206,18 @@ class cXxxEAPnl(wxgXxxEAPnl.wxgXxxEAPnl, gmEditArea.cGenericEditAreaMixin):
 	def _set_status_text(self, msg, beep=False):
 		gmDispatcher.send(signal = 'statustext_ea', msg = msg, beep = beep)
 
-	StatusText = property(lambda x:x, _set_status_text)
+	StatusText = property(fset = _set_status_text)
+	statustext = property(fset = _set_status_text)
+
+	#----------------------------------------------------------------
+	def _set_message(self, msg:str=None):
+		if msg is None:
+			msg = ''
+		self._LBL_message.Label = msg
+		self._LBL_message.Show() if msg else self._LBL_message.Hide()
+		self._LBL_message.Refresh()
+
+	message = property(fset = _set_message)
 
 	#----------------------------------------------------------------
 	# generic edit area dialog API
@@ -253,17 +264,20 @@ class cXxxEAPnl(wxgXxxEAPnl.wxgXxxEAPnl, gmEditArea.cGenericEditAreaMixin):
 		Then calls _valid_for_save().
 		"""
 		if self.__mode == 'new':
-			result = self._refresh_as_new()
+			self._refresh_as_new()
 			self._valid_for_save()
-			return result
+			return
+
 		elif self.__mode == 'edit':
-			result = self._refresh_from_existing()
+			self._refresh_from_existing()
 			self._valid_for_save()
-			return result
+			return
+
 		elif self.__mode == 'new_from_existing':
-			result = self._refresh_as_new_from_existing()
+			self._refresh_as_new_from_existing()
 			self._valid_for_save()
-			return result
+			return
+
 		else:
 			raise ValueError('[%s] <mode> must be in %s' % (self.__class__.__name__, edit_area_modes))
 
@@ -275,6 +289,33 @@ class cXxxEAPnl(wxgXxxEAPnl.wxgXxxEAPnl, gmEditArea.cGenericEditAreaMixin):
 	def display_ctrl_as_valid(self, ctrl=None, valid=None):
 		ctrl.SetBackgroundColour(self.__tctrl_validity_colors[valid])
 		ctrl.Refresh()
+
+	#----------------------------------------------------------------
+	# need to be overridden in subclasses
+	#----------------------------------------------------------------
+	def _refresh_as_new(self) -> None:
+		_log.debug('_refresh_as_new() not implemented')
+
+	#----------------------------------------------------------------
+	def _refresh_as_new_from_existing(self) -> None:
+		_log.debug('_refresh_as_new_from_existing() not implemented')
+		self._refresh_as_new()
+
+	#----------------------------------------------------------------
+	def _refresh_from_existing(self) -> None:
+		_log.debug('_refresh_from_existing() not implemented')
+
+	#----------------------------------------------------------------
+	def _valid_for_save(self) -> bool:
+		_log.debug('_valid_for_save() not implemented')
+
+	#----------------------------------------------------------------
+	def _save_as_new(self) -> bool:
+		_log.debug('_save_as_new() not implemented')
+
+	#----------------------------------------------------------------
+	def _save_as_update(self) -> bool:
+		_log.debug('_save_as_update() not implemented')
 
 #====================================================================
 from Gnumed.wxGladeWidgets import wxgGenericEditAreaDlg

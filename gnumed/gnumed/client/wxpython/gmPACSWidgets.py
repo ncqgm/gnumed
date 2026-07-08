@@ -1193,7 +1193,7 @@ class cPACSPluginPnl(wxgPACSPluginPnl, gmRegetMixin.cRegetOnPaintMixin):
 				info += ' Orthanc: %s\n' % orth_pat_id
 				already_seen.append(orth_pat_id)
 			except Exception:
-				_log.execption('cannot retrieve/process Orthanc data for patient [%s]', orth_pat_id)
+				_log.exception('cannot retrieve/process Orthanc data for patient [%s]', orth_pat_id)
 			continue
 		wx.EndBusyCursor()
 		if not info:
@@ -1551,8 +1551,8 @@ if __name__ == '__main__':
 	if sys.argv[1] != 'test':
 		sys.exit()
 
-	from Gnumed.pycommon import gmLog2
-	gmLog2.print_logfile_name()
+	from Gnumed.pycommon import gmLog
+	gmLog.print_logfile_name()
 	del _
 	from Gnumed.pycommon import gmI18N
 	gmI18N.activate_locale()

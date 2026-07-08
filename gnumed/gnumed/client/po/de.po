@@ -5,8 +5,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GNUmed\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-16 14:18+0200\n"
-"PO-Revision-Date: 2026-05-16 14:18+0200\n"
+"POT-Creation-Date: 2026-07-08 19:55+0200\n"
+"PO-Revision-Date: 2026-07-05 23:11+0200\n"
 "Last-Translator: Karsten Hilbert <Karsten.Hilbert@gmx.net>\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -4506,8 +4506,8 @@ msgstr "Diesen Dialog schließen."
 msgid "Sort documents by"
 msgstr "Sortiere Dokumente nach"
 
-msgid "Age"
-msgstr "Alter"
+msgid "Age##tx: sort documents displayed by age, newest first"
+msgstr "Zeitpunkt"
 
 msgid "Sort newest documents to top of tree."
 msgstr "Sortiere jüngste Dokumente nach oben."
@@ -4837,6 +4837,85 @@ msgstr "Einheit"
 msgid "pro"
 msgstr "per"
 
+msgid "dialog"
+msgstr "Dialog"
+
+msgid "Filter out SOAP categories, regardless of chart entry type:"
+msgstr "ABDT-Kategorien ausblenden, unabhängig vom Typ des Karteieintrags:"
+
+msgid ""
+"Chart entry types: Types of entries in the patient chart, such as\n"
+"- vaccination\n"
+"- procedure\n"
+"- episode\n"
+"- narrative\n"
+"...\n"
+"\n"
+"SOAP: The category of a chart entry.\n"
+" S: Subjective\n"
+" O: Objective\n"
+" A: Assessment\n"
+" P: Plan\n"
+" U: Unspecified (but a clinical entry)\n"
+" Empty: Administrative (non-clinical entries)\n"
+"\n"
+"Some entries will always be of a given category (eg medication intakes are "
+"\"Plan\"), while others may be of varying category (progress notes can be "
+"any of SOAP)."
+msgstr ""
+"Karteieintragstypen: Arten von Einträgen in der Akte, z.B.:\n"
+"- Impfung\n"
+"- Maßnahme\n"
+"- Episode\n"
+"- Verlaufsnotiz\n"
+"...\n"
+"\n"
+"ABDT: Die Kategorie eines Eintrags.\n"
+" A: Anamnese\n"
+" B: Befund\n"
+" D: Diagnose / Einschätzung\n"
+" T: Therapieplan\n"
+" U: Unspezifiziert (aber medizinisch)\n"
+" leer: administrativ (nicht-medizinisch)\n"
+"\n"
+"Manche Eintragstypen sind immer in derselben Kategorie (Medikamenteneinnahme "
+"- \"Therapie\"), andere können in unterschiedlichen Kategorien auftreten "
+"(Verlaufsnotizen sind ABDT)."
+
+msgid "Unspecified"
+msgstr "Unbestimmt"
+
+msgid "Administrative"
+msgstr "Verwaltung"
+
+msgid "<chart entry type>"
+msgstr ""
+
+msgid "Show as one-liner.##tx: emr list journal entry type display option"
+msgstr "Als Einzeiler zeigen."
+
+msgid ""
+"Mark to show this chart entry type as a one-liner in the journal listing. "
+"Full details will still be displayed in the details view on the right."
+msgstr ""
+"Ankreuzen, wenn von diesem Eintragstyp in der Journalliste nur die erste "
+"Zeile gezeigt werden soll. Die vollständige Darstellung findet sich in der "
+"Detailansicht."
+
+msgid "Filter out SOAP categories for entry:"
+msgstr "ABDT-Kategorien für diesen Typ Karteieintrag ausblenden:"
+
+msgid ""
+"If all categories are selected, the chart entry type will be filtered out "
+"entirely.\n"
+"\n"
+"If none are selected, the chart entry will not be filtered out at all."
+msgstr ""
+"nWerden alle Kategorien markiert, wird dieser Eintragstyp vollständig "
+"ausgeblendet.\n"
+"\n"
+"Werden keine markiert, unterliegt dieser Typ keiner Filterung."
+
 msgid "Set &translation"
 msgstr "&Übersetzung speichern"
 
@@ -4988,8 +5067,8 @@ msgstr ""
 msgid "Channel"
 msgstr "Kanal"
 
-msgid "Creating Patient Media"
-msgstr "Patienten-Datenträger erstellen"
+msgid "Creating Patient Media##tx:as in, removable media w/ patient data"
+msgstr "Erstelle Datenmedium"
 
 msgid "Reload the list of removable media."
 msgstr "Liste entfernbarer Medien neu laden."
@@ -5037,8 +5116,15 @@ msgstr ""
 msgid "Removable media"
 msgstr "Entfernbares Medium"
 
-msgid "Order by:"
-msgstr "Sortieren nach:"
+msgid "Sort by:"
+msgstr "Sortierung:"
+
+msgid "&Event"
+msgstr "&Ereignis"
+
+msgid "Order by time documented as actual occurrence of each chart entry."
+msgstr ""
+"Nach Zeitpunkt des eigentlichen Geschehens des jeweiligen Eintrags ordnen."
 
 msgid "Order by start of encounter a chart entry is linked to."
 msgstr "Nach Beginn des APK, zu welchem ein Eintrag gehört, ordnen."
@@ -5049,30 +5135,14 @@ msgstr "&Bearbeitung"
 msgid "Order by time of most recent edit of each chart entry."
 msgstr "Nach Zeitpunkt der letzten Bearbeitung des jeweiligen Eintrags ordnen."
 
-msgid "&Event"
-msgstr "&Ereignis"
+msgid "Apply filters"
+msgstr "Filter anwenden"
 
-msgid "Order by time documented as actual occurrence of each chart entry."
+msgid " ⚙ "
 msgstr ""
-"Nach Zeitpunkt des eigentlichen Geschehens des jeweiligen Eintrags ordnen."
 
-msgid "Exclude:"
-msgstr "Ausfiltern:"
-
-msgid "SOAP"
-msgstr "ABDT"
-
-msgid "Configure SOAP filtering."
-msgstr "ABDT-Filter konfigurieren."
-
-msgid "Entry"
-msgstr "Eintrag"
-
-msgid "Configure entry type filtering."
-msgstr "Filter nach Typ eines Eintrags konfigurieren."
-
-msgid "🛈"
-msgstr ""
+msgid "Configure filters."
+msgstr "Filter konfigurieren."
 
 msgid "Chec&k"
 msgstr "&Prüfen"
@@ -6239,6 +6309,45 @@ msgstr ""
 "Unterdrückens bei\n"
 "diesem Patienten"
 
+msgid "About GNUmed"
+msgstr "Über GNUmed"
+
+msgid "Monty the Serpent && the FSF Present"
+msgstr "Monty die Python && die FSF präsentieren"
+
+msgid ""
+"A Free, Libre, Open Source\n"
+"Electronic Medical Record"
+msgstr ""
+"Die elektronische Patientenakte:\n"
+"Quelloffen und frei."
+
+#, python-format
+msgid "Client version: %s%s"
+msgstr "Programmversion: %s%s"
+
+#, python-format
+msgid "Database version: %s%s"
+msgstr "Datenbankversion: %s%s"
+
+msgid "Brought to you by"
+msgstr "Geschaffen von"
+
+msgid "under "
+msgstr "unter"
+
+msgid "GPL v2 or later licensing"
+msgstr ""
+
+msgid "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
+msgstr ""
+
+msgid "Please visit the Project's Webpage"
+msgstr "Zur Projekthomepage..."
+
+msgid "https://www.gnumed.de"
+msgstr ""
+
 msgid "Part ?/?"
 msgstr "Teil ?/?"
 
@@ -6396,6 +6505,9 @@ msgstr "Krankenjournal nach letztem Bearbeitungszeitpunkt sortieren."
 
 msgid "Show search dialog."
 msgstr "Suchfunktion anzeigen."
+
+msgid "Order by:"
+msgstr "Sortieren nach:"
 
 msgid "THIS IS NOT A VERIFIED MEASUREMENT. DO NOT USE FOR ACTUAL CARE."
 msgstr "KEINE GEEICHTE MESSUNG. NICHT ZUR BEHANDLUNG ZUGELASSEN."
@@ -6854,8 +6966,8 @@ msgid " Notes: %s"
 msgstr " Notizen: %s"
 
 #, python-format
-msgid "Revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
-msgstr "Revision: #%(row_ver)s, %(mod_when)s durch %(mod_by)s."
+msgid "Version: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
+msgstr "Version: #%(row_ver)s, %(mod_when)s von %(mod_by)s."
 
 #, python-format
 msgid "Substance intake [#%s]                     "
@@ -6895,6 +7007,10 @@ msgstr " Patientenhinweis: %s"
 #, python-format
 msgid "Intake: %s"
 msgstr "Einnahme: %s"
+
+#, python-format
+msgid "Revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
+msgstr "Revision: #%(row_ver)s, %(mod_when)s durch %(mod_by)s."
 
 msgid "Additional notes for healthcare professionals"
 msgstr "Zusätzliche medizinische Angaben"
@@ -7953,14 +8069,17 @@ msgstr "Nachricht"
 
 #, python-format
 msgid "Table: %s##tx: EMR item source (database table, mostly)"
-msgstr ""
+msgstr "Tabelle: %s"
 
 #, python-format
-msgid "Revision: %s%s"
-msgstr "Revision: %s%s"
+msgid "Version: %s (%s)"
+msgstr "Version: %s (%s)"
 
-msgid "newly inserted"
-msgstr "neuer Eintrag"
+msgid "Original##tx: ... of clinical record item"
+msgstr "Original"
+
+msgid "Revision##tx: ... of clinical record entry"
+msgstr "Revision"
 
 msgid "Last modified:"
 msgstr "Zuletzt geändert:"
@@ -7985,7 +8104,7 @@ msgstr "PK Episode: %s"
 
 #, python-format
 msgid "Health Issue PK: %s"
-msgstr "PK Grunderkrankungs: %s"
+msgstr "PK Grunderkrankung: %s"
 
 #, python-format
 msgid "Patient PK: %s"
@@ -8009,6 +8128,9 @@ msgstr "Kontakt: %s"
 #, python-format
 msgid "Event: %s"
 msgstr "Ereignis: %s"
+
+msgid "no previous versions"
+msgstr "kein Vorversionen"
 
 #, python-format
 msgid "unmapped entry type from table [%s]"
@@ -8352,8 +8474,8 @@ msgid "Source data:\n"
 msgstr "Quelldaten:\n"
 
 #, python-format
-msgid "Revisions: %(row_ver)s, last %(mod_when)s by %(mod_by)s."
-msgstr "Revision: %(row_ver)s, zuletzt %(mod_when)s durch %(mod_by)s."
+msgid "Versions: %(row_ver)s, last %(mod_when)s by %(mod_by)s."
+msgstr "Versionen: %(row_ver)s, letzte %(mod_when)s von %(mod_by)s."
 
 #, python-format
 msgid "Target: %(clin_min_max)s%(clin_range)s"
@@ -8870,12 +8992,6 @@ msgstr ""
 "%sAPKs: %s (%s - %s)\n"
 "%sZuletzt bearbeitet: %s\n"
 
-msgid "Unspecified"
-msgstr "Unbestimmt"
-
-msgid "Administrative"
-msgstr "Verwaltung"
-
 msgid ""
 "An error occurred while retrieving a text\n"
 "dump of the EMR for the active patient.\n"
@@ -8915,6 +9031,9 @@ msgstr "Zuletzt geändert"
 msgid "By"
 msgstr "Von"
 
+msgid "Entry"
+msgstr "Eintrag"
+
 msgid "When"
 msgstr "Wann"
 
@@ -8929,10 +9048,13 @@ msgid "Doc"
 msgstr "Arzt"
 
 msgid "no EMR item attached"
-msgstr "kein Krankenblatteintrag gesetzt"
+msgstr "kein Krankenblatteintrag markiert"
 
 msgid "Click me for more information."
 msgstr "Weitere Informationen auf Knopfdruck."
+
+msgid "retrieving revision history"
+msgstr "vorherige Versionen laden"
 
 msgid "EMR entry details"
 msgstr "Details zum Eintrag im Krankenblatt"
@@ -10796,7 +10918,7 @@ msgstr "Bildquellen (Scanner, Kameras, usw)"
 msgid "Cannot export visual progress note template for [%s]."
 msgstr "Kann Bildnotiz-Vorlage [%s] nicht exportieren."
 
-msgid "Editor for visual progress note left configured."
+msgid "Editor for visual progress note left unconfigured."
 msgstr "Kein Editor für Bildnotizen konfiguriert."
 
 msgid "visual progress notes"
@@ -12459,6 +12581,9 @@ msgstr ""
 msgid "Cannot activate patient #%s."
 msgstr "Kann Patienten [#%s] nicht aktivieren."
 
+msgid "Please set closing date, receiver address, and VAT status."
+msgstr "Rechnungsdatum, Empfänger und MWST-Status setzen."
+
 msgid ""
 "Cannot create invoice from bill.\n"
 "\n"
@@ -12509,110 +12634,63 @@ msgstr "Fehler beim Drucken der Rechnung."
 msgid "Printing invoice"
 msgstr "Rechnung drucken"
 
+msgid ""
+"Truly delete bill and remove bill items from charge list ?\n"
+"\n"
+"This can not be reversed."
+msgstr ""
+"Die Rechnung inklusive der Posten vollständig löschen ?\n"
+"\n"
+"Dies kann nicht rückgängig gemacht werden."
+
+msgid ""
+"Also delete invoice PDF from document archive ?\n"
+"(there no longer exists a corresponding bill)\n"
+"\n"
+"Make sure this is lawful in your jurisdiction !"
+msgstr ""
+"Auch den Rechnungsbeleg aus dem Archiv löschen ?\n"
+"(es gibt keine zugehörige Rechnung mehr)\n"
+"\n"
+"Stellen Sie sicher, daß das gesetzlich zulässig ist !"
+
 msgid "Deleting bill"
 msgstr "Rechnung löschen"
 
-#, python-format
-msgid ""
-"When deleting the bill [%s]\n"
-"do you want to keep its items (effectively \"unbilling\" them)\n"
-"or do you want to also delete the bill items from the patient ?\n"
-msgstr ""
-"Sollen beim Löschen der Rechnung [%s]\n"
-"die Rechnungspositionen in offene Posten umgewandelt (storniert)\n"
-"werden oder sollen die Positionen komplett gelöscht werden ?\n"
-
-msgid "Delete + keep"
-msgstr "Stornieren/Erhalten"
-
-msgid "Delete the bill but keep (\"unbill\") its items."
-msgstr "Die Rechnung löschen, aber die Posten nur von der Rechnung nehmen."
-
-msgid "Delete all"
-msgstr "Alles löschen"
-
-msgid "Delete both the bill and its items from the patient."
-msgstr "Sowohl die Rechnung als auch deren Posten vollständig löschen."
-
-msgid "Also remove invoice PDF"
-msgstr "PDF-Rechnungsbeleg auch löschen"
-
-msgid ""
-"Also remove the invoice PDF from the document archive (because it will not "
-"correspond to the bill anymore)."
-msgstr ""
-"Den PDF-Rechnungsbeleg ebenfalls aus dem Dokumentenarchiv löschen (weil er "
-"nicht mehr mit der Rechnung übereinstimmen wird)."
-
-#, python-format
-msgid "Select the items you want to remove from bill [%s]:\n"
-msgstr ""
-"Wählen Sie die Posten der Rechnung [%s], die storniert werden sollen:\n"
-
-msgid "Removing items from bill"
-msgstr "Rechnungsposten entfernen"
-
-msgid "Count"
-msgstr "Anzahl"
-
-msgid ""
-"Cannot remove all items from a bill because\n"
-"GNUmed does not support empty bills.\n"
-"\n"
-"You must delete the bill itself if you want to\n"
-"remove all items (at which point you can opt to\n"
-"keep the items and only delete the bill)."
-msgstr ""
-"Kann nicht alle Posten einer Rechnung entfernen,\n"
-"weil GNUmed leere Rechnungen nicht unterstützt.\n"
-"\n"
-"Sie müssen die Rechnung insgesamt löschen, wenn Sie\n"
-"alle Posten stornieren wollen (Sie können dann wählen,\n"
-"ob Sie nur die Rechnung löschen aber die Posten behalten wollen."
-
-#, python-format
-msgid ""
-"%s items selected from bill [%s]\n"
-"\n"
-"Do you want to only remove the selected items\n"
-"from the bill (\"unbill\" them) or do you want\n"
-"to delete them entirely from the patient ?\n"
-"\n"
-"Note that neither action is reversible."
-msgstr ""
-"%s Posten von Rechnung [%s] markiert\n"
-"\n"
-"Wollen Sie diese Posten lediglich stornieren\n"
-"oder wollen Sie die Posten auch komplett aus\n"
-"der Patientenabrechnung löschen ?\n"
-"\n"
-"Beides kann nicht rückgängig gemacht werden."
-
-msgid "\"Unbill\""
-msgstr "\"Stornieren\""
-
-msgid ""
-"Only \"unbill\" items (remove from bill but do not delete from patient)."
-msgstr ""
-"Posten nur stornieren (von der Rechnung nehmen, aber nicht beim Patienten "
-"löschen)."
-
-msgid "Completely delete items from the patient."
-msgstr "Rechnungsposten komplett löschen."
+msgid "Reverting bill"
+msgstr "Rechnung stornieren"
 
 msgid "Displaying invoice"
 msgstr "Rechnung anzeigen"
 
 msgid ""
-"Cannot find an existing\n"
-"invoice PDF for this bill.\n"
+"Show existing invoice PDF or regenerate new PDF ?\n"
 "\n"
-"Do you want to create one ?"
+"Generating a new PDF is useful when the\n"
+"invoice template was changed.\n"
+"\n"
+"It will contain the very same bill items\n"
+"and the same invoice ID."
 msgstr ""
-"Es scheint keinen Rechnungsbeleg\n"
-"(PDF) für diese Rechnung zu geben.\n"
+"Den existierenden Rechnungsbeleg zeigen oder einen neuen erzeugen ?\n"
 "\n"
-"Neuen Beleg erzeugen ?"
+"Ein neuer Rechnungsbeleg kann sinnvoll sein,\n"
+"wenn die Rechnungsvorlage geändert wurde.\n"
+"\n"
+"Der Beleg wird dieselben Posten und dieselbe\n"
+"Rechnungsnummer enthalten."
+
+msgid "Existing"
+msgstr "Existierend"
+
+msgid "Show existing invoice PDF"
+msgstr "Existierenden Rechnungsbelegs zeigen"
+
+msgid "Regenerate"
+msgstr "Erstellen"
+
+msgid "Regenerate invoice PDF and show"
+msgstr "Rechnungsbeleg neu erstellen und anzeigen"
 
 msgid ""
 "There is no pre-configured billing address.\n"
@@ -12623,7 +12701,13 @@ msgstr ""
 "\n"
 "Wählen Sie die Zustelladresse für diese Rechnung."
 
-msgid "<open>"
+msgid "No billing address selected. Cannot create invoice"
+msgstr ""
+"Keine Rechnungsadresse gewählt.\n"
+"\n"
+"Kann keinen Rechnungsbeleg erzeugen."
+
+msgid "<open>##tx: open state of a bill"
 msgstr "<offen>"
 
 msgid "no items on bill"
@@ -12635,23 +12719,44 @@ msgstr "%(total_amount_with_vat)s%(currency)s (with %(percent_vat)s%% VAT)"
 
 #, python-format
 msgid ""
-"without VAT: %(currency)s%(total_amount)s / with %(percent_vat)s%% VAT: "
-"%(currency)s%(total_amount_with_vat)s"
+"without VAT: %(currency)s%(total_amount)s\n"
+"with %(percent_vat)s%% VAT: %(currency)s%(total_amount_with_vat)s"
 msgstr ""
-"ohne USt: %(currency)s%(total_amount)s / mit %(percent_vat)s%% USt: "
-"%(currency)s%(total_amount_with_vat)s"
+"ohne USt: %(currency)s%(total_amount)s\n"
+"mit %(percent_vat)s%% USt: %(currency)s%(total_amount_with_vat)s"
 
-msgid "Showing bills."
-msgstr "Zeige Rechnungen."
+msgid ""
+"There is no functionality for modifying invoices (as opposed to bills) "
+"because that is illegal in many jurisdictions.\n"
+"\n"
+"Note that deleting invoices may also be unlawful (again, as opposed to "
+"bills).\n"
+"\n"
+"Make sure to abide by applicable law !"
+msgstr ""
+"Rechnungs*belege* zu bearbeiten ist nicht vorgesehen (Rechnungen schon), "
+"weil dies in vielen Regionen ungesetzlich ist.\n"
+"\n"
+"Es kann ebenfalls ungesetzlich sein, Rechnungsbelege zu löschen.\n"
+"\n"
+"Beachten Sie die vor Ort gültige Rechtslage !"
 
-msgid "Create if necessary, and show the corresponding invoice PDF"
-msgstr "Zugehörigen PDF-Rechnungsbeleg (ggf erzeugen und) anzeigen"
+msgid "Bills (invoiced or not)"
+msgstr "Rechnungen (mit/ohne Rechnungsbelege)"
 
-msgid "Unbill"
+msgid "Invoice##tx: to invoice (create an invoice PDF from a bill)"
+msgstr "Beleg"
+
+msgid "Create if necessary, and show the corresponding invoice (PDF)"
+msgstr "Zugehörigen Rechnungsbeleg (PDF) anzeigen, ggf erzeugen"
+
+msgid ""
+"Revert##tx: as in: delete the bill and return its items onto the general "
+"charge list of the patient"
 msgstr "Stornieren"
 
-msgid "Select and remove items from a bill."
-msgstr "Rechnungsposten wählen und stornieren."
+msgid "Revert the bill and RETURN its items to the charge list."
+msgstr "Die Rechnung stornieren. Die Posten bleiben erhalten."
 
 msgid "Must select address (perhaps first add to patient) if closing bill."
 msgstr ""
@@ -12685,6 +12790,9 @@ msgstr "Bereits in Rechnung gestellte GNr kann nicht mehr gelöscht werden."
 
 msgid "Showing bill items."
 msgstr "Zeige abgerechnete GNr."
+
+msgid "Count"
+msgstr "Anzahl"
 
 msgid "$__replace_by_your_currency_symbol"
 msgstr "€"
@@ -12762,6 +12870,9 @@ msgstr "zeige Änderungsprotokoll"
 
 msgid "GNUmed database audit log ..."
 msgstr "Änderungsprotokoll der GNUmed-Datenbank ..."
+
+msgid "Versions"
+msgstr "Versionen"
 
 msgid "Table"
 msgstr "Tabelle"
@@ -13661,21 +13772,8 @@ msgstr "GMd-Bildschirmphoto"
 msgid "list"
 msgstr "Liste"
 
-msgid "Monty the Serpent && the FSF Present"
-msgstr "Monty die Python && die FSF präsentieren"
-
-msgid "Free eMedicine"
-msgstr "Freie eMedicine"
-
-#, python-format
-msgid "Version %s%s brought to you by"
-msgstr "Version %s%s präsentiert von"
-
 msgid "debug"
 msgstr "debuggen"
-
-msgid "Please visit https://www.gnumed.org"
-msgstr "Siehe auch https://www.gnumed.org"
 
 #, python-format
 msgid ""
@@ -16747,8 +16845,8 @@ msgstr "Logdatei in Texteditor anzeigen."
 msgid "Backup content of the log to another file."
 msgstr "Logdatei kopieren."
 
-msgid "email"
-msgstr "mailen"
+msgid "email##tx: as a verb, send log to developers"
+msgstr "senden"
 
 msgid "Send log file to the authors for help."
 msgstr "Logdatei an die GNUmed-Autoren senden."
@@ -16788,9 +16886,6 @@ msgstr "Stöbern ..."
 
 msgid "Debugging ..."
 msgstr "Fehlersuche ..."
-
-msgid "About GNUmed"
-msgstr "Über GNUmed"
 
 msgid "About database"
 msgstr "Über die Datenbank"
@@ -17276,17 +17371,17 @@ msgstr "Datenbank"
 msgid "Select the plugin tab position for the main notebook."
 msgstr "Position der Plugin-Reiters der Hauptansicht wählen."
 
-msgid "Left"
-msgstr "Links"
+msgid "Left##tx: notebook tabs on the right"
+msgstr "links"
 
-msgid "Right"
-msgstr ""
+msgid "Right##tx: notebook tabs on the right"
+msgstr "rechts"
 
-msgid "Top"
-msgstr ""
+msgid "Top##tx: notebook tabs at top of page"
+msgstr "oben"
 
-msgid "Bottom"
-msgstr ""
+msgid "Bottom##tx: notebook tabs at bottom of page"
+msgstr "unten"
 
 msgid "Plugin tab position"
 msgstr "Position Plugin-Reiter"
@@ -17614,9 +17709,6 @@ msgstr "Adressen (langsam)"
 msgid "Dynamic automatic hints"
 msgstr "Dynamische automatische Hinweise"
 
-msgid "Codes and their respective terms"
-msgstr "Codes und dazugehörige Termini"
-
 msgid "Communication channel types"
 msgstr "Kommunikationskanaltypen"
 
@@ -17665,12 +17757,6 @@ msgstr "Medikamente: Wirkstoffe"
 msgid "Medications: substance dosage"
 msgstr "Medikamente: Wirkstoffdosierungen"
 
-msgid "Medications: drug components"
-msgstr "Medikamente: Produktbestandteile"
-
-msgid "Medications: drug products and generic drugs"
-msgstr "Medikamente: Produkte und Pseudoprodukte"
-
 msgid "Workplace profiles (which plugins to load)"
 msgstr "Arbeitsplatz-Profile (Laden welcher Plugins)"
 
@@ -17682,6 +17768,9 @@ msgstr "Quellen für Referenzdaten"
 
 msgid "Gender definitions"
 msgstr "Geschlechtsdefinition"
+
+msgid "Codes and their respective terms"
+msgstr "Codes und dazugehörige Termini"
 
 msgid "Master data management"
 msgstr "Stammdatenverwaltung"
@@ -19663,42 +19752,22 @@ msgstr "Neue &Einträge %s"
 msgid "Find text in EMR Journal"
 msgstr "Finde Text im Krankenjournal"
 
+msgid "Chart entry type"
+msgstr "Typ Karteieintrag"
+
+msgid "Database table"
+msgstr "Datenbanktabelle"
+
+#, python-format
+msgid "Chart entry type \"%s\" options:"
+msgstr "Optionen für Karteieinträge vom Typ \"%s\":"
+
 msgid "Happened"
 msgstr "Passiert"
 
 #, python-format
 msgid "Cannot understand item [%s]."
 msgstr "Eintragstyp [%s] unbekannt."
-
-msgid "SOAP categories to exclude"
-msgstr "Auszufilternde ABDT-Kategorien"
-
-msgid "Available categories"
-msgstr "Verfügbare Kategorien"
-
-msgid "Excluded categories"
-msgstr "Auszufilternde Kategorien"
-
-msgid "Item types to exclude"
-msgstr "Auszufilternde Eintragstypen"
-
-msgid "Available item types"
-msgstr "Bekannte Eintragstypen"
-
-msgid "Excluded item types"
-msgstr "Auszufilternde Eintragstypen"
-
-#, python-format
-msgid "Exclude: %s##tx: excluding SOAP categories"
-msgstr "Ausfiltern: %s"
-
-#, python-format
-msgid ""
-"Exclude:\n"
-"%s##tx: excluding generic clinical item types"
-msgstr ""
-"Ausfiltern:\n"
-"%s"
 
 msgid "Editing tag"
 msgstr "Symbol bearbeiten"
@@ -19791,18 +19860,20 @@ msgstr "Termine neu von KOrganizer holen"
 msgid "Launch KOrganizer"
 msgstr "KOrganizer aufrufen"
 
-msgid "KOrganizer is not installed."
-msgstr "KOrganizer ist nicht installiert."
-
-#, python-format
-msgid "Cannot access KOrganizer transfer file [%s]"
-msgstr "Kann Transferdatei [%s] für KOrganizer nicht öffnen."
-
 msgid "Place"
 msgstr "Ort"
 
 msgid "Start"
 msgstr "Beginn"
+
+msgid "KOrganizer is not installed."
+msgstr "KOrganizer ist nicht installiert."
+
+msgid "cannot load appointments"
+msgstr "kann Termine nicht laden"
+
+msgid "No appointments for today, so far."
+msgstr "Bislang keine Termine heute."
 
 #, python-format
 msgid ""
@@ -20780,6 +20851,191 @@ msgstr "Abbrechen"
 msgid "Abort and do NOT connect to GNUmed."
 msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 
+#~ msgid ""
+#~ "Cannot find an existing\n"
+#~ "invoice PDF for this bill.\n"
+#~ "\n"
+#~ "Do you want to create one ?"
+#~ msgstr ""
+#~ "Es scheint keinen Rechnungsbeleg\n"
+#~ "(PDF) für diese Rechnung zu geben.\n"
+#~ "\n"
+#~ "Neuen Beleg erzeugen ?"
+
+#~ msgid "Exclude:"
+#~ msgstr "Ausfiltern:"
+
+#~ msgid "SOAP"
+#~ msgstr "ABDT"
+
+#~ msgid "Configure entry type filtering."
+#~ msgstr "Filter nach Typ eines Eintrags konfigurieren."
+
+#~ msgid "Available categories"
+#~ msgstr "Verfügbare Kategorien"
+
+#~ msgid "Excluded categories"
+#~ msgstr "Auszufilternde Kategorien"
+
+#~ msgid "Item types to exclude"
+#~ msgstr "Auszufilternde Eintragstypen"
+
+#~ msgid "Available item types"
+#~ msgstr "Bekannte Eintragstypen"
+
+#~ msgid "Excluded item types"
+#~ msgstr "Auszufilternde Eintragstypen"
+
+#, python-format
+#~ msgid "Exclude: %s##tx: excluding SOAP categories"
+#~ msgstr "Ausfiltern: %s"
+
+#, python-format
+#~ msgid ""
+#~ "Exclude:\n"
+#~ "%s##tx: excluding generic clinical item types"
+#~ msgstr ""
+#~ "Ausfiltern:\n"
+#~ "%s"
+
+#~ msgid ""
+#~ "When deleting this bill do you want to keep its items\n"
+#~ "on the charge list (effectively \"unbilling\" them) or\n"
+#~ "do you want to also delete the bill items from the charge list ?\n"
+#~ msgstr ""
+#~ "Sollen beim Löschen dieser Rechnung die Rechnungspositionen \n"
+#~ "in offene Posten umgewandelt (storniert) werden oder\n"
+#~ "sollen die Positionen komplett gelöscht werden ?\n"
+
+#~ msgid "Revert"
+#~ msgstr "Stornieren"
+
+#~ msgid "Also remove invoice PDF"
+#~ msgstr "PDF-Rechnungsbeleg auch löschen"
+
+#~ msgid ""
+#~ "MAKE SURE THIS IS LAWFUL !\n"
+#~ "\n"
+#~ "Also remove the associated invoice PDF from the document archive ?\n"
+#~ "\n"
+#~ "(it will no longer correspond to any bill)"
+#~ msgstr ""
+#~ "Stellen Sie sicher, daß Folgendes gesetzlich zulässig !\n"
+#~ "\n"
+#~ "Den Rechnungsbeleg (PDF) ebenfalls löschen (aus dem Archiv) ?\n"
+#~ "\n"
+#~ "(er wird mit keiner Rechnung mehr übereinstimmen)"
+
+#~ msgid "Left"
+#~ msgstr "Links"
+
+#~ msgid "Delete + keep"
+#~ msgstr "Stornieren/Erhalten"
+
+#~ msgid "Delete the bill but keep (\"unbill\") its items."
+#~ msgstr ""
+#~ "Die Rechnung löschen, die Posten aber nur von der Rechnung nehmen und "
+#~ "nicht löschen."
+
+#~ msgid "Delete all"
+#~ msgstr "Alles löschen"
+
+#~ msgid "Select the items you want to remove from the bill:\n"
+#~ msgstr ""
+#~ "Wählen Sie diejenigen Posten der Rechnung, die storniert werden sollen:\n"
+
+#~ msgid "Removing items from bill"
+#~ msgstr "Rechnungsposten entfernen"
+
+#~ msgid ""
+#~ "Cannot remove all items from a bill because\n"
+#~ "GNUmed does not support empty bills.\n"
+#~ "\n"
+#~ "You must delete the bill itself if you want to\n"
+#~ "remove all items (at which point you can opt to\n"
+#~ "keep the items and only delete the bill)."
+#~ msgstr ""
+#~ "Kann nicht alle Posten einer Rechnung entfernen,\n"
+#~ "weil GNUmed leere Rechnungen nicht unterstützt.\n"
+#~ "\n"
+#~ "Sie müssen die Rechnung insgesamt löschen, wenn Sie\n"
+#~ "alle Posten stornieren wollen (Sie können dann wählen,\n"
+#~ "ob Sie nur die Rechnung löschen aber die Posten behalten wollen."
+
+#, python-format
+#~ msgid ""
+#~ "%s items selected from bill (invoice ID \"%s\")\n"
+#~ "\n"
+#~ "Do you want to only remove the selected items from the bill (\"unbill\" "
+#~ "them)\n"
+#~ "or do you want to delete them entirely from the patient ?\n"
+#~ "\n"
+#~ "Note that neither action is reversible."
+#~ msgstr ""
+#~ "%s Posten der Rechnung markiert (Beleg-ID \"%s\")\n"
+#~ "\n"
+#~ "Wollen Sie diese Posten lediglich stornieren\n"
+#~ "oder wollen Sie die Posten auch komplett aus\n"
+#~ "der Patientenabrechnung löschen ?\n"
+#~ "\n"
+#~ "Beides kann nicht rückgängig gemacht werden."
+
+#~ msgid "\"Unbill\""
+#~ msgstr "\"Stornieren\""
+
+#~ msgid ""
+#~ "Only \"unbill\" items (remove from bill but do not delete from patient)."
+#~ msgstr ""
+#~ "Posten nur stornieren (von der Rechnung nehmen, aber nicht beim Patienten "
+#~ "löschen)."
+
+#~ msgid "Completely delete items from the patient."
+#~ msgstr "Rechnungsposten komplett löschen."
+
+#~ msgid "Unbill"
+#~ msgstr "Stornieren"
+
+#~ msgid "Select and remove items from a bill."
+#~ msgstr "Rechnungsposten wählen und stornieren."
+
+#~ msgid "Age"
+#~ msgstr "Alter"
+
+#~ msgid "Creating Patient Media"
+#~ msgstr "Patienten-Datenträger erstellen"
+
+#~ msgid ""
+#~ "Also remove the invoice PDF from the document archive (because it will "
+#~ "not correspond to the bill anymore)."
+#~ msgstr ""
+#~ "Den PDF-Rechnungsbeleg ebenfalls aus dem Dokumentenarchiv löschen (weil "
+#~ "er nicht mehr mit der Rechnung übereinstimmen wird)."
+
+#~ msgid "<open>"
+#~ msgstr "<offen>"
+
+#~ msgid "email"
+#~ msgstr "mailen"
+
+#~ msgid "Free eMedicine"
+#~ msgstr "Freie eMedicine"
+
+#~ msgid "Medications: drug components"
+#~ msgstr "Medikamente: Produktbestandteile"
+
+#~ msgid "Medications: drug products and generic drugs"
+#~ msgstr "Medikamente: Produkte und Pseudoprodukte"
+
+#, python-format
+#~ msgid "Cannot access KOrganizer transfer file [%s]"
+#~ msgstr "Kann Transferdatei [%s] für KOrganizer nicht öffnen."
+
+#~ msgid "newly inserted"
+#~ msgstr "Originaleintrag"
+
+#~ msgid "Showing bills."
+#~ msgstr "Zeige Rechnungen."
+
 #~ msgid "local##tx: as in \"local time\""
 #~ msgstr "örtlich"
 
@@ -20871,9 +21127,6 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ "%s\n"
 #~ "\n"
 #~ "                        Rev %s (%s) von %s in <%s>"
-
-#~ msgid "Sort by:"
-#~ msgstr "Sortierung:"
 
 #~ msgid "Inactive"
 #~ msgstr "Inaktive"
@@ -24844,9 +25097,6 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ "leer ?\n"
 #~ "DICOMDIR ?\n"
 #~ "documents/ ?"
-
-#~ msgid "Existing data:"
-#~ msgstr "Existierende Daten:"
 
 #~ msgid "Include"
 #~ msgstr "Einschließen"

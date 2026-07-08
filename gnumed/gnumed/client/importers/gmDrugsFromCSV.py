@@ -6,7 +6,6 @@ import sys
 # GNUmed
 if __name__ == '__main__':
 	sys.path.insert(0, '../../')
-from Gnumed.pycommon import gmLog2
 from Gnumed.pycommon import gmTools
 
 
@@ -153,7 +152,7 @@ def create_sql(filename):
 
 	csv_file = open(filename, mode = 'rt', encoding = 'utf-8-sig')
 
-	csv_lines = gmTools.unicode_csv_reader (
+	csv_lines = gmTools.csv_reader (
 		csv_file,
 		fieldnames = field_names,
 		delimiter = ';',

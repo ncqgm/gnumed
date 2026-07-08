@@ -15,9 +15,16 @@ import wx
 if __name__ == '__main__':
 	sys.path.insert(0, '../../')
 	_ = lambda x:x
+else:
+	try: _		# do we already have _() ?
+	except NameError:
+		from Gnumed.pycommon import gmI18N
+		gmI18N.activate_locale()
+		gmI18N.install_domain()
 from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmDateTime
 from Gnumed.pycommon import gmMatchProvider
+from Gnumed.pycommon import gmMimeLib
 from Gnumed.pycommon import gmDispatcher
 from Gnumed.pycommon import gmCfgDB
 from Gnumed.pycommon import gmCfgINI
@@ -165,15 +172,21 @@ class cBillablePhraseWheel(gmPhraseWheel.cPhraseWheel):
 		mp = gmMatchProvider.cMatchProvider_SQL2(queries = query)
 		mp.setThresholds(1, 2, 4)
 		self.matcher = mp
+
 	#------------------------------------------------------------
 	def _data2instance(self, link_obj=None):
-		return gmBilling.cBillable(aPK_obj = list(self._data.values())[0]['data'])
+		#return gmBilling.cBillable(aPK_obj = list(self._data.values())[0]['data'])
+		return gmBilling.cBillable(aPK_obj = self.GetData())
+
 	#------------------------------------------------------------
 	def _get_data_tooltip(self):
 		if self.GetData() is None:
 			return None
-		billable = gmBilling.cBillable(aPK_obj = list(self._data.values())[0]['data'])
+
+		#billable = gmBilling.cBillable(aPK_obj = list(self._data.values())[0]['data'])
+		billable = gmBilling.cBillable(aPK_obj = self.GetData())
 		return billable.format()
+
 	#------------------------------------------------------------
 	def set_from_instance(self, instance):
 		val = '%s (%s - %s)' % (
@@ -182,6 +195,7 @@ class cBillablePhraseWheel(gmPhraseWheel.cPhraseWheel):
 			instance['catalog_version']
 		)
 		self.SetText(value = val, data = instance['pk_billable'])
+
 	#------------------------------------------------------------
 	def set_from_pk(self, pk):
 		self.set_from_instance(gmBilling.cBillable(aPK_obj = pk))
@@ -425,10 +439,10 @@ def get_invoice_template(parent=None, with_vat=True):
 #================================================================
 # per-patient bill related widgets
 #----------------------------------------------------------------
-def edit_bill(parent=None, bill=None, single_entry=False):
+def edit_bill(parent=None, bill=None, single_entry=False, msg:str=None):
 
 	if bill is None:
-		# manually creating bills is not yet supported
+		# manually creating bills is not supported
 		return
 
 	ea = cBillEAPnl(parent, -1)
@@ -436,9 +450,11 @@ def edit_bill(parent=None, bill=None, single_entry=False):
 	ea.mode = gmTools.coalesce(bill, 'new', 'edit')
 	dlg = gmEditArea.cGenericEditAreaDlg(parent, -1, edit_area = ea, single_entry = single_entry)
 	dlg.SetTitle(gmTools.coalesce(bill, _('Adding new bill'), _('Editing bill')))
+	dlg.message = msg
 	if dlg.ShowModal() == wx.ID_OK:
 		dlg.DestroyLater()
 		return True
+
 	dlg.DestroyLater()
 	return False
 
@@ -481,7 +497,7 @@ def create_bill_from_items(bill_items=None):
 			has_errors = True
 			break
 	if has_errors:
-		gmGuiHelpers.gm_show_warning(title = _('Checking invoice items'), warning = msg)
+		gmGuiHelpers.warn(title = _('Checking invoice items'), warning = msg)
 		return None
 
 	# create bill
@@ -502,7 +518,7 @@ def create_bill_from_items(bill_items=None):
 			break
 		invoice_id = None
 	if invoice_id is None:
-		gmGuiHelpers.gm_show_warning (
+		gmGuiHelpers.warn (
 			title = _('Generating bill'),
 			warning = _('Could not generate invoice ID.\n\nTry again later.')
 		)
@@ -510,7 +526,7 @@ def create_bill_from_items(bill_items=None):
 
 	bill = gmBilling.create_bill(invoice_id = invoice_id)
 	gmBilling.unlock_invoice_id(invoice_id)
-	_log.info('created bill [%s]', bill['invoice_id'])
+	_log.info('created bill, invoice ID set to [%s]', bill['invoice_id'])
 	bill.add_items(items = bill_items)
 	bill.set_missing_address_from_default()
 
@@ -533,7 +549,7 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 	# FIXME: could ask whether to set fk_receiver_identity
 	# FIXME: but this would need enabling the bill EA to edit same
 	if bill_patient_not_active:
-		activate_patient = gmGuiHelpers.gm_show_question (
+		activate_patient = gmGuiHelpers.ask (
 			title = _('Creating invoice'),
 			question = _(
 				'Patient on bill is not the active patient.\n'
@@ -558,11 +574,16 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 			return False
 
 	if None in [ bill['close_date'], bill['pk_receiver_address'], bill['apply_vat'] ]:
-		edit_bill(parent = parent, bill = bill, single_entry = True)
+		edit_bill (
+			parent = parent,
+			bill = bill,
+			single_entry = True,
+			msg = _('Please set closing date, receiver address, and VAT status.')
+		)
 		# cannot invoice open bills
 		if bill['close_date'] is None:
 			_log.error('cannot create invoice from bill, bill not closed')
-			gmGuiHelpers.gm_show_warning (
+			gmGuiHelpers.warn (
 				title = _('Creating invoice'),
 				warning = _(
 					'Cannot create invoice from bill.\n'
@@ -575,7 +596,7 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 		# cannot create invoice if no receiver address
 		if bill['pk_receiver_address'] is None:
 			_log.error('cannot create invoice from bill, lacking receiver address')
-			gmGuiHelpers.gm_show_warning (
+			gmGuiHelpers.warn (
 				title = _('Creating invoice'),
 				warning = _(
 					'Cannot create invoice from bill.\n'
@@ -588,7 +609,7 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 		# cannot create invoice if applying VAT is undecided
 		if bill['apply_vat'] is None:
 			_log.error('cannot create invoice from bill, apply_vat undecided')
-			gmGuiHelpers.gm_show_warning (
+			gmGuiHelpers.warn (
 				title = _('Creating invoice'),
 				warning = _(
 					'Cannot create invoice from bill.\n'
@@ -601,7 +622,7 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 	# find template
 	template = get_invoice_template(parent = parent, with_vat = bill['apply_vat'])
 	if template is None:
-		gmGuiHelpers.gm_show_warning (
+		gmGuiHelpers.warn (
 			title = _('Creating invoice'),
 			warning = _(
 				'Cannot create invoice from bill\n'
@@ -669,7 +690,7 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 			bill['pk_doc'] = doc['pk_doc']
 			bill.save()
 		else:
-			gmGuiHelpers.gm_show_warning (
+			gmGuiHelpers.warn (
 				title = _('Saving invoice'),
 				warning = ('Cannot save invoice into document archive.')
 			)
@@ -688,165 +709,80 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 	return True
 
 #----------------------------------------------------------------
-def delete_bill(parent=None, bill=None):
+def delete_bill(parent=None, bill:gmBilling.cBill=None):
 
-	if parent is None:
-		parent = wx.GetApp().GetTopWindow()
-
-	dlg = gmGuiHelpers.c3ButtonQuestionDlg (
-		parent,	-1,
-		caption = _('Deleting bill'),
-		question = _(
-			'When deleting the bill [%s]\n'
-			'do you want to keep its items (effectively \"unbilling\" them)\n'
-			'or do you want to also delete the bill items from the patient ?\n'
-		) % bill['invoice_id'],
-		button_defs = [
-			{'label': _('Delete + keep'), 'tooltip': _('Delete the bill but keep ("unbill") its items.'), 'default': True},
-			{'label': _('Delete all'), 'tooltip': _('Delete both the bill and its items from the patient.')}
-		],
-		show_checkbox = True,
-		checkbox_msg = _('Also remove invoice PDF'),
-		checkbox_tooltip = _('Also remove the invoice PDF from the document archive (because it will not correspond to the bill anymore).')
-	)
-	button_pressed = dlg.ShowModal()
-	delete_invoice = dlg.checkbox_is_checked()
-	dlg.DestroyLater()
-
-	if button_pressed == wx.ID_CANCEL:
+	do_it = gmGuiHelpers.ask(question =_(
+		'Truly delete bill and remove bill items from charge list ?\n'
+		'\n'
+		'This can not be reversed.'
+	))
+	if not do_it:
 		return False
 
-	delete_items = (button_pressed == wx.ID_NO)
-
-	if delete_invoice:
-		if bill['pk_doc'] is not None:
-			gmDocuments.delete_document (
-				document_id = bill['pk_doc'],
-				encounter_id = gmPerson.cPatient(aPK_obj = bill['pk_patient']).emr.active_encounter['pk_encounter']
-			)
-
-	items = bill['pk_bill_items']
+	patient_pk = bill['pk_patient']
+	invoice_pk = bill['pk_doc']
 	success = gmBilling.delete_bill(pk_bill = bill['pk_bill'])
-	if delete_items:
-		for item in items:
-			gmBilling.delete_bill_item(pk_bill_item = item)
 
+	if not invoice_pk:
+		return success
+
+	delete_invoice = gmGuiHelpers.ask(question = _(
+		'Also delete invoice PDF from document archive ?\n'
+		'(there no longer exists a corresponding bill)\n'
+		'\n'
+		'Make sure this is lawful in your jurisdiction !'
+		),
+		title = _('Deleting bill')
+	)
+	if delete_invoice:
+		gmDocuments.delete_document (
+			document_id = invoice_pk,
+			encounter_id = gmPerson.cPatient(aPK_obj = patient_pk).emr.active_encounter['pk_encounter']
+		)
 	return success
 
 #----------------------------------------------------------------
-def remove_items_from_bill(parent=None, bill=None):
-
-	if bill is None:
-		return False
-
-	list_data = bill.bill_items
-	if len(list_data) == 0:
-		return False
+def revert_bill(parent=None, bill:gmBilling.cBill=None):
+	if not bill:
+		return
 
 	if parent is None:
 		parent = wx.GetApp().GetTopWindow()
-
-	list_items = [ [
-		b['date_to_bill'].strftime('%Y %b %d'),
-		b['unit_count'],
-		'%s: %s%s' % (b['billable_code'], b['billable_description'], gmTools.coalesce(b['item_detail'], '', ' - %s')),
-		'%(curr)s %(total_val)s (%(count)s %(x)s %(unit_val)s%(x)s%(val_multiplier)s)' % {
-			'curr': b['currency'],
-			'total_val': b['total_amount'],
-			'count': b['unit_count'],
-			'x': gmTools.u_multiply,
-			'unit_val': b['net_amount_per_unit'],
-			'val_multiplier': b['amount_multiplier']
-		},
-		'%(curr)s%(vat)s (%(perc_vat)s%%)' % {
-			'vat': b['vat'],
-			'curr': b['currency'],
-			'perc_vat': b['vat_multiplier'] * 100
-		},
-		'%s (%s)' % (b['catalog_short'], b['catalog_version']),
-		b['pk_bill_item']
-	] for b in list_data ]
-
-	msg = _('Select the items you want to remove from bill [%s]:\n') % bill['invoice_id']
-	items2remove = gmListWidgets.get_choices_from_list (
-		parent = parent,
-		msg = msg,
-		caption = _('Removing items from bill'),
-		columns = [_('Date'), _('Count'), _('Description'), _('Value'), _('VAT'), _('Catalog'), '#'],
-		single_selection = False,
-		choices = list_items,
-		data = list_data
-	)
-
-	if items2remove is None:
-		return False
-
-	if len(items2remove) == len(list_items):
-		gmGuiHelpers.gm_show_info (
-			title = _('Removing items from bill'),
-			info = _(
-				'Cannot remove all items from a bill because\n'
-				'GNUmed does not support empty bills.\n'
-				'\n'
-				'You must delete the bill itself if you want to\n'
-				'remove all items (at which point you can opt to\n'
-				'keep the items and only delete the bill).'
-			)
+	patient_pk = bill['pk_patient']
+	invoice_pk = bill['pk_doc']
+	items = bill.bill_items
+	old_bill_lines = []
+	old_bill_lines.append(bill.format())
+	old_bill_lines.append('')
+	success = gmBilling.delete_bill(pk_bill = bill['pk_bill'])
+	for item in items:
+		old_bill_lines.append(item.format())
+		old_bill_lines.append('')
+	fname = gmTools.get_unique_filename(prefix = 'gm-bill-', suffix = '.txt')
+	with open(fname, mode = 'wt', encoding = 'utf8', errors = 'replace') as bill_file:
+		bill_file.write('This is the content of the old bill.\n')
+		bill_file.write('\n')
+		bill_file.write('Keep this file or print it (not) for reference if needed.\n')
+		bill_file.write('\n')
+		bill_file.write('Filename: %s\n' % fname)
+		bill_file.write('\n')
+		bill_file.write('\n'.join(old_bill_lines))
+	if invoice_pk:
+		delete_invoice = gmGuiHelpers.ask(question = _(
+			'Also delete invoice PDF from document archive ?\n'
+			'(there no longer exists a corresponding bill)\n'
+			'\n'
+			'Make sure this is lawful in your jurisdiction !'
+			),
+			title = _('Reverting bill')
 		)
-		return False
-
-	dlg = gmGuiHelpers.c3ButtonQuestionDlg (
-		parent,	-1,
-		caption = _('Removing items from bill'),
-		question = _(
-			'%s items selected from bill [%s]\n'
-			'\n'
-			'Do you want to only remove the selected items\n'
-			'from the bill ("unbill" them) or do you want\n'
-			'to delete them entirely from the patient ?\n'
-			'\n'
-			'Note that neither action is reversible.'
-		) % (
-			len(items2remove),
-			bill['invoice_id']
-		),
-		button_defs = [
-			{'label': _('"Unbill"'), 'tooltip': _('Only "unbill" items (remove from bill but do not delete from patient).'), 'default': True},
-			{'label': _('Delete'), 'tooltip': _('Completely delete items from the patient.')}
-		],
-		show_checkbox = True,
-		checkbox_msg = _('Also remove invoice PDF'),
-		checkbox_tooltip = _('Also remove the invoice PDF from the document archive (because it will not correspond to the bill anymore).')
-	)
-	button_pressed = dlg.ShowModal()
-	delete_invoice = dlg.checkbox_is_checked()
-	dlg.DestroyLater()
-
-	if button_pressed == wx.ID_CANCEL:
-		return False
-
-	# remember this because unlinking/deleting the items
-	# will remove the patient PK from the bill
-	pk_patient = bill['pk_patient']
-
-	for item in items2remove:
-		item['pk_bill'] = None
-		item.save()
-		if button_pressed == wx.ID_NO:
-			gmBilling.delete_bill_item(pk_bill_item = item['pk_bill_item'])
-
-	if delete_invoice:
-		if bill['pk_doc'] is not None:
+		if delete_invoice:
 			gmDocuments.delete_document (
-				document_id = bill['pk_doc'],
-				encounter_id = gmPerson.cPatient(aPK_obj = pk_patient).emr.active_encounter['pk_encounter']
+				document_id = invoice_pk,
+				encounter_id = gmPerson.cPatient(aPK_obj = patient_pk).emr.active_encounter['pk_encounter']
 			)
-
-	# delete bill, too, if empty
-	if len(bill.bill_items) == 0:
-		gmBilling.delete_bill(pk_bill = bill['pk_bill'])
-
-	return True
+	gmMimeLib.call_viewer_on_file(filename = fname, block = False)
+	return success
 
 #----------------------------------------------------------------
 def manage_bills(parent=None, patient=None):
@@ -855,34 +791,38 @@ def manage_bills(parent=None, patient=None):
 		parent = wx.GetApp().GetTopWindow()
 
 	#------------------------------------------------------------
-	def show_pdf(bill):
+	def show_invoice_pdf(bill:gmBilling.cBill):
 		if bill is None:
 			return False
 
 		# find invoice
 		invoice = bill.invoice
 		if invoice is not None:
-			success, msg = invoice.parts[-1].display_via_mime()
-			if not success:
-				gmGuiHelpers.gm_show_error(error = msg, title = _('Displaying invoice'))
-			return False
-
-		# create it ?
-		create_it = gmGuiHelpers.gm_show_question (
-			title = _('Displaying invoice'),
-			question = _(
-				'Cannot find an existing\n'
-				'invoice PDF for this bill.\n'
-				'\n'
-				'Do you want to create one ?'
-			),
-		)
-		if not create_it:
-			return False
+			regenerate = gmGuiHelpers.ask (
+				title = _('Displaying invoice'),
+				question = _(
+					'Show existing invoice PDF or regenerate new PDF ?\n'
+					'\n'
+					'Generating a new PDF is useful when the\n'
+					'invoice template was changed.\n'
+					'\n'
+					'It will contain the very same bill items\n'
+					'and the same invoice ID.'
+				),
+				buttons = [
+					{'label': _('Existing'), 'tooltip': _('Show existing invoice PDF'), 'default': True},
+					{'label': _('Regenerate'), 'tooltip': _('Regenerate invoice PDF and show'), 'default': False}
+				]
+			)
+			if not regenerate:
+				success, msg = invoice.parts[-1].display_via_mime()
+				if not success:
+					gmGuiHelpers.gm_show_error(error = msg, title = _('Displaying invoice'))
+				return success
 
 		# prepare invoicing
 		if not bill.set_missing_address_from_default():
-			gmGuiHelpers.gm_show_warning (
+			gmGuiHelpers.warn (
 				title = _('Creating invoice'),
 				warning = _(
 					'There is no pre-configured billing address.\n'
@@ -892,6 +832,7 @@ def manage_bills(parent=None, patient=None):
 			)
 			edit_bill(parent = parent, bill = bill, single_entry = True)
 			if bill['pk_receiver_address'] is None:
+				gmGuiHelpers.gm_show_error(error = _('No billing address selected. Cannot create invoice'), title = _('Displaying invoice'))
 				return False
 
 		if bill['close_date'] is None:
@@ -906,14 +847,14 @@ def manage_bills(parent=None, patient=None):
 	#------------------------------------------------------------
 	def delete(bill):
 		return delete_bill(parent = parent, bill = bill)
-	#------------------------------------------------------------
-	def remove_items(bill):
-		return remove_items_from_bill(parent = parent, bill = bill)
+
 	#------------------------------------------------------------
 	def get_tooltip(item):
 		if item is None:
 			return None
+
 		return item.format()
+
 	#------------------------------------------------------------
 	def refresh(lctrl):
 		if patient is None:
@@ -923,7 +864,7 @@ def manage_bills(parent=None, patient=None):
 		items = []
 		for b in bills:
 			if b['close_date'] is None:
-				close_date = _('<open>')
+				close_date = _('<open>##tx: open state of a bill')
 			else:
 				close_date = b['close_date'].strftime('%Y %b %d')
 			if b['total_amount'] is None:
@@ -933,7 +874,7 @@ def manage_bills(parent=None, patient=None):
 					b['apply_vat'],
 					_('%(currency)s%(total_amount_with_vat)s (with %(percent_vat)s%% VAT)') % b,
 					'%(currency)s%(total_amount)s' % b,
-					_('without VAT: %(currency)s%(total_amount)s / with %(percent_vat)s%% VAT: %(currency)s%(total_amount_with_vat)s') % b
+					_('without VAT: %(currency)s%(total_amount)s\nwith %(percent_vat)s%% VAT: %(currency)s%(total_amount_with_vat)s') % b
 				)
 			items.append ([
 				close_date,
@@ -943,24 +884,33 @@ def manage_bills(parent=None, patient=None):
 			])
 		lctrl.set_string_items(items)
 		lctrl.set_data(bills)
+
 	#------------------------------------------------------------
+	msg = _(
+		'There is no functionality for modifying invoices (as opposed to bills) because that is illegal in many jurisdictions.\n'
+		'\n'
+		'Note that deleting invoices may also be unlawful (again, as opposed to bills).\n'
+		'\n'
+		'Make sure to abide by applicable law !'
+	)
 	return gmListWidgets.get_choices_from_list (
 		parent = parent,
-		caption = _('Showing bills.'),
+		caption = _('Bills (invoiced or not)'),
+		msg = msg,
 		columns = [_('Close date'), _('Invoice ID'), _('Value'), _('Comment')],
 		single_selection = True,
 		edit_callback = edit,
 		delete_callback = delete,
 		refresh_callback = refresh,
 		middle_extra_button = (
-			'PDF',
-			_('Create if necessary, and show the corresponding invoice PDF'),
-			show_pdf
+			_('Invoice##tx: to invoice (create an invoice PDF from a bill)'),
+			_('Create if necessary, and show the corresponding invoice (PDF)'),
+			show_invoice_pdf
 		),
 		right_extra_button = (
-			_('Unbill'),
-			_('Select and remove items from a bill.'),
-			remove_items
+			_('Revert##tx: as in: delete the bill and return its items onto the general charge list of the patient'),
+			_('Revert the bill and RETURN its items to the charge list.'),
+			revert_bill
 		),
 		list_tooltip_callback = get_tooltip
 	)
@@ -1097,7 +1047,7 @@ class cBillEAPnl(wxgBillEAPnl.wxgBillEAPnl, gmEditArea.cGenericEditAreaMixin):
 			person = gmPerson.cPerson(aPK_obj = self.data['pk_patient'])
 		)
 		if adr is None:
-			gmGuiHelpers.gm_show_info (
+			gmGuiHelpers.inform (
 				title = _('Selecting address'),
 				info = _('GNUmed does not know any addresses for this patient.')
 			)
@@ -1284,6 +1234,7 @@ class cPersonBillItemsManagerPnl(gmListWidgets.cGenericListManagerPnl):
 			_('Browse list of billables.'),
 			self._browse_billables
 		)
+
 	#--------------------------------------------------------
 	def _add_item(self):
 		return edit_bill_item(parent = self, bill_item = None, single_entry = False)
@@ -1295,13 +1246,16 @@ class cPersonBillItemsManagerPnl(gmListWidgets.cGenericListManagerPnl):
 		if item['pk_bill'] is not None:
 			gmDispatcher.send(signal = 'statustext', msg = _('Cannot delete already invoiced bill items.'), beep = True)
 			return False
-		go_ahead = gmGuiHelpers.gm_show_question (
-			_(	'Do you really want to delete this\n'
-				'bill item from the patient ?'),
-			_('Deleting bill item')
+		go_ahead = gmGuiHelpers.ask (
+			question = _(
+				'Do you really want to delete this\n'
+				'bill item from the patient ?'
+			),
+			title = _('Deleting bill item')
 		)
 		if not go_ahead:
 			return False
+
 		gmBilling.delete_bill_item(pk_bill_item = item['pk_bill_item'])
 		return True
 	#--------------------------------------------------------
@@ -1519,10 +1473,13 @@ class cBillItemEAPnl(wxgBillItemEAPnl.wxgBillItemEAPnl, gmEditArea.cGenericEditA
 	def _on_billable_selected(self, item):
 		if item is None:
 			return
+
 		if self._TCTRL_amount.GetValue().strip() != '':
 			return
+
 		val = '%s' % self._PRW_billable.GetData(as_instance = True)['raw_amount']
 		wx.CallAfter(self._TCTRL_amount.SetValue, val)
+
 	#----------------------------------------------------------------
 	def _on_billable_modified(self):
 		if self._PRW_billable.GetData() is None:
@@ -1573,7 +1530,7 @@ class cBillingPluginPnl(wxgBillingPluginPnl.wxgBillingPluginPnl, gmRegetMixin.cR
 	#--------------------------------------------------------
 	def _on_insert_bill_item_button_pressed(self, event):
 		if self._PRW_billable.GetData() is None:
-			gmGuiHelpers.gm_show_warning (
+			gmGuiHelpers.warn (
 				_('No billable item selected.\n\nCannot insert bill item.'),
 				_('Inserting bill item')
 			)
@@ -1584,7 +1541,7 @@ class cBillingPluginPnl(wxgBillingPluginPnl.wxgBillingPluginPnl, gmRegetMixin.cR
 		else:
 			converted, factor = gmTools.input2decimal(val)
 			if not converted:
-				gmGuiHelpers.gm_show_warning (
+				gmGuiHelpers.warn (
 					_('"Factor" must be a number\n\nCannot insert bill item.'),
 					_('Inserting bill item')
 				)
@@ -1629,11 +1586,18 @@ if __name__ == '__main__':
 	if sys.argv[1] != 'test':
 		sys.exit()
 
+	del _		# setup a real translation
 	from Gnumed.pycommon import gmI18N
 	gmI18N.activate_locale()
-	gmI18N.install_domain(domain = 'gnumed')
+	gmI18N.install_domain(domain = 'gnumed', prefer_local_catalog = True)
+
+	from Gnumed.wxpython import gmGuiTest
 
 	#----------------------------------------
-	#app = wx.PyWidgetTester(size = (600, 600))
-	#app.SetWidget(cXxxPhraseWheel, -1)
-	#app.MainLoop()
+	def test_manage_bills():
+		frame = gmGuiTest.setup_widget_test_env()
+		wx.CallLater(2000, manage_bills, parent = frame, patient = gmGuiTest.get_patient())
+		wx.GetApp().MainLoop()
+
+	#----------------------------------------
+	test_manage_bills()

@@ -1777,8 +1777,8 @@ if __name__ == "__main__":
 	if len(sys.argv) == 1:
 		sys.exit()
 
-	from Gnumed.pycommon import gmLog2
-	gmLog2.print_logfile_name()
+	from Gnumed.pycommon import gmLog
+	gmLog.print_logfile_name()
 
 	if sys.argv[1] != 'test':
 		fname = sys.argv[1]
@@ -1787,6 +1787,7 @@ if __name__ == "__main__":
 		run_file2dicom_tool(fname, dcm_template)
 		sys.exit()
 
+	orthanc = None
 	#--------------------------------------------------------
 	def orthanc_console(host, port):
 		print('Please enter patient name parts, separated by SPACE.')

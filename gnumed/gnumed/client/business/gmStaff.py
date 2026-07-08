@@ -16,7 +16,7 @@ from Gnumed.pycommon import gmBusinessDBObject
 from Gnumed.pycommon import gmPG2
 from Gnumed.pycommon import gmNull
 from Gnumed.pycommon import gmBorg
-from Gnumed.pycommon import gmLog2
+from Gnumed.pycommon import gmLog
 from Gnumed.pycommon import gmCfgDB
 from Gnumed.pycommon import gmTools
 
@@ -59,7 +59,7 @@ class cStaff(gmBusinessDBObject.cBusinessDBObject):
 				rows = gmPG2.run_ro_queries(queries = [{'sql': cmd}])
 			except Exception:
 				_log.exception('cannot instantiate staff instance')
-				gmLog2.log_stack_trace()
+				gmLog.log_stack_trace()
 				raise ValueError('cannot instantiate staff instance for database account CURRENT_USER')
 			if len(rows) == 0:
 				raise ValueError('no staff record for database account CURRENT_USER')
@@ -317,7 +317,7 @@ class gmCurrentProvider(gmBorg.cBorg):
 		try:
 			self.provider
 		except AttributeError:
-			self.provider = gmNull.cNull()
+			self.provider:cStaff = gmNull.cNull()
 
 		# user wants copy of currently logged on provider
 		if provider is None:
@@ -404,6 +404,12 @@ if __name__ == '__main__':
 		print(provider.public_key_file)
 
 	#--------------------------------------------------------
+	def test_provider_no_conn():
+		provider = gmCurrentProvider()
+		print(provider)
+		print(provider.provider)
+
+	#--------------------------------------------------------
 	def test_set_pubkey():
 		staff = cStaff(aPK_obj = 1)
 		print(staff)
@@ -417,10 +423,12 @@ if __name__ == '__main__':
 		print('key files:', get_public_keys_of_passphrase_trustees(as_files = True))
 
 	#--------------------------------------------------------
-	gmPG2.request_login_params(setup_pool = True, force_tui = True)
+	#test_provider_no_conn()
+	#sys.exit(0)
 
-	test_staff()
-	#test_current_provider()
+	gmPG2.request_login_params(setup_pool = True, force_tui = True)
+	#test_staff()
+	test_current_provider()
 	#test_trustee_pkeys()
 	#test_set_pubkey()
 

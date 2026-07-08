@@ -63,7 +63,7 @@ from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmDateTime
 from Gnumed.pycommon import gmHooks
 from Gnumed.pycommon import gmBackendListener
-from Gnumed.pycommon import gmLog2
+from Gnumed.pycommon import gmLog
 from Gnumed.pycommon import gmNetworkTools
 from Gnumed.pycommon import gmMimeLib
 from Gnumed.pycommon import gmConnectionPool
@@ -788,7 +788,7 @@ class gmTopLevelFrame(wx.Frame):
 		self.Bind(wx.EVT_MENU, self.__on_show_log_file, item)
 		item = menu_log.Append(-1, _('save'), _('Backup content of the log to another file.'))
 		self.Bind(wx.EVT_MENU, self.__on_backup_log_file, item)
-		item = menu_log.Append(-1, _('email'), _('Send log file to the authors for help.'))
+		item = menu_log.Append(-1, _('email##tx: as a verb, send log to developers'), _('Send log file to the authors for help.'))
 		self.Bind(wx.EVT_MENU, self.__on_email_log_file, item)
 
 		menu_browse = wx.Menu()
@@ -918,7 +918,7 @@ class gmTopLevelFrame(wx.Frame):
 		wx.Bell()
 		_log.warning('unhandled event detected: QUERY_END_SESSION')
 		_log.info('we should be saving ourselves from here')
-		gmLog2.flush()
+		gmLog.flush()
 		print('unhandled event detected: QUERY_END_SESSION')
 	#----------------------------------------------
 	def _on_end_session(self, *args, **kwargs):
@@ -926,7 +926,7 @@ class gmTopLevelFrame(wx.Frame):
 		wx.Bell()
 		wx.Bell()
 		_log.warning('unhandled event detected: END_SESSION')
-		gmLog2.flush()
+		gmLog.flush()
 		print('unhandled event detected: END_SESSION')
 
 	#-----------------------------------------------
@@ -1136,24 +1136,20 @@ class gmTopLevelFrame(wx.Frame):
 	# help menu
 	#----------------------------------------------
 	def OnAbout(self, event):
-
-		return
-
-		# segfaults on wxPhoenix
 		from Gnumed.wxpython import gmAbout
-		frame_about = gmAbout.AboutFrame (
-			self,
-			-1,
-			_("About GNUmed"),
-			size=wx.Size(350, 300),
-			style = wx.MAXIMIZE_BOX,
-			version = _cfg.get(option = 'client_version'),
-			debug = _cfg.get(option = 'debug')
+		frame_about = gmAbout.cAboutFrame (
+			parent = self,
+			ID = wx.ID_ANY,
+			title = _('About GNUmed'),
+			version_client = _cfg.get(option = 'client_version'),
+			version_db = _cfg.get(option = 'database_version'),
+			debug = _cfg.get(option = 'debug'),
+			license = _cfg.get(option = 'license'),
+			license_url = _cfg.get(option = 'license_url')
 		)
 		frame_about.Centre(wx.BOTH)
 		gmTopLevelFrame.otherWin = frame_about
 		frame_about.Show(True)
-		frame_about.DestroyLater()
 
 	#----------------------------------------------
 	def __on_about_database(self, evt):
@@ -1782,7 +1778,12 @@ class gmTopLevelFrame(wx.Frame):
 			option = 'horstspace.notebook.tab_position',
 			bias = 'user',
 			default_value = 'bottom',
-			choices = [ _('Left'), _('Right'), _('Top'), _('Bottom') ],
+			choices = [
+				_('Left##tx: notebook tabs on the right'),
+				_('Right##tx: notebook tabs on the right'),
+				_('Top##tx: notebook tabs at top of page'),
+				_('Bottom##tx: notebook tabs at bottom of page')
+			],
 			columns = [_('Plugin tab position')],
 			data = [ 'left', 'right', 'top', 'bottom' ]
 		)
@@ -2112,13 +2113,11 @@ class gmTopLevelFrame(wx.Frame):
 		master_data_lists = [
 			'adr',
 			'provinces',
-			'codes',
 			'billables',
+			'codes',
 			'ref_data_sources',
 			'meds_substances',
 			'meds_doses',
-			'meds_components',
-			'meds_drugs',
 			'meds_vaccines',
 			'orgs',
 			'labs',
@@ -2135,12 +2134,13 @@ class gmTopLevelFrame(wx.Frame):
 			'hints',
 			'db_translations',
 			'workplaces'
+			#,'meds_components'
+			#,'meds_drugs'
 		]
 
 		master_data_list_names = {
 			'adr': _('Addresses (likely slow)'),
 			'hints': _('Dynamic automatic hints'),
-			'codes': _('Codes and their respective terms'),
 			'communication_channel_types': _('Communication channel types'),
 			'orgs': _('Organizations with their units, addresses, and comm channels'),
 			'labs': _('Measurements: diagnostic organizations (path labs, ...)'),
@@ -2157,12 +2157,13 @@ class gmTopLevelFrame(wx.Frame):
 			'meds_vaccines': _('Medications: vaccines'),
 			'meds_substances': _('Medications: base substances'),
 			'meds_doses':      _('Medications: substance dosage'),
-			'meds_components': _('Medications: drug components'),
-			'meds_drugs':      _('Medications: drug products and generic drugs'),
 			'workplaces': _('Workplace profiles (which plugins to load)'),
 			'billables': _('Billable items'),
 			'ref_data_sources': _('Reference data sources'),
 			'gender_defs': _('Gender definitions')
+			,'codes': _('Codes and their respective terms')
+			#,'meds_components': _('Medications: drug components')
+			#,'meds_drugs':      _('Medications: drug products and generic drugs')
 		}
 
 		map_list2handler = {
@@ -2170,7 +2171,6 @@ class gmTopLevelFrame(wx.Frame):
 			'doc_types': gmDocumentWidgets.manage_document_types,
 			'text_expansions': gmKeywordExpansionWidgets.configure_keyword_text_expansion,
 			'db_translations': gmI18nWidgets.manage_translations,
-			'codes': gmCodingWidgets.browse_coded_terms,
 			'enc_types': gmEncounterWidgets.manage_encounter_types,
 			'provinces': gmAddressWidgets.manage_regions,
 			'workplaces': gmPraxisWidgets.configure_workplace_plugins,
@@ -2181,8 +2181,6 @@ class gmTopLevelFrame(wx.Frame):
 			'adr': gmAddressWidgets.manage_addresses,
 			'meds_substances': gmSubstanceMgmtWidgets.manage_substances,
 			'meds_doses': gmSubstanceMgmtWidgets.manage_substance_doses,
-			'meds_components': gmSubstanceMgmtWidgets.manage_drug_components,
-			'meds_drugs': gmSubstanceMgmtWidgets.manage_drug_products,
 			'meds_vaccines': gmVaccWidgets.manage_vaccines,
 			'patient_tags': gmDemographicsWidgets.manage_tag_images,
 			'communication_channel_types': gmContactWidgets.manage_comm_channel_types,
@@ -2191,6 +2189,9 @@ class gmTopLevelFrame(wx.Frame):
 			'hints': gmAutoHintWidgets.manage_dynamic_hints,
 			'test_panels': gmMeasurementWidgets.manage_test_panels,
 			'gender_defs': gmDemographicsWidgets.manage_gender_definitions
+			,'codes': gmCodingWidgets.browse_coded_terms
+			#,'meds_components': gmSubstanceMgmtWidgets.manage_drug_components
+			#,'meds_drugs': gmSubstanceMgmtWidgets.manage_drug_products
 		}
 
 		#---------------------------------
@@ -2519,11 +2520,11 @@ class gmTopLevelFrame(wx.Frame):
 			curr_pat.locked = True
 	#----------------------------------------------
 	def __on_show_log_file(self, evt):
-		gmLog2.flush()
-		gmMimeLib.call_viewer_on_file(gmLog2._logfile_name, block = False)
+		gmLog.flush()
+		gmMimeLib.call_viewer_on_file(gmLog._logfile_name, block = False)
 	#----------------------------------------------
 	def __on_backup_log_file(self, evt):
-		name = os.path.basename(gmLog2._logfile_name)
+		name = os.path.basename(gmLog._logfile_name)
 		name, ext = os.path.splitext(name)
 		new_name = '%s_%s%s' % (name, pyDT.datetime.now().strftime('%Y-%m-%d_%H-%M-%S'), ext)
 		new_path = gmTools.gmPaths().user_work_dir
@@ -2543,8 +2544,8 @@ class gmTopLevelFrame(wx.Frame):
 			return True
 
 		_log.warning('syncing log file for backup to [%s]', new_name)
-		gmLog2.flush()
-		shutil.copy2(gmLog2._logfile_name, new_name)
+		gmLog.flush()
+		shutil.copy2(gmLog._logfile_name, new_name)
 		gmDispatcher.send('statustext', msg = _('Log file backed up as [%s].') % new_name)
 	#----------------------------------------------
 	def __on_email_log_file(self, evt):
@@ -3560,7 +3561,7 @@ class gmApp(wx.App):
 		wx.Bell()
 		_log.warning('unhandled event detected: QUERY_END_SESSION')
 		_log.info('we should be saving ourselves from here')
-		gmLog2.flush()
+		gmLog.flush()
 		print('unhandled event detected: QUERY_END_SESSION')
 	#----------------------------------------------
 	def _on_end_session(self, *args, **kwargs):
@@ -3568,7 +3569,7 @@ class gmApp(wx.App):
 		wx.Bell()
 		wx.Bell()
 		_log.warning('unhandled event detected: END_SESSION')
-		gmLog2.flush()
+		gmLog.flush()
 		print('unhandled event detected: END_SESSION')
 	#----------------------------------------------
 	def _on_app_activated(self, evt):
@@ -4138,7 +4139,7 @@ def log_colors_known2wx():
 		wx.Yield()
 		col = col_db.Find(col_name)
 		log_lines.append(f'{col_name:<25} {col.red:<6} {col.green:<6} {col.blue:<6} {col.IsOk()}')
-	gmLog2.log_multiline (
+	gmLog.log_multiline (
 		level = logging.DEBUG,
 		message = 'RGB colors known by name on this system:',
 		text = '\n'.join(log_lines)

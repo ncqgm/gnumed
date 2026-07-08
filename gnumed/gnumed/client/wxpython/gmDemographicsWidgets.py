@@ -8,6 +8,7 @@ import sys
 import logging
 import os
 import datetime as pydt
+from typing import Any
 
 
 import wx
@@ -33,12 +34,14 @@ from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmDateTime
 from Gnumed.pycommon import gmShellAPI
 from Gnumed.pycommon import gmNetworkTools
+from Gnumed.pycommon import gmCfgINI
 
 from Gnumed.business import gmDemographicRecord
 from Gnumed.business import gmPersonSearch
 from Gnumed.business import gmPerson
 from Gnumed.business import gmStaff
 from Gnumed.business import gmGender
+from Gnumed.business import gmAppointments
 
 from Gnumed.wxpython import gmPhraseWheel
 from Gnumed.wxpython import gmRegetMixin
@@ -52,6 +55,7 @@ from Gnumed.wxpython import gmGuiHelpers
 
 # constant defs
 _log = logging.getLogger('gm.ui')
+_cfg = gmCfgINI.gmCfgData()
 
 #============================================================
 # image tags related widgets
@@ -427,40 +431,6 @@ class cKOrganizerSchedulePnl(gmDataMiningWidgets.cPatientListingPnl):
 			{'label': 'KOrganizer', 'tooltip': _('Launch KOrganizer')}
 		]
 		gmDataMiningWidgets.cPatientListingPnl.__init__(self, *args, **kwargs)
-
-		self.fname = os.path.expanduser(os.path.join(gmTools.gmPaths().tmp_dir, 'korganizer2gnumed.csv'))
-		self.reload_cmd = 'konsolekalendar --view --export-type csv --export-file %s' % self.fname
-
-	#--------------------------------------------------------
-	def _on_BTN_1_pressed(self, event):
-		"""Reload appointments from KOrganizer."""
-		self.reload_appointments()
-	#--------------------------------------------------------
-	def _on_BTN_5_pressed(self, event):
-		"""Reload appointments from KOrganizer."""
-		found, cmd = gmShellAPI.detect_external_binary(binary = 'korganizer')
-
-		if not found:
-			gmDispatcher.send(signal = 'statustext', msg = _('KOrganizer is not installed.'), beep = True)
-			return
-
-		gmShellAPI.run_command_in_shell(command = cmd, blocking = False)
-	#--------------------------------------------------------
-	def reload_appointments(self):
-		try: os.remove(self.fname)
-		except OSError: pass
-		gmShellAPI.run_command_in_shell(command=self.reload_cmd, blocking=True)
-		try:
-			csv_file = open(self.fname , mode = 'rt', encoding = 'utf-8-sig', errors = 'replace')
-		except IOError:
-			gmDispatcher.send(signal = 'statustext', msg = _('Cannot access KOrganizer transfer file [%s]') % self.fname, beep = True)
-			return
-
-		csv_lines = gmTools.unicode_csv_reader (
-			csv_file,
-			delimiter = ','
-		)
-		# start_date, start_time, end_date, end_time, title (patient), ort, comment, UID
 		self._LCTRL_items.set_columns ([
 			_('Place'),
 			_('Start'),
@@ -469,16 +439,49 @@ class cKOrganizerSchedulePnl(gmDataMiningWidgets.cPatientListingPnl):
 			_('Patient'),
 			_('Comment')
 		])
-		items = []
-		data = []
-		for line in csv_lines:
-			items.append([line[5], line[0], line[1], line[3], line[4], line[6]])
-			data.append([line[4], line[7]])
 
+	#--------------------------------------------------------
+	def _on_BTN_1_pressed(self, event):
+		"""Reload appointments from KOrganizer."""
+		self.reload_appointments()
+
+	#--------------------------------------------------------
+	def _on_BTN_5_pressed(self, event):
+		"""Run KOrganizer."""
+		found, cmd = gmShellAPI.detect_external_binary(binary = 'korganizer')
+		if not found:
+			gmDispatcher.send(signal = 'statustext', msg = _('KOrganizer is not installed.'), beep = True)
+			return
+
+		gmShellAPI.run_command_in_shell(command = cmd, blocking = False)
+
+	#--------------------------------------------------------
+	def reload_appointments(self):
+		self._LCTRL_items.set_string_items()		# empty out list
+		csv_fname = gmAppointments.get_appointments_for_today_from_korganizer(verbose = _cfg.get(option = 'debug'))
+		_log.debug('KOrganizer transfer file: %s', csv_fname)
+		if csv_fname is None:
+			self._LCTRL_items.set_string_items(items = [['','','','','',_('cannot load appointments')]])
+			_log.error('cannot retrieve appointments for today from KOrganizer')
+			return
+
+		if os.path.getsize(csv_fname) == 0:
+			gmDispatcher.send(signal = 'statustext', msg = _('No appointments for today, so far.'), beep = False)
+			return
+
+		with open(csv_fname, mode = 'rt', encoding = 'utf-8', errors = 'replace') as csv_file:
+			csv_lines = gmTools.csv_reader(csv_file, delimiter = ',')
+			items = []
+			data = []
+			# start_date, start_time, end_date, end_time, title (patient), ort, comment, UID
+			for line in csv_lines:
+				items.append([line[5], line[0], line[1], line[3], line[4], line[6]])
+				data.append([line[4], line[7]])
 		self._LCTRL_items.set_string_items(items = items)
 		self._LCTRL_items.set_column_widths()
 		self._LCTRL_items.set_data(data = data)
 		self._LCTRL_items.patient_key = 0
+
 	#--------------------------------------------------------
 	# notebook plugins API
 	#--------------------------------------------------------
@@ -1024,7 +1027,7 @@ class cExternalIDEditAreaPnl(wxgExternalIDEditAreaPnl.wxgExternalIDEditAreaPnl, 
 		return validity
 	#----------------------------------------------------------------
 	def _save_as_new(self):
-		data = {}
+		data:dict[str, Any] = {}
 		data['pk_type'] = None
 		data['name'] = self._PRW_type.GetValue().strip()
 		data['value'] = self._TCTRL_value.GetValue().strip()
@@ -1040,6 +1043,7 @@ class cExternalIDEditAreaPnl(wxgExternalIDEditAreaPnl.wxgExternalIDEditAreaPnl, 
 
 		self.data = data
 		return True
+
 	#----------------------------------------------------------------
 	def _save_as_update(self):
 		self.data['name'] = self._PRW_type.GetValue().strip()
@@ -2149,8 +2153,8 @@ if __name__ == "__main__":
 	if sys.argv[1] != 'test':
 		sys.exit()
 
-	from Gnumed.pycommon import gmLog2
-	gmLog2.print_logfile_name()
+	from Gnumed.pycommon import gmLog
+	gmLog.print_logfile_name()
 	del _
 	from Gnumed.pycommon import gmI18N
 	gmI18N.activate_locale()
@@ -2242,9 +2246,22 @@ if __name__ == "__main__":
 		)
 
 	#--------------------------------------------------------
+	def test_appointments_pnl():
+		gmGuiTest.test_widget (
+			cKOrganizerSchedulePnl,
+			# *widget_args:
+			-1,
+			#patient = -1,
+			#size = None,
+			setup_db = True
+			#, **widget_kwargs:
+		)
+
+	#--------------------------------------------------------
 	#test_gender_def_ea()
 	#test_manage_gender_defs()
-	test_pat_edit_nb_pnl()
+	#test_pat_edit_nb_pnl()
+	test_appointments_pnl()
 
 
 		# phrasewheels
