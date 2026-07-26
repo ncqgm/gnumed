@@ -81,6 +81,8 @@ IMPROVED: datetime picker: support "Today/toMorrow/Yesterday = day X" syntax
 IMPROVED: medication intakes: support several regimen per substance
 IMPROVED: billing: no longer allow removing items from a bill
 IMPROVED: EMR: list journal functionality
+IMPROVED: forms: lab results printout
+IMPROVED: forms: current medications list
 
 FIX: CLI: --wxp= not needed anymore
 FIX: CLI: --ui= not needed anymore
@@ -92,7 +94,7 @@ FIX: Py3.13: removed packaging.version from stdlib [thanks María]
 
 DEP: removed LibreOffice forms engine
 
-	23.0
+	gnumed_v23
 
 NEW: add list position to export items
 NEW: add intake regimen support
