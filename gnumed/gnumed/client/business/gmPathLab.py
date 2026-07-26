@@ -31,6 +31,7 @@ from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmDispatcher
 from Gnumed.pycommon import gmHooks
 from Gnumed.pycommon import gmCfgINI
+from Gnumed.pycommon import gmTex
 
 from Gnumed.business import gmOrganization
 from Gnumed.business import gmCoding
@@ -182,7 +183,7 @@ class cTestPanel(gmBusinessDBObject.cBusinessDBObject):
 		if len(self.included_loincs) == 0:
 			txt += _('no tests')
 		else:
-			tts_by_loinc = {}
+			tts_by_loinc:dict[str, list[cMeasurementType]] = {}
 			for loinc in self._payload['loincs']:
 				tts_by_loinc[loinc] = []
 			for ttype in self.test_types:
@@ -1829,13 +1830,15 @@ class cTestResult(gmBusinessDBObject.cBusinessDBObject):
 			factor = decimal.Decimal(0.5)
 			val = val[1:]
 		elif val[0] == '>':
-			factor = 2
+			factor:int = 2
 			val = val[1:]
 		else:
 			return None
+
 		success, val = gmTools.input2decimal(initial = val)
 		if not success:
 			return None
+
 		return val * factor
 
 	estimate_numeric_value_from_alpha = property(_get_estimate_numeric_value_from_alpha)
@@ -2626,61 +2629,95 @@ def __tests2latex_cell(results=None, show_time=False, show_range=True):
 	if len(results) == 0:
 		return ''
 
-	lines = []
-	for t in results:
-
-		tmp = ''
-
+	lines_in_cell = []
+	for result in results:
+		parts = [r'{\normalsize %.8s}' % gmTex.tex_escape_string(result['unified_val'])]
 		if show_time:
-			tmp += '\\tiny %s ' % t['clin_when'].strftime('%H:%M')
-
-		tmp += '\\normalsize %.8s' % t['unified_val']
-
-		lines.append(tmp)
-		tmp = '\\tiny %s' % gmTools.coalesce(t['val_unit'], '', '%s ')
-
+			parts.append(r'{\tiny (%s)}' % gmTex.tex_escape_string(result['clin_when'].strftime('%H:%M')))
+		lines_in_cell.append(' '.join(parts))
+		parts = []
+		if result['val_unit']:
+			parts.append(result['val_unit'])
 		if not show_range:
-			lines.append(tmp)
+			if parts:
+				lines_in_cell.append(r'{\tiny %s}' % gmTex.tex_escape_string(parts[0]))
 			continue
 
 		has_range = (
-			t['unified_target_range'] is not None
+			result['unified_target_range']
 				or
-			t['unified_target_min'] is not None
+			result['unified_target_min']
 				or
-			t['unified_target_max'] is not None
+			result['unified_target_max']
 		)
-
 		if not has_range:
-			lines.append(tmp)
+			if parts:
+				lines_in_cell.append(r'{\tiny %s}' % gmTex.tex_escape_string(parts[0]))
 			continue
 
-		if t['unified_target_range'] is not None:
-			tmp += '[%s]' % t['unified_target_range']
+		if result['unified_target_range']:
+			parts.append('[%s]' % gmTex.tex_escape_string(result['unified_target_range']))
 		else:
-			tmp += '[%s%s]' % (
-				gmTools.coalesce(t['unified_target_min'], '--', '%s--'),
-				gmTools.coalesce(t['unified_target_max'], '', '%s')
-			)
-		lines.append(tmp)
-
-	return ' \\\\ '.join(lines)
+			parts.append('[%s%s]' % (
+				gmTex.tex_escape_string(gmTools.coalesce(result['unified_target_min'], '--', '%s--')),
+				gmTex.tex_escape_string(gmTools.coalesce(result['unified_target_max'], '', '%s'))
+			))
+		lines_in_cell.append(r'{\tiny %s}' % ' '.join(parts))
+	return r'\pCell{%s}' %  r' \\ '.join(lines_in_cell)
 
 #------------------------------------------------------------
+__LATEX__test_results_table = r"""%% --- test results table ------------------------------------
+%(req_typearea)s
+%(req_xltabular)s
+
+%% switch to A0 landscape pages
+\BeforeRestoreareas*{\clearpage}
+\storeareas\gmRestoreTypeAreaValues
+\clearpage
+\KOMAoptions{%%
+	paper=a0,%%
+	paper=landscape,%%
+	BCOR=1mm,%%
+	DIV=20%%
+}
+\activateareas
+%% define \tnl:
+%(tnl)s
+%(pCell)s
+
+%% the trailing X-column is always empty and ensures that the table
+%% sits flush left and gets stretched all the way to the right margin
+\begin{xltabular}{\textwidth}{l|%(col_defs)sX}
+{} & %(col_labels)s & {} \tnl
+\toprule
+\endhead
+%(rows)s
+\bottomrule
+\end{xltabular}
+
+\gmRestoreTypeAreaValues	%% go back to previous page layout
+%% --- test results table ------------------------------------
+"""
+
 def __format_test_results_latex(results=None):
 
 	if len(results) == 0:
-		return '\\noindent %s' % _('No test results to format.')
+		return r'\noindent %s' % _('No test results to format.')
 
 	# discover the columns and rows
-	dates = {}
-	tests = {}
-	grid = {}
+	dates:dict = {}
+	tests:dict = {}
+	grid:dict[str, dict[str, list[cTestResult]]] = {}
 	for result in results:
-#		row_label = u'%s \\ \\tiny (%s)}' % (result['unified_abbrev'], result['unified_name'])
-		row_label = result['unified_abbrev']
+		row_label = r'\pCell{{\large %s} \\ {\tiny %s}}' % (
+			gmTex.tex_escape_string(result['unified_abbrev']),
+			gmTex.tex_escape_string(result['unified_name'])
+		)
 		tests[row_label] = None
-		col_label = '{\\scriptsize %s}' % result['clin_when'].strftime('%Y-%m-%d')
+		col_label = r'\pCell{{\scriptsize %s} \\ {\scriptsize %s}}' % (
+			result['clin_when'].strftime('%Y'),
+			gmTex.tex_escape_string(result['clin_when'].strftime('%b %d'))
+		)
 		dates[col_label] = None
 		try:
 			grid[row_label]
@@ -2690,58 +2727,41 @@ def __format_test_results_latex(results=None):
 			grid[row_label][col_label].append(result)
 		except KeyError:
 			grid[row_label][col_label] = [result]
-
 	col_labels = sorted(dates, reverse = True)
 	del dates
 	row_labels = sorted(tests)
-	del tests
-
-	col_def = len(col_labels) * '>{\\raggedleft}p{1.7cm}|'
-
-	# format them
-	tex = """\\noindent %s
-
-\\noindent \\begin{tabular}{|l|%s}
-\\hline
- & %s \\tabularnewline
-\\hline
-
-%%s \\tabularnewline
-
-\\hline
-
-\\end{tabular}""" % (
-		_('Test results'),
-		col_def,
-		' & '.join(col_labels)
-	)
-
-	rows = []
-
-	# loop over rows
-	for rl in row_labels:
-		cells = [rl]
+	args = {
+		'req_typearea': gmTex.require_package(package = 'typearea'),
+		'req_xltabular': gmTex.require_package(package = 'xltabular'),
+		'tnl': gmTex.LATEX__define_tnl_as_tabularnewline,
+		'pCell': gmTex._LATEX__define_pCell_cmd,
+		'col_defs': len(col_labels) * r'l|',
+		'col_labels': r' & '.join(col_labels)
+	}
+	table_row_template = r'%s & {} \tnl'
+	table_rows = []
+	tests = None
+	# loop over table_rows
+	for test_type in row_labels:
+		cells = [test_type]
 		# loop over cols per row
-		for cl in col_labels:
+		for result_date in col_labels:
 			try:
 				# get tests for this (row/col) position
-				tests = grid[rl][cl]
+				tests = grid[test_type][result_date]
 			except KeyError:
 				# none there, so insert empty cell
-				cells.append(' ')
+				cells.append(' {} ')
 				continue
-
-			cells.append (
-				__tests2latex_cell (
-					results = tests,
-					show_time = (len(tests) > 1),
-					show_range = True
-				)
+			cell = __tests2latex_cell (
+				results = tests,
+				show_time = (len(tests) > 1),
+				show_range = True
 			)
-
-		rows.append(' & '.join(cells))
-
-	return tex % ' \\tabularnewline\n \\hline\n'.join(rows)
+			cells.append(cell)
+		table_rows.append(table_row_template % ' & '.join(cells))
+	args['rows'] = '\n\\midrule\n'.join(table_rows)
+	return __LATEX__test_results_table % args
 
 #============================================================
 GPLOT_DATAFILE_HEADER = """#
@@ -2798,7 +2818,7 @@ def export_results_for_gnuplot(results=None, filename=None, show_year=True, pati
 		filename = gmTools.get_unique_filename(prefix = 'gm2gpl-', suffix = '.dat', tmp_dir = sandbox_dir)
 
 	# sort results into groups by test type
-	results_grouped_by_test_type = {}
+	results_grouped_by_test_type:dict[str, list[cTestResult]] = {}
 	for r in results:
 		try:
 			results_grouped_by_test_type[r['unified_name']].append(r)
@@ -3040,13 +3060,15 @@ def create_lab_request(lab=None, req_id=None, pat_id=None, encounter_id=None, ep
 #------------------------------------------------------------
 def get_pending_requests(limit=250):
 	lim = limit + 1
-	cmd = "select pk from lab_request where is_pending is true limit %s" % lim
-	rows = gmPG2.run_ro_queries(queries = cmd)
+	SQL = "select pk from lab_request where is_pending is true limit %s" % lim
+	rows = gmPG2.run_ro_query(sql = SQL)
 	if rows is None:
 		_log.error('error retrieving pending lab requests')
 		return (None, None)
+
 	if len(rows) == 0:
 		return (False, [])
+
 	# more than LIMIT rows ?
 	if len(rows) == lim:
 		too_many = True
@@ -3059,7 +3081,7 @@ def get_pending_requests(limit=250):
 		try:
 			requests.append(cLabRequest(aPK_obj=row[0]))
 		except gmExceptions.ConstructorError:
-			_log.exception('skipping pending lab request [%s]' % row[0], sys.exc_info(), verbose=0)
+			_log.exception('skipping pending lab request [%s]' % row[0], sys.exc_info())
 	return (too_many, requests)
 
 #------------------------------------------------------------
@@ -3071,11 +3093,11 @@ def get_next_request_ID(lab=None, incrementor_func=None):
 	  - if supplied it is applied to the most recently used ID
 	"""
 	if type(lab) == int:
-		lab_snippet = 'vlr.fk_test_org=%s'
+		lab_snippet = 'vlr.fk_test_org=%(lab)s'
 	else:
-		lab_snippet = 'vlr.lab_name=%s'
+		lab_snippet = 'vlr.lab_name=%(lab)s'
 		lab = str(lab)
-	cmd =  """
+	SQL =  """
 		select request_id
 		from lab_request lr0
 		where lr0.clin_when = (
@@ -3083,12 +3105,14 @@ def get_next_request_ID(lab=None, incrementor_func=None):
 			from v_lab_requests vlr
 			where %s
 		)""" % lab_snippet
-	rows = gmPG2.run_ro_queries(cmd, None, lab)
+	rows = gmPG2.run_ro_query(sql = cmd, args = {'lab': lab})
 	if rows is None:
 		_log.warning('error getting most recently used request ID for lab [%s]' % lab)
 		return ''
+
 	if len(rows) == 0:
 		return ''
+
 	most_recent = rows[0][0]
 	# apply supplied incrementor
 	if incrementor_func is not None:
@@ -3098,6 +3122,7 @@ def get_next_request_ID(lab=None, incrementor_func=None):
 			_log.error('cannot call incrementor function [%s]' % str(incrementor_func))
 			return most_recent
 		return next
+
 	# try to be smart ourselves
 	for pos in range(len(most_recent)):
 		header = most_recent[:pos]
@@ -3205,17 +3230,20 @@ if __name__ == '__main__':
 		print(time.time())
 		print(lab_req.get_patient())
 		print(time.time())
+
 	#--------------------------------------------------------
 	def test_unreviewed():
 		#data = get_unreviewed_results()
 		data = []
 		for result in data:
 			print(result)
+
 	#--------------------------------------------------------
 	def test_pending():
 		data = get_pending_requests()
 		for result in data:
 			print(result)
+
 	#--------------------------------------------------------
 	def test_create_measurement_type():
 		print(create_measurement_type (
@@ -3242,9 +3270,24 @@ if __name__ == '__main__':
 			cTestResult(aPK_obj=3)
 #			cTestResult(aPK_obj=4)
 		]
-		print(format_test_results(results = results))
-		for r in results:
-			print(r.format())
+		print(__format_test_results_latex(results = results))
+#		for r in results:
+#			print(r.format())
+
+	#--------------------------------------------------------
+	def test_format_all_test_results():
+		from Gnumed.business import gmClinicalRecord
+		from Gnumed.business import gmPraxis
+		gmPraxis.gmCurrentPraxisBranch.from_first_branch()
+		max_emr = 100
+		for idx in range(1, max_emr):
+			try:
+				emr = gmClinicalRecord.cClinicalRecord(idx)
+			except Exception:
+				continue
+			results = emr.get_test_results()
+			print(__format_test_results_latex(results = results))
+
 	#--------------------------------------------------------
 	def test_calculate_bmi():
 		done, data = calculate_bmi(mass = sys.argv[2], height = sys.argv[3])
@@ -3355,9 +3398,10 @@ if __name__ == '__main__':
 	#test_meta_test_type()
 	#test_test_type()
 	#test_format_test_results()
+	test_format_all_test_results()
 	#test_calculate_bmi()
 	#test_test_panel()
-	test_get_test_results()
+	#test_get_test_results()
 	#test_get_most_recent_results_for_panel()
 	#test_get_most_recent_results_in_loinc_group()
 	#test_export_result_for_gnuplot()

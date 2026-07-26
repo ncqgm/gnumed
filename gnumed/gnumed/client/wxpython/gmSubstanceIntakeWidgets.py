@@ -236,16 +236,18 @@ class cSubstanceIntakeEAPnl(wxgSubstanceIntakeEAPnl.wxgSubstanceIntakeEAPnl, gmE
 		emr = curr_pat.emr
 		msg_lines = []
 		tt_lines = []
-
 		# allergies
 		state = emr.allergy_state
-		if state['last_confirmed'] is None:
-			confirmed = _('never')
+		if state is None:  # for a brand-new patient, no state ever set
+			msg_lines.append(_('Allergies: unobtained'))
 		else:
-			confirmed = state['last_confirmed'].strftime('%Y %b %d')
-		msg_lines.append(_('%s, last confirmed %s') % (state.state_string, confirmed))
-		if state['comment']:
-			msg_lines.append(_('Comment (%s): %s') % (state['comment'], state['modified_by']))
+			if state['last_confirmed'] is None:
+				confirmed = _('never')
+			else:
+				confirmed = state['last_confirmed'].strftime('%Y %b %d')
+			msg_lines.append(_('%s, last confirmed %s') % (state.state_string, confirmed))
+			if state['comment']:
+				msg_lines.append(_('Comment (%s): %s') % (state['comment'], state['modified_by']))
 		allgs = emr.get_allergies()
 		for allergy in allgs:
 			msg_lines.append(' %s: %s (%s)' % (
@@ -575,9 +577,9 @@ class cSubstanceIntakeEAPnl(wxgSubstanceIntakeEAPnl.wxgSubstanceIntakeEAPnl, gmE
 		pat_notes = []
 		if self._TCTRL_patient_notes.Value.strip():
 			pat_notes.append(self._TCTRL_patient_notes.Value.strip())
-		doc_notes = []
-		if self._TCTRL_patient_notes.Value.strip():
-			doc_notes.append(self._TCTRL_patient_notes.Value.strip())
+		provider_notes = []
+		if self._TCTRL_provider_notes.Value.strip():
+			provider_notes.append(self._TCTRL_provider_notes.Value.strip())
 		our_notes = []
 		if self._TCTRL_our_notes.Value.strip():
 			our_notes.append(self._TCTRL_our_notes.Value.strip())
@@ -591,7 +593,7 @@ class cSubstanceIntakeEAPnl(wxgSubstanceIntakeEAPnl.wxgSubstanceIntakeEAPnl, gmE
 			if intake['notes4patient']:
 				pat_notes.append(intake['notes4patient'])
 			if intake['notes4provider']:
-				doc_notes.append(intake['notes4provider'])
+				provider_notes.append(intake['notes4provider'])
 			if intake['notes4us']:
 				our_notes.append(intake['notes4us'])
 		else:
@@ -602,7 +604,7 @@ class cSubstanceIntakeEAPnl(wxgSubstanceIntakeEAPnl.wxgSubstanceIntakeEAPnl, gmE
 				link_obj = conn4tx
 			)
 		intake['notes4patient'] = '\n'.join(pat_notes)
-		intake['notes4provider'] = '\n'.join(doc_notes)
+		intake['notes4provider'] = '\n'.join(provider_notes)
 		intake['notes4us'] = '\n'.join(our_notes)
 		if self._TCTRL_schedule.Value.strip() == '':
 			# no schedule means there cannot be regimen data because of prior validation

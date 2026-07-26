@@ -31,6 +31,7 @@ from Gnumed.pycommon import gmMimeLib
 from Gnumed.pycommon import gmShellAPI
 from Gnumed.pycommon import gmCrypto
 from Gnumed.pycommon import gmDispatcher
+from Gnumed.pycommon import gmTex
 
 from Gnumed.business import gmPerson
 from Gnumed.business import gmGender
@@ -401,7 +402,7 @@ __known_variant_placeholders = {
 
 	'current_meds_table': "emits a LaTeX table, no arguments",
 	'current_meds_notes': "emits a LaTeX table, no arguments",
-	'lab_table': "emits a LaTeX table, no arguments",
+	'lab_table': "emits a LaTeX table, args: <select> - if not set, *all* results are formatted, else the selection",
 	'test_results': "args: <%(field)s-template>//<date format>//<line separator (EOL)>",
 	'most_recent_test_results': """most recent test results formatted as defined in <template>:
 		args: <dfmt=...>//<tmpl=...>//<sep=...>
@@ -2244,20 +2245,31 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 	def _get_variant_current_meds_table(self, data=None):
 		return gmMedication.format_substance_intake (
 			emr = self.pat.emr,
-			output_format = self.__esc_style,
-			table_type = 'by-product'
+			output_format = self.__esc_style
 		)
+
 	#--------------------------------------------------------
 	def _get_variant_current_meds_notes(self, data=None):
 		return gmMedication.format_substance_intake_notes (
 			emr = self.pat.emr,
-			output_format = self.__esc_style,
-			table_type = 'by-product'
+			output_format = self.__esc_style
 		)
+
 	#--------------------------------------------------------
 	def _get_variant_lab_table(self, data=None):
+		args = self._parse_ph_options(options_data = data, switch_defaults = {'select': False})
+		if not args['select']:
+			results = self.pat.emr.get_test_results_by_date()
+		else:
+			from Gnumed.wxpython.gmMeasurementWidgets import manage_measurements
+			results = manage_measurements(single_selection = False, emr = self.pat.emr)
+			if results is None:
+				if self.debug:
+					return self._escape(_('no results for this patient (available or selected)'))
+				return self._escape('')
+
 		return gmPathLab.format_test_results (
-			results = self.pat.emr.get_test_results_by_date(),
+			results = results,
 			output_format = self.__esc_style
 		)
 
@@ -2438,7 +2450,7 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 
 	#--------------------------------------------------------
 	def _get_variant_tex_escape(self, data=None):
-		return gmTools.tex_escape_string(text = data)
+		return gmTex.tex_escape_string(text = data)
 
 	#--------------------------------------------------------
 	def _get_variant_url_escape(self, data=None):
@@ -3008,9 +3020,9 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 			if isinstance(val, datetime.datetime):
 				dict2return[key] = val.strftime(date_format)
 				if self.__esc_style in ['latex', 'tex']:
-					dict2return[key] = gmTools.tex_escape_string(dict2return[key])
+					dict2return[key] = gmTex.tex_escape_string(dict2return[key])
 				elif self.__esc_style in ['xetex', 'xelatex']:
-					dict2return[key] = gmTools.xetex_escape_string(dict2return[key])
+					dict2return[key] = gmTex.xetex_escape_string(dict2return[key])
 				continue
 			try:
 				dict2return[key] = str(val, encoding = 'utf8', errors = 'replace')
@@ -3021,9 +3033,9 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 					val = '%s' % str(val)
 					dict2return[key] = val.decode('utf8', 'replace')
 			if self.__esc_style in ['latex', 'tex']:
-				dict2return[key] = gmTools.tex_escape_string(dict2return[key])
+				dict2return[key] = gmTex.tex_escape_string(dict2return[key])
 			elif self.__esc_style in ['xetex', 'xelatex']:
-				dict2return[key] = gmTools.xetex_escape_string(dict2return[key])
+				dict2return[key] = gmTex.xetex_escape_string(dict2return[key])
 		return dict2return
 
 #---------------------------------------------------------------------

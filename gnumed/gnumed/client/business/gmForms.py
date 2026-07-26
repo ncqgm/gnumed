@@ -38,6 +38,7 @@ from Gnumed.pycommon import gmCfgINI
 from Gnumed.pycommon import gmBusinessDBObject
 from Gnumed.pycommon import gmPG2
 from Gnumed.pycommon import gmDateTime
+from Gnumed.pycommon import gmTex
 
 from Gnumed.business import gmPerson
 from Gnumed.business import gmStaff
@@ -662,19 +663,6 @@ form_engines['T'] = cTextForm
 #================================================================
 # LaTeX template forms
 #----------------------------------------------------------------
-_LATEX_define_checkandloadpkg_cmd = r"""
-% defining new command for checked loading of packages
-\makeatletter
-\newcommand{\checkandloadpkg}[2]{
-	\makeatletter
-	\typeout{GNUmed: attempting to load <#1>}
-	\IfFileExists{#1}
-		{\typeout{GNUmed: found, loading}#2}
-		{\typeout{GNUmed: not found, aborting compilation}\stop}
-	\makeatother
-}\makeatother
-
-"""
 class cLaTeXForm(cFormEngine):
 	"""A forms engine wrapping LaTeX (pdflatex).
 
@@ -703,6 +691,7 @@ class cLaTeXForm(cFormEngine):
 	_version_checked = False
 	_mimetypes = [
 		'application/x-latex',
+		'application/x-xetex',
 		'application/x-tex',
 		'text/latex',
 		'text/tex',
@@ -719,7 +708,6 @@ class cLaTeXForm(cFormEngine):
 	]
 	_macro_assign_regex = r'\$m\[[^[]+?==.*]m\$'			# greedy is OK because only one assignment per line allowed, but can be nested hence greedy is needed
 	_macro_use_regex = r'\$m\[[^=]+?]m\$'
-	_REGEX_LaTeX__usepackage__name = regex.compile(r'{\S+?}')
 
 	#--------------------------------------------------------
 	def __init__(self, template_file=None):
@@ -738,33 +726,7 @@ class cLaTeXForm(cFormEngine):
 		# remove extra linefeeds which the docutils ReST2LaTeX
 		# converter likes to add but which makes pdflatex go
 		# crazy when ending up inside, say, KOMAScript variables
-		return gmTools.rst2latex_snippet(text).strip()
-
-	#--------------------------------------------------------
-	def __mogrify__usepackage_cmd(self, input_filename:str) -> str:
-		output_filename = '%s.safe-usepackage.tex' % input_filename
-		_log.debug(' [%s] -> [%s]', input_filename, output_filename)
-		input_file = open(input_filename, mode = 'rt', encoding = 'utf-8-sig')
-		output_file = open(output_filename, mode = 'wt', encoding = 'utf8')
-		checkandloadpkg_defined = False
-		for line in input_file:
-			if not line.lstrip().startswith(r'\usepackage'):
-				output_file.write(line)
-				continue
-			_log.debug(r'\usepackage found')
-			if not checkandloadpkg_defined:
-				output_file.write(_LATEX_define_checkandloadpkg_cmd)
-				checkandloadpkg_defined = True
-			pkg_name = cLaTeXForm._REGEX_LaTeX__usepackage__name.findall(line)[0]
-			pkg_name = pkg_name.strip('{}')
-			parts = line.split('%', 1)
-			use_cmd = parts[0].strip()
-			comment = ''
-			if len(parts) > 1:
-				comment = '\t\t%%%s' % parts[1]
-			output_file.write(r'\checkandloadpkg{%s.sty}{%s}%s' % (pkg_name, use_cmd, comment))
-			output_file.write('\n')
-		return output_filename
+		return gmTex.rst2latex_snippet(text).strip()
 
 	#--------------------------------------------------------
 	def substitute_placeholders(self, data_source=None):
@@ -791,7 +753,7 @@ class cLaTeXForm(cFormEngine):
 				f.write('\n')
 			f.write('%------------------------------------------------------------------\n')
 			f.close()
-		data_source.escape_function = gmTools.tex_escape_string
+		data_source.escape_function = gmTex.tex_escape_string
 		data_source.escape_style = 'latex'
 		macros_fname = self.__expand_macros(input_filename = self.template_filename)
 		path, fname = os.path.split(macros_fname)
@@ -813,7 +775,7 @@ class cLaTeXForm(cFormEngine):
 		data_source.unset_placeholder('form_version')
 		data_source.unset_placeholder('form_version_internal')
 		data_source.unset_placeholder('form_last_modified')
-		output_fname = self.__mogrify__usepackage_cmd(input_fname)
+		output_fname = gmTex.wrap_usepackage_cmd(filename = input_fname)
 		self.re_editable_filenames = [output_fname]
 		self.instance_filename = output_fname
 		return
@@ -945,7 +907,7 @@ class cLaTeXForm(cFormEngine):
 					# enable reStructuredText processing
 					data_source.escape_function = self._rst2latex_transform
 				else:
-					data_source.escape_function = gmTools.tex_escape_string
+					data_source.escape_function = gmTex.tex_escape_string
 				original_ph_def = placeholder
 				_log.debug(' placeholder: >>>%s<<<', original_ph_def)
 				# normalize start/end
@@ -961,10 +923,10 @@ class cLaTeXForm(cFormEngine):
 					val = data_source[placeholder]
 				except Exception:
 					_log.exception('error with placeholder [%s]', original_ph_def)
-					val = gmTools.tex_escape_string(_('error with placeholder [%s]') % original_ph_def)
+					val = gmTex.tex_escape_string(_('error with placeholder [%s]') % original_ph_def)
 				if val is None:
 					_log.debug('error with placeholder [%s]', original_ph_def)
-					val = gmTools.tex_escape_string(_('error with placeholder [%s]') % original_ph_def)
+					val = gmTex.tex_escape_string(_('error with placeholder [%s]') % original_ph_def)
 				_log.debug(' value      : >>>%s<<<', val)
 				line = line.replace(original_ph_def, val)
 			output_file.write(line)
@@ -1013,8 +975,8 @@ class cLaTeXForm(cFormEngine):
 
 		self.instance_filename = instance_file
 		_log.debug('ignoring <format> directive [%s], generating PDF', format)
-		sandboxed_pdf_name = gmMimeLib.convert_latex_to_pdf (
-			filename = self.instance_filename,
+		sandboxed_pdf_name = gmTex.compile_latex_to_pdf (
+			latex_filename = self.instance_filename,
 			verbose = _cfg.get(option = 'debug'),
 			is_sandboxed = True
 		)
@@ -1072,7 +1034,7 @@ class cXeTeXForm(cFormEngine):
 			data_source.set_placeholder('form_version_internal', gmTools.coalesce(self.template['gnumed_revision'], '', '%s'))
 			data_source.set_placeholder('form_last_modified', self.template['last_modified'].strftime('%Y-%b-%d %H:%M'))
 
-		data_source.escape_function = gmTools.xetex_escape_string
+		data_source.escape_function = gmTex.xetex_escape_string
 		data_source.escape_style = 'xetex'
 
 		path, ext = os.path.splitext(self.template_filename)
@@ -1139,11 +1101,11 @@ class cXeTeXForm(cFormEngine):
 						val = data_source[placeholder]
 					except Exception:
 						_log.exception('error with placeholder [%s]', placeholder)
-						val = gmTools.tex_escape_string(_('error with placeholder [%s]') % placeholder)
+						val = gmTex.tex_escape_string(_('error with placeholder [%s]') % placeholder)
 
 					if val is None:
 						_log.debug('error with placeholder [%s]', placeholder)
-						val = _('error with placeholder [%s]') % gmTools.tex_escape_string(placeholder)
+						val = _('error with placeholder [%s]') % gmTex.tex_escape_string(placeholder)
 
 					line = line.replace(placeholder, val)
 
@@ -1818,6 +1780,26 @@ if __name__ == '__main__':
 		template.update_template_from_file(filename = sys.argv[3])
 
 	#--------------------------------------------------------
+	def generate_all_bmps():
+		path = os.path.abspath(sys.argv[2])
+		#for pat_id in range(26,27):
+		for pat_id in [12, 26, 91, 111, 122, 145, 195, 300, 313, 314, 323, 324, 325, 351, 352, 357, 374, 401, 419, 423, 461, 482]:
+			print('patient', pat_id)
+			if not gmPerson.set_active_patient(patient = pat_id):
+				continue
+			gmStaff.gmCurrentProvider(provider = gmStaff.cStaff())
+			form = cLaTeXForm(template_file = path)
+			from Gnumed.wxpython import gmMacro
+			ph = gmMacro.gmPlaceholderHandler()
+			ph.debug = True
+			form.substitute_placeholders(data_source = ph)
+			pdf_name = form.generate_output()
+			if not pdf_name:
+				print(pat_id, '- issue with PDF')
+				continue
+			shutil.copy2(pdf_name, './tmp/bmp-%s.pdf' % pat_id)
+
+	#--------------------------------------------------------
 	def test_latex_form():
 		pat = gmPersonSearch.ask_for_patient()
 		if pat is None:
@@ -1910,6 +1892,7 @@ if __name__ == '__main__':
 	gmPG2.request_login_params(setup_pool = True)
 	if not gmPraxis.gmCurrentPraxisBranch.from_first_branch():
 		print('no praxis')
+	#generate_all_bmps()
 	test_latex_form()
 	#test_pdf_form()
 	#test_abiword_form()
