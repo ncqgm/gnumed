@@ -6,6 +6,10 @@
 # rel-1-8-maint
 ------------------------------------------------
 
+	1.8.25
+
+IMPROVED: speed of document part access [thanks Marc]
+
 	1.8.24
 
 FIX: more robust UI update when quickly scrolling document tree
