@@ -17,23 +17,17 @@ INSERT INTO dem.message_inbox (
 ) VALUES (
 	(select pk from dem.staff where db_user = 'any-doc'),
 	(select pk_type from dem.v_inbox_item_type where type = 'memo' and category = 'administrative'),
-	'Release Notes for GNUmed 1.8.24 (database v22.34)',
-	'GNUmed 1.8.24 Release Notes:
+	'Release Notes for GNUmed 1.8.25 (database v22.35)',
+	'GNUmed 1.8.25 Release Notes:
 
-	1.8.24
+	1.8.25
 
-FIX: more robust UI update when quickly scrolling document tree
-FIX: more robust handling of DICOM instance download issues
-FIX: more robust Orthanc DICOM instance parsing
+IMPROVED: speed of document part access [thanks Marc]
 
-	22.34
+	22.35
 
-FIX: bootstrapping: chicken-egg-problem with gm-dbo vs groups creation
-FIX: bootstrapping: use pg_roles rather than pg_user b/c of collation dependance
-FIX: gm.transfer_users(): switch from pg_user to pg_roles
-FIX: bootstrapping: properly set ADMIN on groups when running several upgrades in a row
-FIX: bootstrapping: using CREATE ROLE for users requires explicit LOGIN
+IMPROVED: speed of i18n._() [thanks Marc]
 ');
 
 -- --------------------------------------------------------------
-select gm.log_script_insertion('v22-release_notes-fixup.sql', '22.34@1.8.24');
+select gm.log_script_insertion('v22-release_notes-fixup.sql', '22.35@1.8.25');
