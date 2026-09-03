@@ -168,20 +168,20 @@ class cDocumentFolder:
 	def get_unsigned_documents(self):
 		args = {'pat': self.pk_patient}
 		cmd = _SQL_get_document_fields % """
-			pk_doc IN (
+			pk_doc = ANY(ARRAY(
 				SELECT DISTINCT ON (b_vo.pk_doc) b_vo.pk_doc
 				FROM blobs.v_obj4doc_no_data b_vo
 				WHERE
 					pk_patient = %(pat)s
 						AND
 					reviewed IS FALSE
-			)
+			))
 			ORDER BY clin_when DESC"""
 		rows, idx = gmPG2.run_ro_queries(queries = [{'cmd': cmd, 'args': args}], get_col_idx = True)
 		return [ cDocument(row = {'pk_field': 'pk_doc', 'idx': idx, 'data': r}) for r in rows ]
 
 	#--------------------------------------------------------
-	def get_documents(self, doc_type=None, pk_episodes=None, encounter=None, order_by=None, exclude_unsigned=False, pk_types=None):
+	def get_documents(self, doc_type:int|str=None, pk_episodes:list[int]=None, encounter:int=None, order_by:str=None, exclude_unsigned:bool=False, pk_types:list[int]=None):
 		"""Return list of documents."""
 
 		args = {
@@ -190,34 +190,28 @@ class cDocumentFolder:
 			'enc': encounter
 		}
 		where_parts = ['pk_patient = %(pat)s']
-
 		if doc_type is not None:
 			try:
 				int(doc_type)
 				where_parts.append('pk_type = %(type)s')
 			except (TypeError, ValueError):
 				where_parts.append('pk_type = (SELECT pk FROM blobs.doc_type WHERE name = %(type)s)')
-
 		if pk_types is not None:
 			where_parts.append('pk_type IN %(pk_types)s')
 			args['pk_types'] = tuple(pk_types)
-
 		if (pk_episodes is not None) and (len(pk_episodes) > 0):
 			where_parts.append('pk_episode IN %(epis)s')
 			args['epis'] = tuple(pk_episodes)
-
 		if encounter is not None:
 			where_parts.append('pk_encounter = %(enc)s')
-
 		if exclude_unsigned:
-			where_parts.append('pk_doc IN (SELECT b_vo.pk_doc FROM blobs.v_obj4doc_no_data b_vo WHERE b_vo.pk_patient = %(pat)s AND b_vo.reviewed IS TRUE)')
-
+			where_parts.append(
+				'pk_doc = ANY(ARRAY(SELECT b_vo.pk_doc FROM blobs.v_obj4doc_no_data b_vo WHERE b_vo.pk_patient = %(pat)s AND b_vo.reviewed IS TRUE))'
+			)
 		if order_by is None:
 			order_by = 'ORDER BY clin_when'
-
 		cmd = "%s\n%s" % (_SQL_get_document_fields % ' AND '.join(where_parts), order_by)
 		rows, idx = gmPG2.run_ro_queries(queries = [{'cmd': cmd, 'args': args}], get_col_idx = True)
-
 		return [ cDocument(row = {'pk_field': 'pk_doc', 'idx': idx, 'data': r}) for r in rows ]
 
 	documents = property(get_documents, lambda x:x)
