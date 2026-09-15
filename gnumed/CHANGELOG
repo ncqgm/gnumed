@@ -6,6 +6,10 @@
 # rel-1-8-maint
 ------------------------------------------------
 
+	1.8.26
+
+FIX: use okular instead of gtklp for printing
+
 	1.8.25
 
 IMPROVED: speed of document/part access [thanks Marc]
