@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: es\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-14 22:54+0200\n"
-"PO-Revision-Date: 2026-06-14 15:13-0300\n"
+"POT-Creation-Date: 2026-08-11 23:14+0200\n"
+"PO-Revision-Date: 2026-07-31 15:43-0300\n"
 "Last-Translator: Maria Scappini <mscappiniv@gmail.com>\n"
 "Language-Team: colombiano <es@li.org>\n"
 "Language: es\n"
@@ -2258,7 +2258,7 @@ msgid ""
 "- aloe vera\n"
 "- ibuprofen"
 msgstr ""
-"Ingrese el nombre de la sustancia.\n"
+"Ingrese el nombre del principio activo.\n"
 "\n"
 "Ejemplos:\n"
 "- metoprolol\n"
@@ -2272,7 +2272,7 @@ msgid "Browse ATC list."
 msgstr "Explorar la lista ATC."
 
 msgid "Generic intake instructions for this substance."
-msgstr "Instrucciones generales de administración para esta sustancia."
+msgstr "Instrucciones generales de consumo para este principio activo."
 
 msgid "Browse LOINC list."
 msgstr "Explorar la lista LOINC."
@@ -2284,7 +2284,7 @@ msgid "Remove selected LOINC codes from the list of codes to monitor."
 msgstr "Quitar los códigos LOINC escogidos de la lista de monitoreo."
 
 msgid "Substance"
-msgstr "Sustancia"
+msgstr "Principio activo"
 
 msgid "Instructions"
 msgstr "Instrucciones"
@@ -2811,17 +2811,23 @@ msgstr "Cancelar todas las acciones y cerrar el diálogo."
 msgid "Note"
 msgstr "Nota"
 
-msgid "Ongoing"
-msgstr "En curso"
-
-msgid "+"
-msgstr "+"
+msgid "Procedure"
+msgstr "Procedimiento"
 
 msgid "The actual procedure performed on the patient."
 msgstr "El procedimiento realizado en el paciente."
 
-msgid "When did this procedure take place ?"
-msgstr "¿Cuándo se realizó este procedimiento?"
+msgid ""
+"When did this procedure take place ?\n"
+"\n"
+"Leave blank to use today's date."
+msgstr ""
+"¿Cuándo se realizó este procedimiento?\n"
+"\n"
+"Se usará la fecha de hoy si deja este campo en blanco."
+
+msgid "End"
+msgstr "Fin"
 
 msgid ""
 "When did this procedure end ?\n"
@@ -2833,6 +2839,9 @@ msgstr ""
 "\n"
 "Deje vacío para procedimientos en curso o \"puntuales\" sin una duración "
 "significativa."
+
+msgid "Ongoing"
+msgstr "En curso"
 
 msgid "Select if procedure is ongoing (say, desensibilization)."
 msgstr ""
@@ -2848,8 +2857,14 @@ msgstr ""
 "\n"
 "Mutuamente excluyente con \"Hospitalización.\" Requiere \"Episodio.\""
 
+msgid "+"
+msgstr "+"
+
 msgid "Manage organizations and units."
 msgstr "Administrar organizaciones y unidades."
+
+msgid "and Episode"
+msgstr "y Episodio"
 
 msgid ""
 "Select, or enter for creation, the episode to which this procedure will "
@@ -2860,7 +2875,13 @@ msgstr ""
 "Escoja o ingrese para crear el episodio con el cual se relaciona este "
 "procedimiento.\n"
 "\n"
-"Mutuamente excluyente con \"Hospitalización.\" Requiere \"Localización.\""
+"Mutuamente excluyente con \"Hospitalización.\" Requiere \"Ubicación\"."
+
+msgid "... or ..."
+msgstr "... o ..."
+
+msgid "Hospitalization"
+msgstr "Hospitalización"
 
 msgid "During which hospitalization was this procedure performed."
 msgstr "¿Durante qué hospitalización se realizó este procedimiento?"
@@ -2872,32 +2893,14 @@ msgid "A comment on the procedure (say, the relevant outcome)."
 msgstr ""
 "Un comentario sobre el procedimiento (por ejemplo, el desenlace relevante)."
 
+msgid "Document"
+msgstr "Documento"
+
 msgid ""
 "The document most relevant to this procedure (say, the most recent one)."
 msgstr ""
 "El documento más relevante para este procedimiento (por ejemplo, el más "
 "reciente)."
-
-msgid "Codes relevant to this procedure."
-msgstr "Códigos relevantes para este procedimiento."
-
-msgid "Procedure"
-msgstr "Procedimiento"
-
-msgid "End"
-msgstr "Fin"
-
-msgid "and Episode"
-msgstr "y Episodio"
-
-msgid "... or ..."
-msgstr "... o ..."
-
-msgid "Hospitalization"
-msgstr "Hospitalización"
-
-msgid "Document"
-msgstr "Documento"
 
 msgid "Enter the actual ID (number, identifier, ...) here."
 msgstr "Ingrese aquí el ID en sí (número, identificador, ...)."
@@ -4766,7 +4769,7 @@ msgid "Doses"
 msgstr "Dosis"
 
 msgid "Substances"
-msgstr "Sustancias"
+msgstr "Principios activos"
 
 msgid "&Unknown - or Date:"
 msgstr "&Desconocido - o Fecha:"
@@ -4929,10 +4932,12 @@ msgid "Select an existing or type in a new substance."
 msgstr "Escoja una sustancia existente o escriba una nueva."
 
 msgid "Enter the amount of substance (such as the \"5\" in \"5mg/ml\")."
-msgstr "Ingrese la cantidad de sustancia (como el \"5\" en \"5 mg/ml\")."
+msgstr ""
+"Ingrese la cantidad de principio activo (como el \"5\" en \"5 mg/ml\")."
 
 msgid "The unit of the amount of substance (such as the \"mg\" in \"5mg/ml\")."
-msgstr "La unidad de la cantidad de sustancia (como el \"mg\" en \"5 mg/ml\")."
+msgstr ""
+"La unidad de medida para el principio activo (como el \"mg\" en \"5 mg/ml\")."
 
 msgid ""
 "The unit of the reference amount (such as the \"ml\" in \"5mg/ml\"). If left "
@@ -4951,6 +4956,87 @@ msgstr "Unidad"
 
 msgid "pro"
 msgstr "por"
+
+msgid "dialog"
+msgstr "diálogo"
+
+msgid "Filter out SOAP categories, regardless of chart entry type:"
+msgstr "Categoría(s) SOAP a excluir, en general:"
+
+msgid ""
+"Chart entry types: Types of entries in the patient chart, such as\n"
+"- vaccination\n"
+"- procedure\n"
+"- episode\n"
+"- narrative\n"
+"...\n"
+"\n"
+"SOAP: The category of a chart entry.\n"
+" S: Subjective\n"
+" O: Objective\n"
+" A: Assessment\n"
+" P: Plan\n"
+" U: Unspecified (but a clinical entry)\n"
+" Empty: Administrative (non-clinical entries)\n"
+"\n"
+"Some entries will always be of a given category (eg medication intakes are "
+"\"Plan\"), while others may be of varying category (progress notes can be "
+"any of SOAP)."
+msgstr ""
+"Tipos de entradas: los tipos de entradas en la ficha del paciente, tales "
+"como:\n"
+"- vacunación\n"
+"- procedimiento\n"
+"- episodio\n"
+"- narrativa\n"
+"...\n"
+"\n"
+"SOAP: la categoría del tipo de entrada en la ficha.\n"
+" S: Subjetivo\n"
+" O: Objectivo\n"
+" A: Análisis/Evaluación\n"
+" P: Plan\n"
+" U: Inespecífico (sigue siendo información clínica)\n"
+" Vacío: Administrativo (entradas no-clínicas)\n"
+"\n"
+"Algunas entradas siempre serán asignadas a una categoría específica (por ej, "
+"las medicacionesson \"Plan\"), mientras que otros tipos de entrada pueden "
+"pertenecer a cualquiera de las categorías (por ej, las notas de progreso)."
+
+msgid "Unspecified"
+msgstr "Inespecífico"
+
+msgid "Administrative"
+msgstr "Administrativo"
+
+msgid "<chart entry type>"
+msgstr "<tipo de entrada de ficha>"
+
+msgid "Show as one-liner.##tx: emr list journal entry type display option"
+msgstr "Mostrar en una sola línea."
+
+msgid ""
+"Mark to show this chart entry type as a one-liner in the journal listing. "
+"Full details will still be displayed in the details view on the right."
+msgstr ""
+"Marque para mostrar este tipo de entrada en una sóla línea en el listado.\n"
+"La información completa de la entrada podrá ser visualizada, como siempre, "
+"en el panel de la derecha."
+
+msgid "Filter out SOAP categories for entry:"
+msgstr "Categoría(s) SOAP a excluir para la opción seleccionada:"
+
+msgid ""
+"If all categories are selected, the chart entry type will be filtered out "
+"entirely.\n"
+"\n"
+"If none are selected, the chart entry will not be filtered out at all."
+msgstr ""
+"Si marca todas las categorías, el tipo de entrada será excluido "
+"completamente.\n"
+"\n"
+"Si ninguna categoría está marcada, el tipo de entrada no se filtrará para "
+"nada."
 
 msgid "Set &translation"
 msgstr "Establecer &traducción"
@@ -5157,12 +5243,20 @@ msgstr ""
 msgid "Removable media"
 msgstr "Medios extraíbles"
 
-msgid "Order by:"
+msgid "Sort by:"
 msgstr "Ordenar por:"
+
+msgid "&Event"
+msgstr "&Evento"
+
+msgid "Order by time documented as actual occurrence of each chart entry."
+msgstr ""
+"Ordenar por la hora documentada como ocurrencia real de cada entrada en la "
+"ficha."
 
 msgid "Order by start of encounter a chart entry is linked to."
 msgstr ""
-"Ordenar por inicio de la consulta a la que está vinculado el ingreso en la "
+"Ordenar por inicio de la consulta a la que está vinculado la entrada en la "
 "ficha."
 
 msgid "&Modification"
@@ -5170,33 +5264,16 @@ msgstr "&Modificación"
 
 msgid "Order by time of most recent edit of each chart entry."
 msgstr ""
-"Ordenar por la hora de la edición más reciente de cada ingreso en la ficha."
+"Ordenar por la hora de la edición más reciente de cada entrada en la ficha."
 
-msgid "&Event"
-msgstr "&Evento"
+msgid "Apply filters"
+msgstr "Aplicar filtros"
 
-msgid "Order by time documented as actual occurrence of each chart entry."
-msgstr ""
-"Ordenar por la hora documentada como ocurrencia real de cada ingreso en la "
-"ficha."
+msgid " ⚙ "
+msgstr " ⚙ "
 
-msgid "Exclude:"
-msgstr "Excluir:"
-
-msgid "SOAP"
-msgstr "SOAP"
-
-msgid "Configure SOAP filtering."
-msgstr "Configurar filtros para las notas SOAP."
-
-msgid "Entry"
-msgstr "Registro"
-
-msgid "Configure entry type filtering."
-msgstr "Configurar filtrado por tipo de entrada."
-
-msgid "🛈"
-msgstr "🛈"
+msgid "Configure filters."
+msgstr "Configurar filtros."
 
 msgid "Chec&k"
 msgstr "Verifi&car"
@@ -6579,6 +6656,9 @@ msgstr "Mostrar historial ordenado por fecha de última modificación."
 msgid "Show search dialog."
 msgstr "Mostrar diálogo de búsqueda."
 
+msgid "Order by:"
+msgstr "Ordenar por:"
+
 msgid "THIS IS NOT A VERIFIED MEASUREMENT. DO NOT USE FOR ACTUAL CARE."
 msgstr ""
 "ESTA NO ES UNA MEDICIÓN VERIFICADA. NO LA UTILICE PARA ATENCIÓN CLÍNICA."
@@ -7089,23 +7169,28 @@ msgstr "Ingesta: %s"
 msgid "Revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
 msgstr "Revisión: #%(row_ver)s, %(mod_when)s por %(mod_by)s."
 
-msgid "Additional notes for healthcare professionals"
+msgid ""
+"Additional information for healthcare professionals##tx: about current "
+"medications, that is"
 msgstr "Notas adicionales para profesionales de la salud"
 
-msgid "Drug Product"
-msgstr "Medicamento"
+msgid "Substance##tx: as in \"active ingredient\""
+msgstr "Principio activo"
 
-msgid "Strength"
-msgstr "Concentración"
+msgid "Episode (Issue)"
+msgstr "Episodio (Problema)"
 
 msgid "Medication list"
 msgstr "Lista de medicamentos"
 
-msgid "ordered by brand"
-msgstr "ordenado por marca"
+msgid "ordered by substance"
+msgstr "ordenado por principio activo"
 
-msgid "Regimen / Advice"
-msgstr "Régimen / Recomendaciones"
+msgid "Strength"
+msgstr "Concentración"
+
+msgid "Regimen"
+msgstr "Régimen"
 
 msgid "nicotine"
 msgstr "nicotina"
@@ -8233,7 +8318,7 @@ msgstr "Atención externa%s             #%s"
 
 #, python-format
 msgid "Issue: %s"
-msgstr "Asunto: %s"
+msgstr "Problema: %s"
 
 msgid "also treated here"
 msgstr "también tratado aquí"
@@ -8592,9 +8677,6 @@ msgstr "formato de salida de resultados de prueba desconocido [%s]"
 
 msgid "No test results to format."
 msgstr "No hay resultados de prueba para formatear."
-
-msgid "Test results"
-msgstr "Resultados de prueba"
 
 #, python-format
 msgid "plotted %s (GNUmed v%s)"
@@ -9080,12 +9162,6 @@ msgstr ""
 "%sConsultas: %s (%s - %s)\n"
 "%sÚltima actualización: %s\n"
 
-msgid "Unspecified"
-msgstr "No especificado"
-
-msgid "Administrative"
-msgstr "Administrativo"
-
 msgid ""
 "An error occurred while retrieving a text\n"
 "dump of the EMR for the active patient.\n"
@@ -9125,6 +9201,9 @@ msgstr "Última modificación"
 
 msgid "By"
 msgstr "Por"
+
+msgid "Entry"
+msgstr "Registro"
 
 msgid "When"
 msgstr "Cuándo"
@@ -11216,6 +11295,14 @@ msgstr "praxis_scan2pay: formato inválido (qr/txt)"
 msgid "no address recorded"
 msgstr "no hay dirección registrada"
 
+#, fuzzy
+msgid "no praxis address recorded"
+msgstr "no hay dirección registrada"
+
+#, fuzzy
+msgid "praxis_address_map_url: invalid format (qr/txt)"
+msgstr "praxis_scan2pay: formato inválido (qr/txt)"
+
 #, python-format
 msgid "no external ID [%s] by [%s]"
 msgstr "no hay ID externo [%s] de [%s]"
@@ -12697,6 +12784,10 @@ msgstr ""
 msgid "Cannot activate patient #%s."
 msgstr "No se pudo activar al paciente #%s."
 
+msgid "Please set closing date, receiver address, and VAT status."
+msgstr ""
+"Favor complete: fecha de cierre, dirección de destinatario, y estado del IVA."
+
 msgid ""
 "Cannot create invoice from bill.\n"
 "\n"
@@ -12776,16 +12867,34 @@ msgstr "Revirtiendo cuenta"
 msgid "Displaying invoice"
 msgstr "Mostrando factura"
 
+#, fuzzy
 msgid ""
-"Cannot find an existing\n"
-"invoice PDF for this bill.\n"
+"Show existing invoice PDF or generate new PDF ?\n"
 "\n"
-"Do you want to create one ?"
+"Generating a new PDF is useful when the invoice template changed.\n"
+"\n"
+"It will contain both the same bill items and invoice ID."
 msgstr ""
-"No se encontró una factura PDF\n"
-"existente para esta cuenta.\n"
+"¿Mostrar la factura PDF existente o regenerar un nuevo PDF?\n"
 "\n"
-"¿Desea crearla?"
+"Regenerar el PDF es útil cuando la plantilla de factura se\n"
+"ha modificado.\n"
+"\n"
+"El PDF regenerado contendrá los mismísimos ítems e ID que la\n"
+"factura anterior. Sólo cambiaría el formato."
+
+#, fuzzy
+msgid "Show##tx: as in \"show existing invoice PDF\""
+msgstr "Mostrar factura PDF ya existente"
+
+msgid "Show existing invoice PDF"
+msgstr "Mostrar factura PDF ya existente"
+
+msgid "Regenerate"
+msgstr "Regenerar"
+
+msgid "Regenerate invoice PDF and show"
+msgstr "Regenerar factura PDF y mostrarla"
 
 msgid ""
 "There is no pre-configured billing address.\n"
@@ -18397,6 +18506,9 @@ msgstr "¿Eliminar ahora el registro de ingesta de sustancia?"
 msgid "Deleting medication / substance intake"
 msgstr "Eliminando medicación / ingesta de sustancia"
 
+msgid "Allergies: unobtained"
+msgstr "Alergias: no obtenidas"
+
 msgid "never"
 msgstr "nunca"
 
@@ -19984,42 +20096,22 @@ msgstr "&Nueva nota %s"
 msgid "Find text in EMR Journal"
 msgstr "Buscar texto en el historial del RME"
 
+msgid "Chart entry type"
+msgstr "Tipo de entrada"
+
+msgid "Database table"
+msgstr "Tabla en base de datos"
+
+#, python-format
+msgid "Chart entry type \"%s\" options:"
+msgstr "Opciones para el tipo de entrada en ficha \"%s\":"
+
 msgid "Happened"
 msgstr "Ocurrió"
 
 #, python-format
 msgid "Cannot understand item [%s]."
 msgstr "No se pudo entender el ítem [%s]."
-
-msgid "SOAP categories to exclude"
-msgstr "Categorías SOAP a excluir"
-
-msgid "Available categories"
-msgstr "Editar categorías"
-
-msgid "Excluded categories"
-msgstr "Categorías excluidas"
-
-msgid "Item types to exclude"
-msgstr "Tipos de ítem a excluir"
-
-msgid "Available item types"
-msgstr "Tipos de ítem disponibles"
-
-msgid "Excluded item types"
-msgstr "Tipos de ítem excluídos"
-
-#, python-format
-msgid "Exclude: %s##tx: excluding SOAP categories"
-msgstr "Excluir: %s"
-
-#, python-format
-msgid ""
-"Exclude:\n"
-"%s##tx: excluding generic clinical item types"
-msgstr ""
-"Excluir:\n"
-"%s"
 
 msgid "Editing tag"
 msgstr "Editando etiqueta"
@@ -21112,6 +21204,9 @@ msgstr "Abortar"
 msgid "Abort and do NOT connect to GNUmed."
 msgstr "Abortar y NO conectarse a GNUmed."
 
+#~ msgid "Existing"
+#~ msgstr "Existente"
+
 #~ msgid "&Import…"
 #~ msgstr "&Importar…"
 
@@ -21120,3 +21215,65 @@ msgstr "Abortar y NO conectarse a GNUmed."
 
 #~ msgid "E&xport…"
 #~ msgstr "E&xportar…"
+
+#~ msgid "Codes relevant to this procedure."
+#~ msgstr "Códigos relevantes para este procedimiento."
+
+#~ msgid "Test results"
+#~ msgstr "Resultados de prueba"
+
+#~ msgid "Exclude:"
+#~ msgstr "Excluir:"
+
+#~ msgid "SOAP"
+#~ msgstr "SOAP"
+
+#~ msgid "Configure entry type filtering."
+#~ msgstr "Configurar filtrado por tipo de entrada."
+
+#~ msgid "🛈"
+#~ msgstr "🛈"
+
+#~ msgid "Drug Product"
+#~ msgstr "Medicamento"
+
+#~ msgid "Regimen / Advice"
+#~ msgstr "Régimen / Recomendaciones"
+
+#~ msgid ""
+#~ "Cannot find an existing\n"
+#~ "invoice PDF for this bill.\n"
+#~ "\n"
+#~ "Do you want to create one ?"
+#~ msgstr ""
+#~ "No se encontró una factura PDF\n"
+#~ "existente para esta cuenta.\n"
+#~ "\n"
+#~ "¿Desea crearla?"
+
+#~ msgid "Available categories"
+#~ msgstr "Editar categorías"
+
+#~ msgid "Excluded categories"
+#~ msgstr "Categorías excluidas"
+
+#~ msgid "Item types to exclude"
+#~ msgstr "Tipos de ítem a excluir"
+
+#~ msgid "Available item types"
+#~ msgstr "Tipos de ítem disponibles"
+
+#~ msgid "Excluded item types"
+#~ msgstr "Tipos de ítem excluídos"
+
+#, python-format
+#~ msgid "Exclude: %s##tx: excluding SOAP categories"
+#~ msgstr "Excluir: %s"
+
+#, python-format
+#~ msgid ""
+#~ "Exclude:\n"
+#~ "%s##tx: excluding generic clinical item types"
+#~ msgstr ""
+#~ "Excluir:\n"
+#~ "%s"

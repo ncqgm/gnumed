@@ -4,7 +4,7 @@
 license: GPL v2 or later
 
 
-intake regimen:
+Sample intake schedules:
 
 	beim Aufstehen / Frühstück / Mittag / abends / zum Schlafengehen
 
@@ -86,7 +86,7 @@ USE_TYPES_ACTIVE_MISUSE:list[int] = [
 
 
 USE_TYPE_NAMES = {
-	USE_TYPE_MEDICATION: _('medication, not abuse'),
+	USE_TYPE_MEDICATION: _('medication, not misuse'),
 	USE_TYPE_NON_HARMFUL: _('non-use or non-harmful use'),
 	USE_TYPE_PRESENTLY_HARMFUL: _('presently harmful use'),
 	USE_TYPE_PRESENTLY_ADDICTED: _('presently addicted'),
@@ -123,15 +123,7 @@ def generate_pulmonary_information_urls(search_term:str=None) -> list:
 		names.append(search_term['substance'])
 		if search_term['atc_substance']:
 			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cSubstanceIntakeEntry):
-		names.append(search_term['substance'])
-		if search_term['atc_substance']:
-			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cIntakeWithRegimen):
-		names.append(search_term['substance'])
-		if search_term['atc_substance']:
-			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cIntakeRegimen):
+	elif isinstance(search_term, cSubstanceIntake):
 		names.append(search_term['substance'])
 		if search_term['atc_substance']:
 			atcs.append(search_term['atc_substance'])
@@ -170,15 +162,7 @@ def generate_pregnancy_information_urls(search_term:str=None) -> list:
 		names.append(search_term['substance'])
 		if search_term['atc_substance']:
 			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cSubstanceIntakeEntry):
-		names.append(search_term['substance'])
-		if search_term['atc_substance']:
-			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cIntakeWithRegimen):
-		names.append(search_term['substance'])
-		if search_term['atc_substance']:
-			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cIntakeRegimen):
+	elif isinstance(search_term, cSubstanceIntake):
 		names.append(search_term['substance'])
 		if search_term['atc_substance']:
 			atcs.append(search_term['atc_substance'])
@@ -219,15 +203,7 @@ def generate_renal_insufficiency_urls(search_term:str=None) -> list:
 		names.append(search_term['substance'])
 		if search_term['atc_substance']:
 			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cSubstanceIntakeEntry):
-		names.append(search_term['substance'])
-		if search_term['atc_substance']:
-			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cIntakeWithRegimen):
-		names.append(search_term['substance'])
-		if search_term['atc_substance']:
-			atcs.append(search_term['atc_substance'])
-	elif isinstance(search_term, cIntakeRegimen):
+	elif isinstance(search_term, cSubstanceIntake):
 		names.append(search_term['substance'])
 		if search_term['atc_substance']:
 			atcs.append(search_term['atc_substance'])
@@ -262,11 +238,7 @@ def generate_liver_information_urls(search_term:str=None) -> list[str]:
 		names.append(search_term['substance'])
 	elif isinstance(search_term, cSubstanceDose):
 		names.append(search_term['substance'])
-	elif isinstance(search_term, cSubstanceIntakeEntry):
-		names.append(search_term['substance'])
-	elif isinstance(search_term, cIntakeWithRegimen):
-		names.append(search_term['substance'])
-	elif isinstance(search_term, cIntakeRegimen):
+	elif isinstance(search_term, cSubstanceIntake):
 		names.append(search_term['substance'])
 	else:
 		names.append('%s' % search_term)
@@ -356,9 +328,9 @@ class cSubstance(gmBusinessDBObject.cBusinessDBObject):
 		)
 
 	#--------------------------------------------------------
-	def get_regimens(self, pk_patient:int=None, ongoing_only:bool=False, order_by:str=None) -> list:
+	def get_intakes(self, pk_patient:int=None, ongoing_only:bool=False, order_by:str=None) -> list:
 		assert pk_patient is not None, '<pk_patient> must be given'
-		return get_intake_regimens (
+		return get_substance_intakes (
 			order_by = order_by,
 			pk_patient = pk_patient,
 			ongoing_only = ongoing_only
@@ -447,10 +419,10 @@ def create_substance(substance=None, atc=None, link_obj=None):
 		'desc': substance.strip(),
 		'atc': atc
 	}
-	cmd = "SELECT pk FROM ref.substance WHERE lower(description) = lower(%(desc)s)"
-	rows = gmPG2.run_ro_queries(link_obj = link_obj, queries = [{'sql': cmd, 'args': args}])
-	if len(rows) == 0:
-		cmd = """
+	SQL = "SELECT pk FROM ref.substance WHERE lower(description) = lower(%(desc)s)"
+	rows = gmPG2.run_ro_query(link_obj = link_obj, sql = SQL, args = args)
+	if not rows:
+		SQL = """
 			INSERT INTO ref.substance (description, atc) VALUES (
 				%(desc)s,
 				coalesce (
@@ -458,13 +430,13 @@ def create_substance(substance=None, atc=None, link_obj=None):
 					(SELECT code FROM ref.atc WHERE term = %(desc)s LIMIT 1)
 				)
 			) RETURNING pk"""
-		rows = gmPG2.run_rw_queries(queries = [{'sql': cmd, 'args': args}], return_data = True, link_obj = link_obj)
+		rows = gmPG2.run_rw_query(sql = SQL, args = args, return_data = True, link_obj = link_obj)
 	if atc:
 		gmATC.propagate_atc(link_obj = link_obj, substance = substance.strip(), atc = atc)
 	return cSubstance(aPK_obj = rows[0]['pk'], link_obj = link_obj)
 
 #------------------------------------------------------------
-def create_substance_by_atc(substance=None, atc=None, link_obj=None):
+def create_substance_by_atc(substance:int=None, atc:int=None, link_obj=None, return_pk:bool=False) -> cSubstance|int:
 
 	if atc is None:
 		raise ValueError('<atc> must be supplied')
@@ -478,10 +450,10 @@ def create_substance_by_atc(substance=None, atc=None, link_obj=None):
 		'atc': atc
 	}
 	# in case the substance already exists: add ATC
-	cmd = "UPDATE ref.substance SET atc = %(atc)s WHERE lower(description) = lower(%(desc)s) AND atc IS NULL"
-	queries.append({'sql': cmd, 'args': args})
+	SQL = "UPDATE ref.substance SET atc = %(atc)s WHERE lower(description) = lower(%(desc)s) AND atc IS NULL"
+	queries.append({'sql': SQL, 'args': args})
 	# or else INSERT the substance
-	cmd = """
+	SQL = """
 		INSERT INTO ref.substance (description, atc)
 			SELECT
 				%(desc)s,
@@ -490,11 +462,13 @@ def create_substance_by_atc(substance=None, atc=None, link_obj=None):
 				SELECT 1 FROM ref.substance WHERE atc = %(atc)s
 			)
 		RETURNING pk"""
-	queries.append({'sql': cmd, 'args': args})
+	queries.append({'sql': SQL, 'args': args})
 	rows = gmPG2.run_rw_queries(link_obj = link_obj, queries = queries, return_data = True)
-	if len(rows) == 0:
-		cmd = "SELECT pk FROM ref.substance WHERE atc = %(atc)s LIMIT 1"
-		rows = gmPG2.run_ro_queries(link_obj = link_obj, queries = [{'sql': cmd, 'args': args}])
+	if not rows:
+		SQL = "SELECT pk FROM ref.substance WHERE atc = %(atc)s LIMIT 1"
+		rows = gmPG2.run_ro_query(link_obj = link_obj, sql = SQL, args = args)
+	if return_pk:
+		return rows[0]['pk']
 
 	return cSubstance(aPK_obj = rows[0]['pk'], link_obj = link_obj)
 
@@ -692,15 +666,16 @@ def create_substance_dose(link_obj=None, pk_substance=None, substance=None, atc=
 	return cSubstanceDose(aPK_obj = rows[0]['pk'], link_obj = link_obj)
 
 #------------------------------------------------------------
-def create_substance_dose_by_atc(link_obj=None, substance=None, atc=None, amount=None, unit=None, dose_unit=None):
-	subst = create_substance_by_atc (
+def create_substance_dose_by_atc(link_obj=None, substance=None, atc=None, amount=None, unit=None, dose_unit=None) -> cSubstanceDose:
+	pk_subst = create_substance_by_atc (
 		link_obj = link_obj,
 		substance = substance,
-		atc = atc
+		atc = atc,
+		return_pk = True
 	)
 	return create_substance_dose (
 		link_obj = link_obj,
-		pk_substance = subst['pk_substance'],
+		pk_substance = pk_subst,
 		amount = amount,
 		unit = unit,
 		dose_unit = dose_unit
@@ -2023,158 +1998,312 @@ def delete_drug_product(pk_drug_product:int=None) -> bool:
 	return True
 
 #============================================================
-# intakes, denormalized by regimen,
-# therefore possibly with pseudo-regimen
+# substance intakes
 #------------------------------------------------------------
-_SQL_get_intake_with_regimen = 'SELECT * FROM clin.v_intakes_with_regimens WHERE %s'
+_SQL_get_substance_intake = "SELECT * FROM clin.v_intakes WHERE %s"
 
-class cIntakeWithRegimen(gmBusinessDBObject.cBusinessDBObject):
-	"""A substance intake with regimen.
+class cSubstanceIntake(gmBusinessDBObject.cBusinessDBObject):
+	"""Represents intake of a substance, possibly according to a given regimen, by a patient."""
 
-	There may be several concurrent ongoing
-	regimens for any given substance intake.
-
-	Intakes without any regimen will show
-	empty regimen fields, IOW a pseudo-regimen.
-
-	To be intialized with a dictionary like
-
-		{
-			'pk_intake': INT,
-			'pk_intake_regimen': INT
-		}
-
-	where pk_intake_regimen can be None.
-	"""
-	_cmd_fetch_payload = _SQL_get_intake_with_regimen % 'pk_intake = %(pk_intake)s AND pk_intake_regimen IS NOT DISTINCT FROM %(pk_intake_regimen)s'
+	_cmd_fetch_payload = _SQL_get_substance_intake % 'pk_intake = %s'
 	_cmds_store_payload = [
-		"""	-- cIntakeWithRegimen: clin.intake
-			UPDATE clin.intake SET
-				clin_when = %(last_checked_when)s,
-				narrative = gm.nullify_empty_string(%(notes4provider)s),
-				notes4patient = gm.nullify_empty_string(%(notes4patient)s),
-				notes4us = gm.nullify_empty_string(%(notes4us)s),
-				use_type = %(use_type)s,
-				-- only update episode when there's no regimen
-				fk_episode = CASE
-					WHEN %(pk_intake_regimen)s IS DISTINCT FROM NULL THEN fk_episode
-					ELSE %(pk_episode)s
-				END
-			WHERE
-				pk = %(pk_intake)s
-					AND
-				xmin = %(xmin_intake)s
-		""",
-		""" -- cIntakeWithRegimen: clin.intake_regimen
-			UPDATE clin.intake_regimen SET
-				narrative = gm.nullify_empty_string(%(schedule)s),
+		"""UPDATE clin.intake SET
 				clin_when = %(started)s,
 				start_is_unknown = %(start_is_unknown)s,
 				comment_on_start = gm.nullify_empty_string(%(comment_on_start)s),
 				discontinued = %(discontinued)s,
 				discontinue_reason = gm.nullify_empty_string(%(discontinue_reason)s),
 				planned_duration = %(planned_duration)s,
-				fk_episode = %(pk_episode)s
-				-- , fk_encounter = %(pk_encounter)s
+				amount = %(amount)s,
+				unit = gm.nullify_empty_string(%(unit)s),
+				schedule = gm.nullify_empty_string(%(schedule)s),
+				notes4patient = gm.nullify_empty_string(%(notes4patient)s),
+				notes4providers = gm.nullify_empty_string(%(notes4providers)s),
+				notes4us = gm.nullify_empty_string(%(notes4us)s),
+				notes4pharmacies = gm.nullify_empty_string(%(notes4pharmacies)s),
+				use_type = %(use_type)s,
+				fk_episode = %(pk_episode)s,
+				fk_encounter = %(pk_encounter)s
 			WHERE
-				-- pseudo-regimen will have pk_intake_regimen=NULL while rows in clin.intake_regimen will never do
-				pk = %(pk_intake_regimen)s
+				pk = %(pk_intake)s
 					AND
-				xmin = %(xmin_regimen)s
-		""",
-		_cmd_fetch_payload
+				xmin = %(xmin_intake)s
+			RETURNING
+				xmin as xmin_intake
+		"""
 	]
 	_updatable_fields = [
-		# intake fields:
-		'last_checked_when',
-		'notes4provider',
-		'notes4patient',
-		'notes4us',
-		'use_type',
-		# regimen fields:
-		'schedule',
 		'started',
 		'start_is_unknown',
 		'comment_on_start',
 		'discontinued',
 		'discontinue_reason',
 		'planned_duration',
-		'pk_encounter',
-		'pk_episode'
+		'amount',
+		'unit',
+		'schedule',
+		'notes4patient',
+		'notes4providers',
+		'notes4us',
+		'notes4pharmacies',
+		'use_type',
+		'pk_episode',
+		'pk_encounter'
 	]
 	#--------------------------------------------------------
-	def format_maximum_information(self, allergy=None, left_margin=0, date_format='%Y %b %d'):
+	def format_maximum_information(self, patient=None, allergy:gmAllergy.cAllergy=None):
+		# FIXME: enhance with other same-substance intakes of this patient
 		return self.format (
 			single_line = False,
-			left_margin = left_margin,
-			date_format = date_format,
-			allergy = allergy,
-			include_metadata = True,
+			allergy = None,
+			include_tech_details = True,
+			date_format = '%Y %b %d',
 			include_instructions = True,
 			include_loincs = True,
+			terse = False,
 			eol = None
 		)
 
 	#--------------------------------------------------------
-	def format(self, left_margin=0, date_format='%Y %b %d', single_line=False, allergy=None, include_instructions=False, include_loincs=False, include_metadata:bool=False, terse:bool=False, eol=None):
-		# medication
+	def format(self, left_margin:int=0, date_format:str='%Y %b %d', single_line:bool=True, allergy:gmAllergy.cAllergy=None, include_tech_details:bool=False, include_instructions:bool=False, include_loincs:bool=False, terse:bool=False, eol='\n'):
+		# medication ?
 		if self._payload['use_type'] is None:
 			if single_line:
-				return '%s%s' % (
-					' ' * left_margin,
-					format_regimen_like_as_single_line(self, date_format = date_format, terse = terse)
-				)
+				return self.format_as_single_line(left_margin = left_margin, date_format = date_format, terse = terse)
 
 			return self.format_as_multiple_lines (
 				left_margin = left_margin,
 				date_format = date_format,
 				allergy = allergy,
-				include_metadata = include_metadata,
+				include_loincs = include_loincs,
+				include_tech_details = include_tech_details,
 				eol = eol
 			)
-
 		# misuse
-		if self._payload['use_type'] in [0, 1, 2, 3]:
-			if single_line:
-				return self.format_as_single_line_abuse(left_margin = left_margin, date_format = date_format)
+		if single_line:
+			return self.format_as_single_line_misuse(left_margin = left_margin, date_format = date_format)
 
-			return self.format_as_multiple_lines_abuse (
-				left_margin = left_margin,
-				date_format = date_format,
-				include_metadata = include_metadata,
-				eol = eol
-			)
+		return self.format_as_multiple_lines_misuse(left_margin = left_margin, date_format = date_format, include_tech_details = include_tech_details, eol = eol)
 
 	#--------------------------------------------------------
-	def format_as_multiple_lines(self, left_margin:int=0, date_format:str='%Y %b %d', allergy=None, include_loincs:bool=False, include_metadata:bool=False, eol:str=None):
-		return format_regimen_like_as_multiple_lines (
-			regimen_like = self,
-			left_margin = left_margin,
-			date_format = date_format,
-			allergy = allergy,
-			include_loincs = include_loincs,
-			include_metadata = include_metadata,
-			eol = eol
-		)
-
-	#--------------------------------------------------------
-	def format_as_single_line_abuse(self, left_margin=0, date_format='%Y %b %d'):
-		return '%s%s: %s (%s)' % (
+	def format_as_single_line_misuse(self, left_margin=0, date_format='%Y %b %d'):
+		started = ''
+		if not self._payload['start_is_unknown']:
+			started = ' (%s)' % self._payload['started'].strftime(date_format)
+		return '%s%s: %s%s' % (
 			' ' * left_margin,
 			self._payload['substance'],
 			self.use_type_string,
-			self._payload['last_checked_when'].strftime('%b %Y')
+			started
 		)
 
 	#--------------------------------------------------------
-	def format_as_multiple_lines_abuse(self, left_margin=0, date_format='%Y %b %d', include_metadata:bool=False, eol:str=None):
-		return format_regimen_like_as_multiple_lines_abuse (
-			regimen_like = self,
-			left_margin = left_margin,
-			date_format = date_format,
-			include_metadata = include_metadata,
-			eol = eol
+	def format_as_single_line(self, date_format:str='%Y %b %d', terse:bool=True, include_substance_name:bool=True, left_margin=0) -> str:
+		"""Format substance intake into a single line.
+
+		start	duration	end		output
+		x		x			x		"planned 14 days, starting 1.3.2020 (cmt), stopped 16.3.2020 (x ago)"
+									"14d, (~)1.3.2020 -> 16.3.2020 (x ago)"
+		x		x			-		"planned 14 days, starting 1.3.2020 (x ago, cmt)"
+									"14d, (~)1.3.2020 (x ago)"
+		x		-			x		"starting 1.3.2020 (cmt), for 16 days, until 16.3.2020 (x ago)"
+									"(~)1.3.2020 -16d->16.3.2020 (x ago)"
+		-		x			x		"planned 14 days, cmt, until 16.3.2020 (x ago)"
+									"14d, (...)->16.3.2020 (x ago)"
+		x		-			-		"since 1.3.2020 (x ago, cmt)"
+									"(~)1.3.2020... (x ago)"
+		-		x			-		"for 14d, (since: cmt)"
+									"14d (...->)"
+		-		-			x		"(since: cmt), until 16.3.2020 (x ago)"
+									"14d (...)->16.3.2020 (x ago)"
+		-		-			-		"(since: cmt)"
+									"?" or "..."
+		"""
+		comment_mark = '¹' if self['comment_on_start'] else ''
+		started = None if self['start_is_unknown'] else self['started']
+		parts_terse = []
+		parts_verbose = []
+		if started:
+			if gmDateTime.pydt_is_today(started):
+				parts_terse.append('[%s%s]' % (_('today'), comment_mark))
+				parts_verbose.append(_('started today'))
+			elif gmDateTime.pydt_is_yesterday(started):
+				parts_terse.append('[%s%s]' % (_('yesterday'), comment_mark))
+				parts_verbose.append(_('started yesterday'))
+			else:
+				parts_terse.append('[%s%s]' % (started.strftime(date_format), comment_mark))
+				parts_verbose.append(_('started %s') % started.strftime(date_format))
+			if self['comment_on_start']:
+				parts_verbose.append('(%s)' % self['comment_on_start'])
+		else:
+			parts_terse.append('?%s' % comment_mark)
+			if self['comment_on_start']:
+				parts_verbose.append(_('started "%s"') % self['comment_on_start'])
+		if self['planned_duration']:
+			parts_terse.append('-%s-' % (gmDateTime.format_interval_medically(self['planned_duration'])))
+			parts_verbose.append(_('planned for %s') % gmDateTime.format_interval_medically(self['planned_duration']))
+		if self['discontinued']:
+			if gmDateTime.pydt_is_today(self['discontinued']):
+				parts_terse.append('[%s]' % _('today'))
+				parts_verbose.append(_('discontinued today'))
+			elif gmDateTime.pydt_is_yesterday(self['discontinued']):
+				parts_terse.append('[%s]' % _('yesterday'))
+				parts_verbose.append(_('discontinued yesterday'))
+			else:
+				now = gmDateTime.pydt_now_here()
+				if self['discontinued'] < now:
+					terse_prefix = '-'
+					verbose_template = '(%s ago)'
+				else:
+					terse_prefix = '+'
+					verbose_template = '(in %s)'
+				parts_terse.append('[%s] (%s%s)' % (
+					self['discontinued'].strftime(date_format),
+					terse_prefix,
+					gmDateTime.format_apparent_age_medically(gmDateTime.calculate_apparent_age(start = self['discontinued']))
+				))
+				parts_verbose.append(_('discontinued %s %s') % (
+					self['discontinued'].strftime(date_format),
+					verbose_template % gmDateTime.format_apparent_age_medically(gmDateTime.calculate_apparent_age(start = self['discontinued']))
+				))
+			if started:
+				parts_verbose.append(_('after %s') % gmDateTime.format_apparent_age_medically(gmDateTime.calculate_apparent_age (
+					start = started,
+					end = self['discontinued']
+				)))
+			if self['discontinue_reason']:
+				parts_verbose.append('"%s"' % self['discontinue_reason'])
+		else:
+			parts_terse.append('?')
+		if self['schedule']:
+			parts_verbose.append(self['schedule'])
+			parts_terse.append(gmTools.shorten_text(self['schedule'], 15))
+		use_type_hint = '' if self['use_type'] is None else '!'
+		subst_prefix = '' if not include_substance_name else '%s%s%s%s%s: ' % (
+			' ' * left_margin,
+			use_type_hint,
+			self['substance'],
+			gmTools.coalesce(self['amount'], '', ' %s'),
+			format_units(unit = self['unit'], short = terse, none_str = '')
 		)
+		if terse:
+			return subst_prefix + gmTools.u_arrow2right.join(parts_terse)
+
+		return subst_prefix + ', '.join(parts_verbose)
+
+	#--------------------------------------------------------
+	def format_as_multiple_lines_misuse(self, left_margin=0, date_format='%Y %b %d', include_tech_details:bool=False, eol='\n'):
+		lines = []
+		lines.append(_('Misuse of: %s%s') % (
+			self._payload['substance'],
+			gmTools.coalesce(self._payload['atc_substance'], '', ' (ATC %s)')
+		))
+		lines.append(' ' + _('Use type: %s') % self.use_type_string)
+		lines.append(' ' + _('Last checked: %s') % self._payload['started'].strftime('%Y %b %d'))
+		lines.append(' ' + _('Discontinued: %s') % self._payload['discontinued'].strftime(date_format)) if self._payload['discontinued'] else None
+		lines.append(_(' Notes: %s') % self['notes4providers']) if self['notes4providers'] else None
+		if include_tech_details:
+			lines.extend(self.format_technical_details(separator = True))
+		if not eol:
+			return lines
+
+		eol += (' ' * left_margin)
+		return (' ' * left_margin) + eol.join(lines)
+
+	#--------------------------------------------------------
+	def format_as_multiple_lines (
+		self,
+		left_margin:int=0,
+		date_format:str='%Y %b %d',
+		allergy:gmAllergy.cAllergy=None,
+		include_loincs:bool=False,
+		include_tech_details:bool=False,
+		eol:str=None
+	) -> list | str:
+		"""Format into multiple lines.
+
+		Args:
+			left_margin: number of leading spaces added to each line if <eol> is defined
+		"""
+		lines = []
+		status = (_('Ongoing intake') if self.is_ongoing else _('Historic intake'))
+		lines.append(_('%s of "%s"') % (status, self['substance']))
+		# caveat
+		if allergy:
+			certainty = gmTools.bool2subst(allergy['definite'], _('definite'), _('suspected'))
+			lines.append('')
+			lines.append(' !! ---- Cave ---- !!')
+			lines.append(' %s (%s): %s (%s)' % (
+				allergy['l10n_type'],
+				certainty,
+				allergy['descriptor'],
+				gmTools.coalesce(allergy['reaction'], '')[:40]
+			))
+			lines.append('')
+		# use type
+		lines.append(' ' + self.use_type_string) if self['use_type'] is not None else None
+		if self['amount']:
+			lines.append(' ' + _('Amount: %s %s') % (
+				self['amount'],
+				self._get_formatted_units(short = False)
+			))
+		lines.append(' ' + _('Schedule: %s##tx: as in: schedule of substance intake, say "twice daily"') % self['schedule']) if self['schedule'] else None
+		lines.append(' ' + _('Instructions: %s') % self['intake_instructions']) if self['intake_instructions'] else None
+		# codes
+		if self['atc_substance']:
+			lines.append(_(' ATC (substance): %s') % self['atc_substance'])
+		if include_loincs and self['loincs']:
+			lines.append('%s %s' % (' ' * left_margin, _('LOINCs to monitor:')))
+			lines.extend(['%s%s%s%s' % (
+				' ' * (left_margin + 1),
+				l['loinc'],
+				gmTools.coalesce(l['max_age_str'], '', ': ' + _('once within %s')),
+				gmTools.coalesce(l['comment'], '', ' (%s)')
+			) for l in self['loincs']
+		])
+		lines.append('')
+		# regimen
+		if self['planned_duration']:
+			duration = ' %s %s' % (gmTools.u_arrow2right, gmDateTime.format_interval(self['planned_duration'], gmDateTime.ACC_DAYS))
+		else:
+			duration = ''
+		lines.append(' ' + _('Started: %s%s') % (self.medically_formatted_start, duration))
+		lines.append(' ' + _('Discontinued %s') % self['discontinued'].strftime(date_format)) if self['discontinued'] else None
+		lines.append(_(' Reason: %s') % self['discontinue_reason']) if self['discontinue_reason'] else None
+		lines.append('')
+		# further notes
+		lines.append(_(' Episode: %s')% self['episode'])
+		lines.append(_(' Health issue: %s') % self['health_issue']) if self['health_issue'] else None
+		lines.append(_(' Patient advice: %s') % self['notes4patient']) if self['notes4patient'] else None
+		lines.append(_(' Provider notes: %s') % self['notes4providers']) if self['notes4providers'] else None
+		lines.append(_(' Pharmacy notes: %s') % self['notes4pharmacies']) if self['notes4pharmacies'] else None
+		lines.append(_(' Internal notes: %s') % self['notes4us']) if self['notes4us'] else None
+		if include_tech_details:
+			lines.extend(self.format_technical_details(separator = True))
+		if not eol:
+			return lines
+
+		eol += (' ' * left_margin)
+		return (' ' * left_margin) + eol.join(lines)
+
+	#--------------------------------------------------------
+	def format_technical_details(self, separator:bool=False):
+		lines = []
+		lines.append(_('Intake: #%s (%s)') % (self['pk_intake'], self['description']))
+		lines.append(_('Version: %(row_ver)s (%(mod_when)s by %(mod_by)s)') % {
+			'row_ver': self._payload['row_version'],
+			'mod_when': self._payload['modified_when'].strftime('%Y %b %d  %H:%M.%S'),
+			'mod_by': self._payload['modified_by']
+		})
+		lines.append(_('Patient: #%s') % self['pk_patient'])
+		lines.append(_('Substance: #%s') % self['pk_substance'])
+		lines.append(_('Encounter: #%s') % self['pk_encounter'])
+		lines.append(_('Episode: #%s') % self['pk_episode'])
+		lines.append(_('Health issue: #%s') % self['pk_health_issue']) if self['pk_health_issue'] else None
+		if separator:
+			max_len = len(max(lines, key = len))
+			lines.insert(0, gmTools.u_box_horiz_single * max_len)
+		return lines
 
 	#--------------------------------------------------------
 	def format_for_failsafe_output(self, max_width:int=80) -> list[str]:
@@ -2184,7 +2313,7 @@ class cIntakeWithRegimen(gmBusinessDBObject.cBusinessDBObject):
 			self.formatted_units
 		)]
 		if self['schedule']:
-			lines.append('  ' + _('Regimen: %s') % self['schedule'])
+			lines.append('  ' + _('Schedule: %s') % self['schedule'])
 		lines.append('  ' + _('Timerange: %s') % self.medically_formatted_timerange)
 		if self['notes4patient']:
 			lines.append(gmTools.wrap (
@@ -2200,9 +2329,16 @@ class cIntakeWithRegimen(gmBusinessDBObject.cBusinessDBObject):
 				initial_indent = '  ',
 				subsequent_indent = '    '
 			))
-		if self['notes4provider']:
+		if self['notes4providers']:
 			lines.append(gmTools.wrap (
-				_('Provider notes: %s') % self['notes4provider'],
+				_('Provider notes: %s') % self['notes4providers'],
+				width = max_width,
+				initial_indent = '  ',
+				subsequent_indent = '    '
+			))
+		if self['notes4pharmacies']:
+			lines.append(gmTools.wrap (
+				_('Pharmacy notes: %s') % self['notes4pharmacies'],
 				width = max_width,
 				initial_indent = '  ',
 				subsequent_indent = '    '
@@ -2212,596 +2348,6 @@ class cIntakeWithRegimen(gmBusinessDBObject.cBusinessDBObject):
 			gmTools.coalesce(self['health_issue'], '', ' (%s: %%s)' % _('Issue'))
 		))
 		return lines
-
-	#--------------------------------------------------------
-	def _get_as_amts_data(self, strict=True):
-		return format_intake_with_regimen_as_amts_data(intake = self, strict = strict)
-
-	as_amts_data = property(_get_as_amts_data)
-
-	#--------------------------------------------------------
-	def _get_use_type_string(self):
-		return use_type2str(self._payload['use_type'])
-
-	use_type_string = property(_get_use_type_string)
-
-	#--------------------------------------------------------
-	def __get_as_intake_with_regimen(self):
-		return self
-
-	as_intake_with_regimen = property(__get_as_intake_with_regimen)
-
-	#--------------------------------------------------------
-	def _get_intake(self):
-		return cSubstanceIntakeEntry(aPK_obj = self._payload['pk_intake'])
-
-	intake = property(_get_intake)
-
-	#--------------------------------------------------------
-	def _get_regimen(self):
-		if self._payload['pk_intake_regimen']:
-			return cIntakeRegimen(aPK_obj = self._payload['pk_intake_regimen'])
-
-		return None
-
-	regimen = property(_get_regimen)
-
-	#--------------------------------------------------------
-	def get_regimens_for_substance(self, ongoing_only:bool=False) -> list:
-		return get_intake_regimens (
-			pk_substance = self._payload['pk_substance'],
-			pk_patient = self._payload['pk_patient'],
-			ongoing_only = ongoing_only
-		)
-
-	regimens_for_substance = property(get_regimens_for_substance)
-
-	#--------------------------------------------------------
-	def _get_containing_drug(self):
-		return None
-
-	containing_drug = property(_get_containing_drug)
-
-	#--------------------------------------------------------
-	def _get_medically_formatted_start(self):
-		return format_regimen_start_medically(self)
-
-	medically_formatted_start = property(_get_medically_formatted_start)
-
-	#--------------------------------------------------------
-	def _get_medically_formatted_timerange(self, terse:bool=False):
-		return format_regimen_timerange_medically(self, terse = terse)
-
-	medically_formatted_timerange = property(_get_medically_formatted_timerange)
-
-	#--------------------------------------------------------
-	def _get_is_ongoing(self):
-		if self._payload['discontinued'] is None:
-			return True
-
-		now = gmDateTime.pydt_now_here()
-		if self._payload['discontinued'] < now:
-			return False
-
-		return True
-
-	is_ongoing = property(_get_is_ongoing)
-
-	#--------------------------------------------------------
-	def _get_formatted_units(self, short=True):
-		return format_units(self._payload['unit'], short = short, none_str = '')
-
-	formatted_units = property(_get_formatted_units)
-
-	#--------------------------------------------------------
-	def turn_into_allergy(self, encounter_id=None, allergy_type='allergy'):
-		return self.intake.turn_into_allergy (
-			encounter_id = encounter_id,
-			allergy_type = allergy_type
-		)
-
-#------------------------------------------------------------
-def delete_intake_with_regimen(pk_intake_regimen:int, pk_intake:int=None, link_obj=None) -> bool:
-	"""Delete the given intake regimen.
-
-	If that had been the only regimen, also delete the intake itself, IF the PK for that is known.
-	"""
-	delete_intake_regimen(pk_intake_regimen = pk_intake_regimen, link_obj = link_obj)
-	if not pk_intake:
-		return True
-
-	other_regimen4intake = get_intake_regimens(pk_intake = pk_intake, ongoing_only = False, as_instance = False, link_obj = link_obj)
-	if not other_regimen4intake:
-		delete_substance_intake(pk_intake = pk_intake, delete_regimen = False, link_obj = link_obj)
-	return True
-
-#------------------------------------------------------------
-def create_intake_with_regimen (
-	# intake:
-	pk_encounter:int=None,
-	pk_episode:int=None,
-	pk_substance:int=None,
-	# regimen:
-	started=None,
-	schedule:str=None,
-	discontinued=None,
-	# other:
-	link_obj=None
-) -> cIntakeWithRegimen:
-	intake = create_substance_intake (
-		pk_encounter = pk_encounter,
-		pk_episode = pk_episode,
-		pk_substance = pk_substance,
-		link_obj = link_obj
-	)
-	regimen = create_intake_regimen (
-		pk_intake = intake['pk_intake'],
-		started = started,
-		pk_encounter = pk_encounter,
-		pk_episode = pk_episode,
-		schedule = schedule,
-		discontinued = discontinued,
-		link_obj = link_obj
-	)
-	return cIntakeWithRegimen (
-		aPK_obj = {'pk_intake_regimen': regimen['pk_intake_regimen'], 'pk_intake': regimen['pk_intake']},
-		link_obj = link_obj
-	)
-
-#------------------------------------------------------------
-def get_intakes_with_regimens (
-	pk_patient:int=None,
-	include_inactive:bool=False,
-	order_by:str=None,
-	episodes:list[int]=None,
-	issues:list[int]=None,
-	exclude_potential_abuses:bool=False,
-	exclude_medications:bool=False,
-	pk_substance:int=None
-) -> list[cIntakeWithRegimen]:
-	"""Retrieve intake entries for each regimen."""
-	where_parts = ['TRUE']
-	args:dict[str,int|list[int]] = {}
-	if pk_patient:
-		where_parts.append('pk_patient = %(pat)s')
-		args['pat'] = pk_patient
-	if not include_inactive:
-		where_parts.append('((discontinued IS NULL) OR (discontinued > clock_timestamp()))')
-	if exclude_potential_abuses:
-		where_parts.append('use_type IS NULL	-- explicit medications only')
-	if exclude_medications:
-		where_parts.append('use_type IS NOT NULL	-- no medications')
-	if episodes:
-		where_parts.append('pk_episode = ANY(%(pk_epis)s)')
-		args['pk_epis'] = episodes
-	if issues:
-		where_parts.append('pk_health_issue = ANY(%(pk_issues)s)')
-		args['pk_issues'] = issues
-	if pk_substance:
-		where_parts.append('pk_substance = %(pk_subst)s')
-		args['pk_subst'] = pk_substance
-	if order_by:
-		order_by = '\nORDER BY %s' % order_by
-	else:
-		order_by = ''
-	sql = _SQL_get_intake_with_regimen % ('%s %s' % (
-		'\nAND '.join(where_parts),
-		order_by
-	))
-	rows = gmPG2.run_ro_queries(queries = [{'sql': sql, 'args': args}])
-	return [ cIntakeWithRegimen(row = {
-		'data': r,
-		'pk_obj': {'pk_intake_regimen': r['pk_intake_regimen'], 'pk_intake': r['pk_intake']}
-	}) for r in rows ]
-
-
-#============================================================
-# substance intake regimen
-#------------------------------------------------------------
-_SQL_get_intake_regimens = 'SELECT * FROM clin.v_intake_regimen WHERE %s'
-
-class cIntakeRegimen(gmBusinessDBObject.cBusinessDBObject):
-	"""Represents a (real) intake regimen, either active or inactive."""
-
-	_cmd_fetch_payload = _SQL_get_intake_regimens % 'pk_intake_regimen = %s'
-	_cmds_store_payload = [
-		""" UPDATE clin.intake_regimen SET
-				clin_when = %(started)s,
-				start_is_unknown = %(start_is_unknown)s,
-				comment_on_start = gm.nullify_empty_string(%(comment_on_start)s),
-				planned_duration = %(planned_duration)s,
-				discontinued = %(discontinued)s,
-				discontinue_reason = gm.nullify_empty_string(%(discontinue_reason)s),
-				narrative = gm.nullify_empty_string(%(schedule)s),
-				fk_encounter = %(pk_encounter)s,
-				fk_episode = %(pk_episode)s,
-				fk_intake = %(pk_intake)s
-			WHERE
-				pk = %(pk_intake_regimen)s
-					AND
-				xmin = %(xmin_intake_regimen)s
-			RETURNING
-				xmin AS xmin_intake_regimen
-				-- also return columns which are calculated in the view used by
-				-- the initial SELECT such that they will further on contain their
-				-- updated value:
-				--, ...
-		"""
-	]
-	# view columns that can be updated:
-	_updatable_fields = [
-		'started',
-		'start_is_unknown',
-		'comment_on_start',
-		'planned_duration',
-		'discontinued',
-		'discontinue_reason',
-		'pk_encounter',
-		'pk_episode',
-		'pk_intake',
-		'schedule'
-	]
-	#--------------------------------------------------------
-	def format(self, left_margin=0, date_format:str='%Y %b %d', single_line:bool=True, terse:bool=True, eol:str=None, allergy=None):
-		if single_line:
-			return '%s%s' % (
-				' ' * left_margin,
-				format_regimen_like_as_single_line(self, date_format = date_format, terse = terse)
-			)
-
-		return self.format_as_multiple_lines (
-			left_margin = left_margin,
-			date_format = date_format,
-			allergy = allergy,
-			eol = eol
-		)
-
-	#--------------------------------------------------------
-	def format_as_single_line_abuse(self, left_margin=0, date_format='%Y %b %d'):
-		return '%s%s: %s (%s)' % (
-			' ' * left_margin,
-			self._payload['substance'],
-			self.use_type_string,
-			self._payload['modified_when'].strftime('%b %Y')
-		)
-
-	#--------------------------------------------------------
-	def format_as_multiple_lines(self, left_margin:int=0, date_format:str='%Y %b %d', allergy=None, include_loincs:bool=False, eol:str='\n'):
-		return format_regimen_like_as_multiple_lines (
-			regimen_like = self,
-			left_margin = left_margin,
-			date_format = date_format,
-			allergy = allergy,
-			include_loincs = include_loincs,
-			eol = eol
-		)
-
-	#--------------------------------------------------------
-	def _get_is_ongoing(self):
-		if self._payload['discontinued'] is None:
-			return True
-
-		now = gmDateTime.pydt_now_here()
-		if self._payload['discontinued'] < now:
-			return False
-
-		return True
-
-	is_ongoing = property(_get_is_ongoing)
-
-	#--------------------------------------------------------
-	def __get_as_intake_with_regimen(self):
-		return cIntakeWithRegimen(aPK_obj = {'pk_intake_regimen': self['pk_intake_regimen'], 'pk_intake': self['pk_intake']})
-
-	as_intake_with_regimen = property(__get_as_intake_with_regimen)
-
-	#--------------------------------------------------------
-	def _get_use_type_string(self):
-		return use_type2str(self._payload['use_type'])
-
-	use_type_string = property(_get_use_type_string)
-
-	#--------------------------------------------------------
-	def _get_formatted_units(self, short=True):
-		return format_units(self._payload['unit'], short = short, none_str = '')
-
-	formatted_units = property(_get_formatted_units)
-
-	#--------------------------------------------------------
-	def _get_medically_formatted_start(self):
-		return format_regimen_start_medically(self)
-
-	medically_formatted_start = property(_get_medically_formatted_start)
-
-	#--------------------------------------------------------
-	def _get_medically_formatted_timerange(self, terse:bool=False):
-		return format_regimen_timerange_medically(self, terse = terse)
-
-	medically_formatted_timerange = property(_get_medically_formatted_timerange)
-
-	#--------------------------------------------------------
-	def _get_parsed_schedule(self):
-		tests = [
-			# lead, trail
-			'	1-1-1-1 ',
-			# leading dose
-			'1-1-1-1',
-			'22-1-1-1',
-			'1/3-1-1-1',
-			'/4-1-1-1'
-		]
-		pattern = r"^(\d\d|/\d|\d/\d|\d)[\s-]{1,5}\d{0,2}[\s-]{1,5}\d{0,2}[\s-]{1,5}\d{0,2}$"
-		for test in tests:
-			print(test.strip(), ":", regex.match(pattern, test.strip()))
-
-#------------------------------------------------------------
-def get_intake_regimens(order_by:str=None, pk_intake:int=None, ongoing_only:bool=False, pk_patient:int=None, pk_substance:int=None, as_instance:bool=True, link_obj=None) -> list:
-	"""Get intake regimens.
-
-	Args:
-		order_by: SQL sort criteria
-		pk_intake: constrain by clin.intake PK
-		ongoing_only: True -> only return those which are not discontinued
-		pk_patient: constrain to this patient
-		pk_substance: constrain to this substance
-	"""
-	assert not(pk_intake and pk_patient), 'must not pass <pk_intake> AND <pk_patient>'
-	assert not(pk_intake and pk_substance), 'must not pass <pk_intake> AND <pk_substance>'
-	# FIXME: support most_recent
-	where_parts = ['true']
-	args = {}
-	if pk_intake:
-		where_parts.append('pk_intake = %(pk_intake)s')
-		args['pk_intake'] = pk_intake
-	if pk_patient:
-		where_parts.append('pk_patient = %(pk_patient)s')
-		args['pk_patient'] = pk_patient
-	if pk_substance:
-		where_parts.append('pk_substance = %(pk_substance)s')
-		args['pk_substance'] = pk_substance
-	if ongoing_only:
-		where_parts.append('discontinued IS NULL')
-	SQL = _SQL_get_intake_regimens % '\nAND '.join(where_parts)
-	if order_by:
-		SQL += ' ORDER BY %s' % order_by
-	rows = gmPG2.run_ro_query(sql = SQL, args = args, link_obj = link_obj)
-	if as_instance:
-		return [ cIntakeRegimen(row = {'data': r, 'pk_field': 'pk_intake_regimen'}, link_obj = link_obj) for r in rows ]
-
-	return [ r['pk_intake_regimen'] for r in rows ]
-
-#------------------------------------------------------------
-def create_intake_regimen (
-	pk_intake:int=None,
-	started=None,
-	pk_encounter:int=None,
-	pk_episode:int=None,
-	schedule:str=None,
-	discontinued=None,
-	amount=None,
-	unit:str=None,
-	link_obj=None
-) -> cIntakeRegimen:
-	query_args = {
-		'pk_intake': pk_intake,
-		'started': started,
-		'pk_encounter': pk_encounter,
-		'pk_episode': pk_episode,
-		'schedule': schedule,
-		'amount': amount,
-		'unit': unit
-	}
-	cols = [
-		'fk_intake',
-		'clin_when',
-		'fk_encounter',
-		'fk_episode',
-		'narrative',
-		'amount',
-		'unit',
-	]
-	placeholders = [
-		'%(pk_intake)s',
-		'%(started)s',
-		'%(pk_encounter)s',
-		'%(pk_episode)s',
-		'gm.nullify_empty_string(%(schedule)s)',
-		'%(amount)s',
-		'%(unit)s'
-	]
-	if discontinued:
-		cols.append('discontinued')
-		placeholders.append('%(discontinued)s')
-		query_args['discontinued'] = discontinued
-	SQL = """
-		INSERT INTO clin.intake_regimen (
-			%s
-		) VALUES (
-			%s
-		)
-		RETURNING pk
-	""" % (', '.join(cols), ', '.join(placeholders))
-	rows = gmPG2.run_rw_query(sql = SQL, args = query_args, return_data = True, link_obj = link_obj)
-	return cIntakeRegimen(aPK_obj = rows[0]['pk'], link_obj = link_obj)
-
-#------------------------------------------------------------
-def delete_intake_regimen(pk_intake_regimen:int=None, link_obj=None) -> bool:
-	SQL = 'DELETE FROM clin.intake_regimen WHERE pk = %(pk)s'
-	args = {'pk': pk_intake_regimen}
-	gmPG2.run_rw_query(sql = SQL, args = args, link_obj = link_obj)
-	return True
-
-#============================================================
-# substance intakes
-#------------------------------------------------------------
-_SQL_get_substance_intake = "SELECT * FROM clin.v_intakes WHERE %s"
-
-class cSubstanceIntakeEntry(gmBusinessDBObject.cBusinessDBObject):
-	"""Represents a substance having been/being taken by a patient."""
-
-	_cmd_fetch_payload = _SQL_get_substance_intake % 'pk_intake = %s'
-	_cmds_store_payload = [
-		"""UPDATE clin.intake SET
-				clin_when = %(last_checked_when)s,
-				notes4patient = gm.nullify_empty_string(%(notes4patient)s),
-				narrative = gm.nullify_empty_string(%(notes4provider)s),
-				notes4us = gm.nullify_empty_string(%(notes4us)s),
-				use_type = %(use_type)s,
-				fk_episode = %(pk_episode)s,
-				fk_encounter = %(pk_encounter)s
-			WHERE
-				pk = %(pk_intake)s
-					AND
-				xmin = %(xmin_intake)s
-			RETURNING
-				xmin as xmin_intake
-		"""
-	]
-	_updatable_fields = [
-		'last_checked_when',
-		'notes4patient',
-		'notes4provider',
-		'notes4us',
-		'use_type',
-		'pk_episode',
-		'pk_encounter'
-	]
-	#--------------------------------------------------------
-	def format_maximum_information(self, patient=None):
-		return self.format (
-			single_line = False,
-			show_all_product_components = True,
-			include_metadata = True,
-			date_format = '%Y %b %d',
-			include_instructions = True,
-			include_loincs = True
-		).split('\n')
-
-	#--------------------------------------------------------
-	def format(self, left_margin=0, date_format='%Y %b %d', single_line=True, allergy=None, show_all_product_components=False, include_metadata=True, include_instructions=False, include_loincs=False, eol='\n'):
-
-		# medication
-		if self._payload['use_type'] is None:
-			if single_line:
-				return self.format_as_single_line(left_margin = left_margin, date_format = date_format)
-
-			return self.format_as_multiple_lines (
-				left_margin = left_margin,
-				date_format = date_format,
-				allergy = allergy,
-				show_all_product_components = show_all_product_components,
-				include_instructions = include_instructions,
-				eol = eol
-			)
-
-		# abuse
-		if single_line:
-			return self.format_as_single_line_abuse(left_margin = left_margin, date_format = date_format)
-
-		return self.format_as_multiple_lines_abuse(left_margin = left_margin, date_format = date_format, include_metadata = include_metadata, eol = eol)
-
-	#--------------------------------------------------------
-	def format_as_single_line_abuse(self, left_margin=0, date_format='%Y %b %d'):
-		return '%s%s: %s (%s)' % (
-			' ' * left_margin,
-			self._payload['substance'],
-			self.use_type_string,
-			self._payload['last_checked_when'].strftime('%b %Y')
-		)
-
-	#--------------------------------------------------------
-	def format_as_single_line(self, left_margin=0, date_format='%Y %b %d'):
-		return '%s: %s (%s)' % (
-			' ' * left_margin,
-			self._payload['substance'],
-			self._payload['last_checked_when'].strftime(date_format)
-		)
-
-	#--------------------------------------------------------
-	def format_as_multiple_lines_abuse(self, left_margin=0, date_format='%Y %b %d', include_metadata=True, eol='\n'):
-		lines = []
-		if include_metadata:
-			lines.append(_('Substance abuse entry                                              [#%s]') % self._payload['pk_intake'])
-		lines.append(' ' + _('Substance: %s [#%s]%s') % (
-			self._payload['substance'],
-			self._payload['pk_substance'],
-			gmTools.coalesce(self._payload['atc_substance'], '', ' ATC %s')
-		))
-		lines.append(' ' + _('Use type: %s') % self.use_type_string)
-		lines.append(' ' + _('Last checked: %s') % self._payload['last_checked_when'].strftime('%Y %b %d'))
-		if self._payload['discontinued']:
-			lines.append(_(' Discontinued %s') % self._payload['discontinued'].strftime(date_format))
-		if self._payload['notes4provider']:
-			lines.append(_(' Notes: %s') % self._payload['notes4provider'])
-		if include_metadata:
-			lines.append('')
-			lines.append(_('Version: #%(row_ver)s, %(mod_when)s by %(mod_by)s.') % {
-				'row_ver': self._payload['row_version'],
-				'mod_when': self._payload['modified_when'].strftime('%Y %b %d  %H:%M.%S'),
-				'mod_by': self._payload['modified_by']
-			})
-		if eol is None:
-			return lines
-
-		return eol.join(lines)
-
-	#--------------------------------------------------------
-	def format_as_multiple_lines(self, left_margin:int=0, date_format:str='%Y %b %d', allergy=None, show_all_product_components:bool=False, include_instructions:bool=False, include_loincs:bool=False, eol='\n'):# -> list | str:
-		lines = []
-		# header
-		lines.append(_('Substance intake [#%s]                     ') % (
-			self._payload['pk_intake']
-		))
-		# caveat
-		if allergy:
-			certainty = gmTools.bool2subst(allergy['definite'], _('definite'), _('suspected'))
-			lines.append('')
-			lines.append(' !! ---- Cave ---- !!')
-			lines.append(' %s (%s): %s (%s)' % (
-				allergy['l10n_type'],
-				certainty,
-				allergy['descriptor'],
-				gmTools.coalesce(allergy['reaction'], '')[:40]
-			))
-			lines.append('')
-		# what
-		lines.append(' ' + _('Substance: %s   [#%s]') % (self._payload['substance'], self._payload['pk_substance']))
-		# codes
-		if self._payload['atc_substance']:
-			lines.append(_(' ATC (substance): %s') % self._payload['atc_substance'])
-		if include_loincs and self._payload['loincs']:
-			lines.append('%s %s' % (' ' * left_margin, _('LOINCs to monitor:')))
-			lines.extend(['%s%s%s%s' % (
-				' ' * (left_margin + 1),
-				l['loinc'],
-				gmTools.coalesce(l['max_age_str'], '', ': ' + _('once within %s')),
-				gmTools.coalesce(l['comment'], '', ' (%s)')
-			) for l in self._payload['loincs']
-		])
-		lines.append('')
-		lines.append('')
-		lines.append(_(' Last checked %s') % self._payload['last_checked_when'].strftime(date_format))
-		lines.append('')
-		# further notes
-		lines.append(_(' Episode: %s')% self._payload['episode'])
-		if self._payload['health_issue']:
-			lines.append(_(' Health issue: %s') % self._payload['health_issue'])
-		if self._payload['notes4provider']:
-			lines.append(_(' Provider notes: %s') % self._payload['notes4provider'])
-		if self._payload['notes4patient']:
-			lines.append(_(' Patient advice: %s') % self._payload['notes4patient'])
-		if self._payload['intake_instructions']:
-			lines.append(' ' + _('Intake: %s') % self._payload['intake_instructions'])
-		lines.append('')
-		lines.append(_('Revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s.') % {
-			'row_ver': self._payload['row_version'],
-			'mod_when': self._payload['modified_when'].strftime('%Y %b %d  %H:%M.%S'),
-			'mod_by': self._payload['modified_by']
-		})
-		if eol is None:
-			return lines
-
-		return eol.join(lines)
 
 	#--------------------------------------------------------
 	def turn_into_allergy(self, encounter_id=None, allergy_type='allergy'):
@@ -2825,40 +2371,46 @@ class cSubstanceIntakeEntry(gmBusinessDBObject.cBusinessDBObject):
 	#--------------------------------------------------------
 	# properties
 	#--------------------------------------------------------
-	def __get_as_intake_with_regimen(self):
-		regimens = self.regimens
-		if len(regimens) > 1:
-			# ambigous, cannot turn into intake with regimen
-			return None
+	def _get_formatted_units(self, short=True):
+		return format_units(self._payload['unit'], short = short, none_str = '')
 
-		if not regimens:
-			pk_regimen = None
-		else:
-			pk_regimen = regimens[0]['pk_intake_regimen']
-		return cIntakeWithRegimen(aPK_obj = {'pk_intake': self['pk_intake'], 'pk_intake_regimen': pk_regimen})
-
-	as_intake_with_regimen = property(__get_as_intake_with_regimen)
+	formatted_units = property(_get_formatted_units)
 
 	#--------------------------------------------------------
-	def _get_regimens(self, ongoing_only=False):
-		return get_intake_regimens (
-			pk_intake = self._payload['pk_intake'],
-			ongoing_only = ongoing_only
-		)
+	def _get_medically_formatted_start(self):
+		return format_intake_start_medically(self)
 
-	regimens = property(_get_regimens)
+	medically_formatted_start = property(_get_medically_formatted_start)
 
 	#--------------------------------------------------------
-	def _get_ongoing_regimens(self):
-		return self._get_regimens(ongoing_only = True)
+	def _get_medically_formatted_timerange(self, terse:bool=False):
+		return format_intake_timerange_medically(self, terse = terse)
 
-	ongoing_regimens = property(_get_ongoing_regimens)
+	medically_formatted_timerange = property(_get_medically_formatted_timerange)
 
 	#--------------------------------------------------------
 	def _get_use_type_string(self):
-		return use_type2str(self._payload['use_type'])
+		try:
+			return USE_TYPE_NAMES[self._payload['use_type']]
+
+		except KeyError:
+			_log.error('unknown medication use type')
+			return _('unknown use type [%s]' % self._payload['use_type'])
 
 	use_type_string = property(_get_use_type_string)
+
+	#--------------------------------------------------------
+	def _get_is_ongoing(self):
+		if self._payload['discontinued'] is None:
+			return True
+
+		now = gmDateTime.pydt_now_here()
+		if self._payload['discontinued'] < now:
+			return False
+
+		return True
+
+	is_ongoing = property(_get_is_ongoing)
 
 	#--------------------------------------------------------
 	def _get_external_code(self):
@@ -2900,41 +2452,106 @@ class cSubstanceIntakeEntry(gmBusinessDBObject.cBusinessDBObject):
 
 	as_amts_data = property(_get_as_amts_data)
 
+	#--------------------------------------------------------
+	def _get_parsed_schedule(self):
+		tests = [
+			# lead, trail
+			'	1-1-1-1 ',
+			# leading dose
+			'1-1-1-1',
+			'22-1-1-1',
+			'1/3-1-1-1',
+			'/4-1-1-1'
+		]
+		pattern = r"^(\d\d|/\d|\d/\d|\d)[\s-]{1,5}\d{0,2}[\s-]{1,5}\d{0,2}[\s-]{1,5}\d{0,2}$"
+		for test in tests:
+			print(test.strip(), ":", regex.match(pattern, test.strip()))
+
 #------------------------------------------------------------
 @overload
-def get_substance_intakes(pk_patient:int=None, return_pks:Literal[False]=False, pk_substances:list[int]=None, link_obj=None) -> list[cSubstanceIntakeEntry]:
+def get_substance_intakes (
+	pk_patient:int=None,
+	return_pks:Literal[False]=False,
+	pk_substances:list[int]=None,
+	link_obj=None,
+	order_by:str=None,
+	ongoing_only:bool=False,
+	episodes:list[int]=None,
+	issues:list[int]=None,
+	exclude_potential_misuses:bool=False,
+	exclude_medications:bool=False
+) -> list[cSubstanceIntake]:
 	pass
 
 @overload
-def get_substance_intakes(pk_patient:int=None, return_pks:Literal[True]=True, pk_substances:list[int]=None, link_obj=None) -> list[int]:
+def get_substance_intakes (
+	pk_patient:int=None,
+	return_pks:Literal[True]=True,
+	pk_substances:list[int]=None,
+	link_obj=None,
+	order_by:str=None,
+	ongoing_only:bool=False,
+	episodes:list[int]=None,
+	issues:list[int]=None,
+	exclude_potential_misuses:bool=False,
+	exclude_medications:bool=False
+) -> list[int]:
 	pass
 
-def get_substance_intakes(pk_patient:int=None, return_pks:bool=False, pk_substances:list[int]=None, link_obj=None) -> list[cSubstanceIntakeEntry] | list[int]:
+def get_substance_intakes (
+	pk_patient:int=None,
+	return_pks:bool=False,
+	pk_substances:list[int]=None,
+	link_obj=None,
+	order_by:str=None,
+	ongoing_only:bool=False,
+	episodes:list[int]=None,
+	issues:list[int]=None,
+	exclude_potential_misuses:bool=False,
+	exclude_medications:bool=False
+) -> list[cSubstanceIntake] | list[int]:
 	"""Retrieve substance intakes.
 
 	Args:
 		pk_patient: constrain results by patient
 		pk_substances: constrain by list of substances
-		return_pks: return PKs rather than cSubstanceIntakeEntry's
+		return_pks: return PKs rather than cSubstanceIntake's
+		ongoing_only: True -> only return those which are not discontinued
+		order_by: SQL sort criteria
 	"""
 	args:dict[str,int|list[int]] = {}
-	where_parts = ['true']
+	# FIXME: support most_recent
+	where_parts = ['TRUE']
 	if pk_patient:
-		args['pat'] = pk_patient
 		where_parts.append('pk_patient = %(pat)s')
+		args['pat'] = pk_patient
 	if pk_substances:
-		args['pk_substances'] = pk_substances
 		where_parts.append('pk_substance = ANY(%(pk_substances)s)')
+		args['pk_substances'] = pk_substances
+	if ongoing_only:
+		where_parts.append('((discontinued IS NULL) OR (discontinued > clock_timestamp()))')
+	if exclude_potential_misuses:
+		where_parts.append('use_type IS NULL	-- explicit medications only')
+	if exclude_medications:
+		where_parts.append('use_type IS NOT NULL	-- no medications')
+	if episodes:
+		where_parts.append('pk_episode = ANY(%(pk_epis)s)')
+		args['pk_epis'] = episodes
+	if issues:
+		where_parts.append('pk_health_issue = ANY(%(pk_issues)s)')
+		args['pk_issues'] = issues
 	SQL = _SQL_get_substance_intake % '\nAND '.join(where_parts)
-	rows = gmPG2.run_ro_queries(queries = [{'sql': SQL, 'args': args}], link_obj = link_obj)
+	if order_by:
+		SQL += ' ORDER BY %s' % order_by
+	rows = gmPG2.run_ro_query(sql = SQL, args = args, link_obj = link_obj)
 	if return_pks:
 		return [ r['pk_intake'] for r in rows ]
 
-	return [ cSubstanceIntakeEntry(row = {'data': r, 'pk_field': 'pk_intake'}) for r in rows ]
+	return [ cSubstanceIntake(row = {'data': r, 'pk_field': 'pk_intake'}) for r in rows ]
 
 #------------------------------------------------------------
-def substance_intake_exists(pk_identity:int=None, pk_substance:int=None, substance:str=None) -> bool:
-	"""Check for existence of substance intakes.
+def substance_intake_without_regimen_exists(pk_identity:int=None, pk_substance:int=None, substance:str=None, ongoing_only:bool=False) -> bool:
+	"""Check for existence of substance intake.
 
 	Args:
 		pk_identity: constrain by person
@@ -2942,6 +2559,47 @@ def substance_intake_exists(pk_identity:int=None, pk_substance:int=None, substan
 	"""
 	assert not ((pk_substance is None) and (substance is None)), 'either <pk_substance> or <substance> must be given'
 	assert not ((pk_substance is not None) and (substance is not None)), 'only one of <pk_substance> or <substance> may be given'
+
+	where_parts = [
+		'amount IS NULL',
+		'unit IS NULL',
+		'schedule IS NULL'
+	]
+	args:dict[str, int|str] = {}
+	if pk_identity:
+		args['pk_pat'] = pk_identity
+		where_parts.append('fk_encounter IN (SELECT pk FROM clin.encounter WHERE fk_patient = %(pk_pat)s)')
+	if pk_substance:
+		args['pk_subst'] = pk_substance
+		where_parts.append('fk_substance = %(pk_subst)s')
+	if substance:
+		args['subst'] = substance.strip()
+		where_parts.append('fk_substance = (select pk from ref.substance r_s where r_s.description = %(subst)s)')
+	if ongoing_only:
+		where_parts.append('((discontinued IS NULL) OR (discontinued > current_timestamp))	-- at start_of_transaction')
+	SQL = """SELECT EXISTS (
+		SELECT 1 FROM clin.intake WHERE
+			%s
+		LIMIT 1
+	)""" % '\nAND\n'.join(where_parts)
+	rows = gmPG2.run_ro_query(sql = SQL, args = args)
+	return rows[0][0]
+
+#------------------------------------------------------------
+def substance_intake_exists(pk_identity:int=None, pk_substance:int=None, substance:str=None, amount:str=None, unit:str=None, schedule:str=None, ongoing_only:bool=False) -> bool:
+	"""Check for existence of substance intake.
+
+	Args:
+		pk_identity: constrain by person
+		pk_substance: constrain by substance
+	"""
+	assert not ((pk_substance is None) and (substance is None)), 'either <pk_substance> or <substance> must be given'
+	assert not ((pk_substance is not None) and (substance is not None)), 'only one of <pk_substance> or <substance> may be given'
+	assert (
+		((amount is None) and (unit is None) and (schedule is None))
+			or
+		((amount is not None) and (unit is not None) and (schedule is not None))
+	), 'either a full regimen (amount, unit, schedule) must be given or none at all'
 
 	where_parts = []
 	args:dict[str, int|str] = {}
@@ -2954,18 +2612,27 @@ def substance_intake_exists(pk_identity:int=None, pk_substance:int=None, substan
 	if substance:
 		args['subst'] = substance.strip()
 		where_parts.append('fk_substance = (select pk from ref.substance r_s where r_s.description = %(subst)s)')
-
-	cmd = """SELECT EXISTS (
+	if amount:
+		args['amount'] = amount
+		where_parts.append('amount = %(amount)s')
+	if unit:
+		args['unit'] = unit
+		where_parts.append('unit = %(unit)s')
+	if amount:
+		args['schedule'] = schedule
+		where_parts.append('schedule = %(schedule)s')
+	if ongoing_only:
+		where_parts.append('((discontinued IS NULL) OR (discontinued > current_timestamp))	-- at start_of_transaction')
+	SQL = """SELECT EXISTS (
 		SELECT 1 FROM clin.intake WHERE
 			%s
 		LIMIT 1
 	)""" % '\nAND\n'.join(where_parts)
-	rows = gmPG2.run_ro_queries(queries = [{'sql': cmd, 'args': args}])
+	rows = gmPG2.run_ro_query(sql = SQL, args = args)
 	return rows[0][0]
 
 #------------------------------------------------------------
 def substance_intake_exists_by_atc(pk_identity=None, atc=None):
-
 	if (atc is None) or (pk_identity is None):
 		raise ValueError('atc and pk_identity cannot be None')
 
@@ -2975,9 +2642,10 @@ def substance_intake_exists_by_atc(pk_identity=None, atc=None):
 	}
 	where_parts = [
 		'pk_patient = %(pat)s',
-		'((atc_substance = %(atc)s) OR (atc_drug = %(atc)s))'
+		'atc_substance = %(atc)s'
+		#'((atc_substance = %(atc)s) OR (atc_drug = %(atc)s))'
 	]
-	cmd = """
+	SQL = """
 		SELECT EXISTS (
 			SELECT 1 FROM clin.v_intakes
 			WHERE
@@ -2985,8 +2653,7 @@ def substance_intake_exists_by_atc(pk_identity=None, atc=None):
 			LIMIT 1
 		)
 	""" % '\nAND\n'.join(where_parts)
-
-	rows = gmPG2.run_ro_queries(queries = [{'sql': cmd, 'args': args}])
+	rows = gmPG2.run_ro_query(sql = SQL, args = args)
 	return rows[0][0]
 
 #------------------------------------------------------------
@@ -2996,7 +2663,7 @@ def create_substance_intake(pk_encounter=None, pk_episode=None, pk_substance=Non
 		'pk_epi': pk_episode,
 		'pk_subst': pk_substance
 	}
-	cmd = """
+	SQL = """
 		INSERT INTO clin.intake (
 			fk_encounter,
 			fk_episode,
@@ -3008,18 +2675,13 @@ def create_substance_intake(pk_encounter=None, pk_episode=None, pk_substance=Non
 		)
 		RETURNING pk
 	"""
-	rows = gmPG2.run_rw_queries(queries = [{'sql': cmd, 'args': args}], return_data = True, link_obj = link_obj)
-	return cSubstanceIntakeEntry(aPK_obj = rows[0][0], link_obj = link_obj)
+	rows = gmPG2.run_rw_query(sql = SQL, args =  args, return_data = True, link_obj = link_obj)
+	return cSubstanceIntake(aPK_obj = rows[0][0], link_obj = link_obj)
 
 #------------------------------------------------------------
-def delete_substance_intake(pk_intake:int=None, delete_regimen:bool=False, link_obj=None) -> bool:
+def delete_substance_intake(pk_intake:int=None, link_obj=None) -> bool:
 	args = {'pk_intake': pk_intake}
 	queries = []
-	if delete_regimen:
-		queries.append ({
-			'sql': 'DELETE FROM clin.intake_regimen c_ir WHERE fk_intake = %(pk_intake)s',
-			'args': args
-		})
 	queries.append ({
 		'sql': 'DELETE FROM clin.intake WHERE pk = %(pk_intake)s',
 		'args': args
@@ -3444,15 +3106,15 @@ def __generate_enhanced_amts_data_template_definition_file_v2_0(work_dir=None):
 #------------------------------------------------------------
 def generate_failsafe_medication_list_entries(pk_patient:int=None, max_width:int=80, eol:str=None) -> str|list:
 	lines = []
-	iwrs = get_intakes_with_regimens (
+	intakes = get_substance_intakes (
 		pk_patient = pk_patient,
-		include_inactive = False,
+		ongoing_only = True,
 		order_by = 'discontinued NULLS FIRST, substance',
-		exclude_potential_abuses = True,
+		exclude_potential_misuses = True,
 		exclude_medications = False
 	)
 	delim = '#' + '-' * (max_width - 1)
-	for i in iwrs:
+	for i in intakes:
 		lines.append(delim)
 		lines.extend(i.format_for_failsafe_output(max_width = max_width))
 	lines.append(delim)
@@ -3479,7 +3141,7 @@ _LATEX__current_meds_notes = """{ %% --- current medication list notes ---------
 %%  ^^^ current medication list notes ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 }"""
 
-def format_substance_intake_notes(emr=None, output_format='latex') -> str:
+def tabulate_substance_intake_notes(emr=None, output_format='latex') -> str:
 	current_meds = emr.get_current_medications (
 		include_inactive = False,
 		order_by = 'substance'
@@ -3499,8 +3161,10 @@ def format_substance_intake_notes(emr=None, output_format='latex') -> str:
 			gmTex.tex_escape_string(strength),
 			gmTex.tex_escape_string(epi_issue)
 		))
-		if med['notes4provider']:
-			table_rows.append(line2_template % gmTex.tex_escape_string(med['notes4provider'].strip('\n')))
+		if med['notes4providers']:
+			table_rows.append(line2_template % gmTex.tex_escape_string(med['notes4providers'].strip('\n')))
+		if med['notes4pharmacies']:
+			table_rows.append(line2_template % gmTex.tex_escape_string(med['notes4pharmacies'].strip('\n')))
 	latex = _LATEX__current_meds_notes % (
 		gmTex.require_package(package = 'booktabs'),
 		gmTex.require_package(package = 'xltabular'),
@@ -3528,7 +3192,7 @@ _LATEX__current_meds_table = """{ %% --- current medication list table ---------
 %% ^^^ current medication list table ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 }"""
 
-def format_substance_intake(emr=None, output_format='latex') -> str:
+def tabulate_substance_intakes(emr=None, output_format='latex') -> str:
 	current_meds = emr.get_current_medications (
 		include_inactive = False,
 		order_by = 'substance'
@@ -3585,311 +3249,20 @@ def create_default_medication_history_episode(pk_health_issue=None, encounter=No
 	)
 
 #------------------------------------------------------------
-def get_tobacco():
-	nicotine = create_substance_dose_by_atc (
-		substance = _('nicotine'),
-		atc = gmATC.ATC_NICOTINE,
-		amount = 1,
-		unit = 'pack',
-		dose_unit = 'year'
-	)
-	tobacco = create_drug_product (
-		product_name = _('nicotine'),
-		preparation = _('tobacco'),
-		doses = [nicotine],
-		return_existing = True
-	)
-	tobacco['is_fake_product'] = True
-	tobacco.save()
-	return tobacco
+def ensure_nicotine_as_substance(return_pk:bool=True) -> cSubstance:
+	#amount = 1,
+	#unit = 'pack',
+	#dose_unit = 'year'
+	return create_substance_by_atc(substance = _('nicotine'), atc = gmATC.ATC_NICOTINE, return_pk = return_pk)
 
 #------------------------------------------------------------
-def get_alcohol():
-	ethanol = create_substance_dose_by_atc (
-		substance = _('ethanol'),
-		atc = gmATC.ATC_ETHANOL,
-		amount = 1,
-		unit = 'g',
-		dose_unit = 'ml'
-	)
-	drink = create_drug_product (
-		product_name = _('alcohol'),
-		preparation = _('liquid'),
-		doses = [ethanol],
-		return_existing = True
-	)
-	drink['is_fake_product'] = True
-	drink.save()
-	return drink
+def ensure_alcohol_as_substance(return_pk:bool=True) -> cSubstance:
+	#amount = 1,
+	#unit = 'g',
+	#dose_unit = 'ml'
+	return create_substance_by_atc(substance = _('ethanol'), atc = gmATC.ATC_ETHANOL, return_pk = return_pk)
 
 #------------------------------------------------------------
-def get_other_drug(name=None, pk_dose=None):
-	if pk_dose is None:
-		content = create_substance_dose (
-			substance = name,
-			amount = 1,
-			unit = _('unit'),
-			dose_unit = _('unit')
-		)
-	else:
-		content = {'pk_dose': pk_dose}		#cSubstanceDose(aPK_obj = pk_dose)
-	drug = create_drug_product (
-		product_name = name,
-		preparation = _('unit'),
-		doses = [content],
-		return_existing = True
-	)
-	drug['is_fake_product'] = True
-	drug.save()
-	return drug
-
-#------------------------------------------------------------
-def use_type2str(use_type:int) -> str:
-	try:
-		return USE_TYPE_NAMES[use_type]
-
-	except KeyError:
-		_log.error('unknown medication use type')
-		return _('unknown use type [%s]' % use_type)
-
-#------------------------------------------------------------
-def format_regimen_like_as_single_line(regimen_like:cIntakeRegimen|cIntakeWithRegimen=None, date_format:str='%Y %b %d', terse:bool=True, include_substance_name:bool=False) -> str:
-	"""Format intake regimen into a single line.
-
-	start	duration	end		output
-	x		x			x		"planned 14 days, starting 1.3.2020 (cmt), stopped 16.3.2020 (x ago)"
-								"14d, (~)1.3.2020 -> 16.3.2020 (x ago)"
-	x		x			-		"planned 14 days, starting 1.3.2020 (x ago, cmt)"
-								"14d, (~)1.3.2020 (x ago)"
-	x		-			x		"starting 1.3.2020 (cmt), for 16 days, until 16.3.2020 (x ago)"
-								"(~)1.3.2020 -16d->16.3.2020 (x ago)"
-	-		x			x		"planned 14 days, cmt, until 16.3.2020 (x ago)"
-								"14d, (...)->16.3.2020 (x ago)"
-	x		-			-		"since 1.3.2020 (x ago, cmt)"
-								"(~)1.3.2020... (x ago)"
-	-		x			-		"for 14d, (since: cmt)"
-								"14d (...->)"
-	-		-			x		"(since: cmt), until 16.3.2020 (x ago)"
-								"14d (...)->16.3.2020 (x ago)"
-	-		-			-		"(since: cmt)"
-								"?" or "..."
-
-	Args:
-		regimen: cIntakeRegimen or cIntakeWithRegimen
-	"""
-	assert isinstance(regimen_like, (cIntakeRegimen, cIntakeWithRegimen)), '<regimen> must be cIntakeRegimen or cIntakeWithRegimen'
-
-	comment_mark = '¹' if regimen_like['comment_on_start'] else ''
-	started = None if regimen_like['start_is_unknown'] else regimen_like['started']
-	parts_terse = []
-	parts_verbose = []
-	if started:
-		if gmDateTime.pydt_is_today(started):
-			parts_terse.append('[%s%s]' % (_('today'), comment_mark))
-			parts_verbose.append(_('started today'))
-		elif gmDateTime.pydt_is_yesterday(started):
-			parts_terse.append('[%s%s]' % (_('yesterday'), comment_mark))
-			parts_verbose.append(_('started yesterday'))
-		else:
-			parts_terse.append('[%s%s]' % (started.strftime(date_format), comment_mark))
-			parts_verbose.append(_('started %s') % started.strftime(date_format))
-		if regimen_like['comment_on_start']:
-			parts_verbose.append('(%s)' % regimen_like['comment_on_start'])
-	else:
-		parts_terse.append('?%s' % comment_mark)
-		if regimen_like['comment_on_start']:
-			parts_verbose.append(_('started "%s"') % regimen_like['comment_on_start'])
-	if regimen_like['planned_duration']:
-		parts_terse.append('-%s-' % (gmDateTime.format_interval_medically(regimen_like['planned_duration'])))
-		parts_verbose.append(_('planned for %s') % gmDateTime.format_interval_medically(regimen_like['planned_duration']))
-	if regimen_like['discontinued']:
-		if gmDateTime.pydt_is_today(regimen_like['discontinued']):
-			parts_terse.append('[%s]' % _('today'))
-			parts_verbose.append(_('discontinued today'))
-		elif gmDateTime.pydt_is_yesterday(regimen_like['discontinued']):
-			parts_terse.append('[%s]' % _('yesterday'))
-			parts_verbose.append(_('discontinued yesterday'))
-		else:
-			now = gmDateTime.pydt_now_here()
-			if regimen_like['discontinued'] < now:
-				terse_prefix = '-'
-				verbose_template = '(%s ago)'
-			else:
-				terse_prefix = '+'
-				verbose_template = '(in %s)'
-			parts_terse.append('[%s] (%s%s)' % (
-				regimen_like['discontinued'].strftime(date_format),
-				terse_prefix,
-				gmDateTime.format_apparent_age_medically(gmDateTime.calculate_apparent_age(start = regimen_like['discontinued']))
-			))
-			parts_verbose.append(_('discontinued %s %s') % (
-				regimen_like['discontinued'].strftime(date_format),
-				verbose_template % gmDateTime.format_apparent_age_medically(gmDateTime.calculate_apparent_age(start = regimen_like['discontinued']))
-			))
-		if started:
-			parts_verbose.append(_('after %s') % gmDateTime.format_apparent_age_medically(gmDateTime.calculate_apparent_age (
-				start = started,
-				end = regimen_like['discontinued']
-			)))
-		if regimen_like['discontinue_reason']:
-			parts_verbose.append('"%s"' % regimen_like['discontinue_reason'])
-	else:
-		parts_terse.append('?')
-
-	if terse:
-		return gmTools.u_arrow2right.join(parts_terse)
-
-	subst_prefix = '%s%s%s: ' % (
-		regimen_like['substance'],
-		gmTools.coalesce(regimen_like['amount'], '', ' %s'),
-		format_units(unit = regimen_like['unit'], short = True, none_str = '')
-	)
-	return subst_prefix + ', '.join(parts_verbose)
-
-#--------------------------------------------------------
-def format_regimen_like_as_multiple_lines_abuse(regimen_like:cIntakeRegimen | cIntakeWithRegimen=None, left_margin=0, date_format='%Y %b %d', include_metadata=False, eol='\n'):
-
-	assert isinstance(regimen_like, (cIntakeRegimen, cIntakeWithRegimen)), '<regimen_like> must be cIntakeRegimen or cIntakeWithRegimen'
-
-	lines = []
-	if include_metadata:
-		lines.append(_('Substance abuse entry                                              [#%s]') % regimen_like['pk_intake'])
-	lines.append(' ' + _('Substance: %s [#%s]%s') % (
-		regimen_like['substance'],
-		regimen_like['pk_substance'],
-		gmTools.coalesce(regimen_like['atc_substance'], '', ' ATC %s')
-	))
-	lines.append(' ' + _('Use type: %s') % regimen_like.use_type_string)
-	lines.append(' ' + _('Last checked: %s') % regimen_like['last_checked_when'].strftime('%Y %b %d'))
-	if regimen_like['discontinued']:
-		lines.append(_(' Discontinued %s') % regimen_like['discontinued'].strftime(date_format))
-	if regimen_like['notes4provider']:
-		lines.append(_(' Notes: %s') % regimen_like['notes4provider'])
-		lines.append('')
-	if include_metadata:
-		lines.append(_('Intake revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s.') % {
-			'row_ver': regimen_like['row_version__intake'],
-			'mod_when': regimen_like['modified_when__intake'].strftime('%Y %b %d  %H:%M.%S'),
-			'mod_by': regimen_like['modified_by__intake']
-		})
-		if regimen_like['row_version__regimen']:
-			lines.append(_('Regimen revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s.') % {
-				'row_ver': regimen_like['row_version__regimen'],
-				'mod_when': regimen_like['modified_when__regimen'].strftime('%Y %b %d  %H:%M.%S'),
-				'mod_by': regimen_like['modified_by__regimen']
-			})
-	if eol is None:
-		return lines
-
-	return eol.join(lines)
-
-#--------------------------------------------------------
-def format_regimen_like_as_multiple_lines (
-	regimen_like:cIntakeRegimen | cIntakeWithRegimen=None,
-	left_margin:int=0,
-	date_format:str='%Y %b %d',
-	allergy=None,
-	include_loincs:bool=False,
-	include_metadata:bool=False,
-	eol:str=None
-) -> list | str:
-	"""Format the intake regimen into multiple lines.
-
-	Args:
-		regimen_like: cIntakeRegimen or cIntakeWithRegimen
-		left_margin: number of leading spaces added to each line if <eol> is defined
-	"""
-	assert isinstance(regimen_like, (cIntakeRegimen, cIntakeWithRegimen)), '<regimen_like> must be cIntakeRegimen or cIntakeWithRegimen'
-
-	lines = []
-	# header
-	status = _('Ongoing intake')
-	if regimen_like['discontinued'] and regimen_like['discontinued'] < gmDateTime.pydt_now_here():
-		status = _('Inactive intake')
-
-	lines.append(_('%s of "%s"') % (status, regimen_like['substance']) + '               ')
-	# caveat
-	if allergy:
-		certainty = gmTools.bool2subst(allergy['definite'], _('definite'), _('suspected'))
-		lines.append('')
-		lines.append(' !! ---- Cave ---- !!')
-		lines.append(' %s (%s): %s (%s)' % (
-			allergy['l10n_type'],
-			certainty,
-			allergy['descriptor'],
-			gmTools.coalesce(allergy['reaction'], '')[:40]
-		))
-		lines.append('')
-	# use type
-	if regimen_like['use_type'] is not None:
-		lines.append(' ' + regimen_like.use_type_string)
-	if regimen_like['amount']:
-		lines.append(' ' + _('Amount: %s %s') % (
-			regimen_like['amount'],
-			regimen_like._get_formatted_units(short = False)
-		))
-	if regimen_like['schedule']:
-		lines.append(_(' Regimen: %s') % regimen_like['schedule'])
-	# codes
-	if regimen_like['atc_substance']:
-		lines.append(_(' ATC (substance): %s') % regimen_like['atc_substance'])
-	if include_loincs and regimen_like['loincs']:
-		lines.append('%s %s' % (' ' * left_margin, _('LOINCs to monitor:')))
-		lines.extend(['%s%s%s%s' % (
-			' ' * (left_margin + 1),
-			l['loinc'],
-			gmTools.coalesce(l['max_age_str'], '', ': ' + _('once within %s')),
-			gmTools.coalesce(l['comment'], '', ' (%s)')
-		) for l in regimen_like['loincs']
-	])
-	lines.append('')
-	lines.append('')
-	# regimen
-	if regimen_like['planned_duration']:
-		duration = ' %s %s' % (gmTools.u_arrow2right, gmDateTime.format_interval(regimen_like['planned_duration'], gmDateTime.ACC_DAYS))
-	else:
-		duration = ''
-	lines.append(' ' + _('Started: %s%s') % (regimen_like.medically_formatted_start, duration))
-	if regimen_like['discontinued']:
-		lines.append(' ' + _('Discontinued %s') % regimen_like['discontinued'].strftime(date_format))
-	if regimen_like['discontinue_reason']:
-		lines.append(_(' Reason: %s') % regimen_like['discontinue_reason'])
-	lines.append('')
-	# further notes
-	lines.append(_(' Episode: %s')% regimen_like['episode'])
-	if regimen_like['health_issue']:
-		lines.append(_(' Health issue: %s') % regimen_like['health_issue'])
-	if regimen_like['notes4patient']:
-		lines.append(_(' Patient advice: %s') % regimen_like['notes4patient'])
-	if regimen_like['intake_instructions']:
-		lines.append(' ' + _('Intake: %s') % regimen_like['intake_instructions'])
-	if regimen_like['notes4provider']:
-		lines.append(_(' Provider notes: %s') % regimen_like['notes4provider'])
-	if regimen_like['notes4us']:
-		lines.append(_(' Own notes: %s') % regimen_like['notes4us'])
-	if include_metadata:
-		lines.append('')
-		lines.append('')
-		lines.append('Substance: #%s' % regimen_like['pk_substance'])
-		lines.append(_('Intake: #%(pk)s, rev %(row_ver)s, %(mod_when)s by %(mod_by)s.') % {
-			'pk': regimen_like['pk_intake'],
-			'row_ver': regimen_like['row_version__intake'],
-			'mod_when': regimen_like['modified_when__intake'].strftime('%Y %b %d  %H:%M.%S'),
-			'mod_by': regimen_like['modified_by__intake']
-		})
-		if regimen_like['pk_intake_regimen']:
-			lines.append(_('Regimen: #%(pk)s, rev %(row_ver)s, %(mod_when)s by %(mod_by)s.') % {
-				'pk': regimen_like['pk_intake_regimen'],
-				'row_ver': regimen_like['row_version__regimen'],
-				'mod_when': regimen_like['modified_when__regimen'].strftime('%Y %b %d  %H:%M.%S'),
-				'mod_by': regimen_like['modified_by__regimen']
-			})
-	if not eol:
-		return lines
-
-	eol += (' ' * left_margin)
-	return (' ' * left_margin) + eol.join(lines)
-
 #------------------------------------------------------------
 def format_units(unit:str=None, dose_unit:str=None, preparation:str=None, short:bool=True, none_str:str=None) -> str:
 	"""Format units for display.
@@ -3929,42 +3302,42 @@ def format_units(unit:str=None, dose_unit:str=None, preparation:str=None, short:
 	)
 
 #------------------------------------------------------------
-def format_regimen_start_medically(regimen_like:cIntakeWithRegimen|cIntakeRegimen, terse:bool=False) -> str:
-	"""Format start of intake regimen suitable for display.
+def format_intake_start_medically(intake:cSubstanceIntake, terse:bool=False) -> str:
+	"""Format start of intake suitable for display.
 
 	Args:
-		regimen_like: cIntakeWithRegimen or cIntakeRegimen
+		intake: intake to format
 	"""
-	assert regimen_like, '<regimen_like> must be given'
+	assert intake, '<intake> must be given'
 
-	if regimen_like['start_is_unknown'] or not regimen_like['started']:
-		if not regimen_like['comment_on_start']:
+	if intake['start_is_unknown'] or not intake['started']:
+		if not intake['comment_on_start']:
 			return '?'
 
 		if terse:
 			return '?¹'
 
-		return regimen_like['comment_on_start']
+		return intake['comment_on_start']
 
-	comment_mark = '¹' if regimen_like['comment_on_start'] else ''
+	comment_mark = '¹' if intake['comment_on_start'] else ''
 	# starts today
-	if gmDateTime.pydt_is_today(regimen_like['started']):
+	if gmDateTime.pydt_is_today(intake['started']):
 		if terse:
 			return _('today') + comment_mark
 
 		return _('today%s (%s)') % (
 			comment_mark,
-			regimen_like['started'].strftime('%Y %b %d')
+			intake['started'].strftime('%Y %b %d')
 		)
 
-	start_prefix = gmTools.u_almost_equal_to if regimen_like['comment_on_start'] else ''
+	start_prefix = gmTools.u_almost_equal_to if intake['comment_on_start'] else ''
 	now = gmDateTime.pydt_now_here()
 	# start in the future
-	if regimen_like['started'] > now:
-		starts_in = regimen_like['started'] - now
+	if intake['started'] > now:
+		starts_in = intake['started'] - now
 		if terse:
 			return '%s%s (%s+%s)' % (
-				regimen_like['started'].strftime('%Y %b %d'),
+				intake['started'].strftime('%Y %b %d'),
 				comment_mark,
 				gmTools.u_almost_equal_to,
 				gmDateTime.format_interval_medically(starts_in, terse = terse)
@@ -3972,96 +3345,96 @@ def format_regimen_start_medically(regimen_like:cIntakeWithRegimen|cIntakeRegime
 
 		return _('%s%s%s (in %s%s)') % (
 			start_prefix,
-			regimen_like['started'].strftime('%Y %b %d'),
-			gmTools.coalesce(regimen_like['comment_on_start'], '', ' [%s]'),
+			intake['started'].strftime('%Y %b %d'),
+			gmTools.coalesce(intake['comment_on_start'], '', ' [%s]'),
 			gmTools.u_almost_equal_to,
 			gmDateTime.format_interval_medically(starts_in, terse = terse)
 		)
 
 	# started in the past
-	started_ago = now - regimen_like['started']
+	started_ago = now - intake['started']
 	three_months = pydt.timedelta(weeks = 13, days = 3)
 	if started_ago < three_months:
 		if terse:
 			return '%s%s (%s-%s,%s)' % (
-				regimen_like['started'].strftime('%b %d'),
+				intake['started'].strftime('%b %d'),
 				comment_mark,
 				gmTools.u_almost_equal_to,
 				gmDateTime.format_interval_medically(started_ago, terse = terse),
-				regimen_like['started'].strftime('%Y')
+				intake['started'].strftime('%Y')
 			)
 
 		return _('%s%s%s (%s%s ago, in %s)') % (
 			start_prefix,
-			regimen_like['started'].strftime('%b %d'),
-			gmTools.coalesce(regimen_like['comment_on_start'], '', ' [%s]'),
+			intake['started'].strftime('%b %d'),
+			gmTools.coalesce(intake['comment_on_start'], '', ' [%s]'),
 			gmTools.u_almost_equal_to,
 			gmDateTime.format_interval_medically(started_ago, terse = terse),
-			regimen_like['started'].strftime('%Y')
+			intake['started'].strftime('%Y')
 		)
 
 	five_years = pydt.timedelta(weeks = 265)
 	if started_ago < five_years:
 		if terse:
 			return '%s%s (%s-%s,%s)' % (
-				regimen_like['started'].strftime('%Y %b'),
+				intake['started'].strftime('%Y %b'),
 				comment_mark,
 				gmTools.u_almost_equal_to,
 				gmDateTime.format_interval_medically(started_ago, terse = terse),
-				regimen_like['started'].strftime('%b %d')
+				intake['started'].strftime('%b %d')
 			)
 
 		return _('%s%s%s (%s%s ago: %s)') % (
 			start_prefix,
-			regimen_like['started'].strftime('%Y %b'),
-			gmTools.coalesce(regimen_like['comment_on_start'], '', ' [%s]'),
+			intake['started'].strftime('%Y %b'),
+			gmTools.coalesce(intake['comment_on_start'], '', ' [%s]'),
 			gmTools.u_almost_equal_to,
 			gmDateTime.format_interval_medically(started_ago, terse = terse),
-			regimen_like['started'].strftime('%b %d')
+			intake['started'].strftime('%b %d')
 		)
 
 	if terse:
 		return '%s%s (%s-%s,%s)' % (
-			regimen_like['started'].strftime('%Y'),
+			intake['started'].strftime('%Y'),
 			comment_mark,
 			gmTools.u_almost_equal_to,
 			gmDateTime.format_interval_medically(started_ago, terse = terse),
-			regimen_like['started'].strftime('%b %d')
+			intake['started'].strftime('%b %d')
 		)
 
 	return _('%s%s%s (%s%s ago: %s)') % (
 		start_prefix,
-		regimen_like['started'].strftime('%Y'),
-		gmTools.coalesce(regimen_like['comment_on_start'], '', ' [%s]'),
+		intake['started'].strftime('%Y'),
+		gmTools.coalesce(intake['comment_on_start'], '', ' [%s]'),
 		gmTools.u_almost_equal_to,
 		gmDateTime.format_interval_medically(started_ago, terse = terse),
-		regimen_like['started'].strftime('%b %d')
+		intake['started'].strftime('%b %d')
 	)
 
 #------------------------------------------------------------
-def format_regimen_end_medically(regimen_like:cIntakeWithRegimen|cIntakeRegimen, terse:bool=False) -> str:
+def format_intake_end_medically(intake:cSubstanceIntake, terse:bool=False) -> str:
 	"""Format end of intake regimen suitable for display.
 
 	Args:
-		regimen_like: cIntakeWithRegimen or cIntakeRegimen
+		intake: cSubstanceIntake
 	"""
-	assert regimen_like, '<regimen_like> must be given'
+	assert intake, '<intake> must be given'
 
-	if gmDateTime.pydt_is_today(regimen_like['discontinued']):
+	if gmDateTime.pydt_is_today(intake['discontinued']):
 		return _('today')
 
-	if gmDateTime.pydt_is_yesterday(regimen_like['discontinued']):
+	if gmDateTime.pydt_is_yesterday(intake['discontinued']):
 		return '-1/365' if terse else _('yesterday')
 
-	if not regimen_like['discontinued'] and not regimen_like['planned_duration']:
+	if not intake['discontinued'] and not intake['planned_duration']:
 		return gmTools.u_ellipsis
 
-	if not regimen_like['discontinued'] and not regimen_like['started']:
+	if not intake['discontinued'] and not intake['started']:
 		return gmTools.u_ellipsis
 
 	now = gmDateTime.pydt_now_here()
-	if not regimen_like['discontinued']:
-		planned_end = regimen_like['started'] + regimen_like['planned_duration'] - pydt.timedelta(days = 1)
+	if not intake['discontinued']:
+		planned_end = intake['started'] + intake['planned_duration'] - pydt.timedelta(days = 1)
 		intv = max(now, planned_end) - min(now, planned_end)
 		if planned_end.year == now.year:
 			end_template = '%b %d'
@@ -4082,68 +3455,68 @@ def format_regimen_end_medically(regimen_like:cIntakeWithRegimen|cIntakeRegimen,
 			)
 		return '%s (%s)' % (planned_end.strftime(end_template), planned_end_from_now_str)
 
-	intv = max(now, regimen_like['discontinued']) - min(now, regimen_like['discontinued'])
-	if regimen_like['discontinued'].year == now.year:
+	intv = max(now, intake['discontinued']) - min(now, intake['discontinued'])
+	if intake['discontinued'].year == now.year:
 		end_date_template = '%b %d'
-		if regimen_like['discontinued'] < now:
-			planned_end_from_now_template = ('-%s,%s' % regimen_like['discontinued'].year) if terse else _('%s ago, this year')
+		if intake['discontinued'] < now:
+			planned_end_from_now_template = ('-%s,%s' % intake['discontinued'].year) if terse else _('%s ago, this year')
 		else:
-			planned_end_from_now_template = ('+%s,%s' % regimen_like['discontinued'].year) if terse else _('in %s, this year')
+			planned_end_from_now_template = ('+%s,%s' % intake['discontinued'].year) if terse else _('in %s, this year')
 		planned_end_from_now_str = planned_end_from_now_template % gmDateTime.format_interval_medically(intv, terse = terse)
 	else:
 		end_date_template = '%Y'
-		if regimen_like['discontinued'] < now:
+		if intake['discontinued'] < now:
 			planned_end_from_now_template = '-%s,%s' if terse else _('%s ago: %s')
 		else:
 			planned_end_from_now_template = '+%s,%s' if terse else _('in %s: %s')
 		planned_end_from_now_str = planned_end_from_now_template % (
 			gmDateTime.format_interval_medically(intv, terse = terse),
-			regimen_like['discontinued'].strftime('%b %d')
+			intake['discontinued'].strftime('%b %d')
 		)
-	return '%s (%s)' % (regimen_like['discontinued'].strftime(end_date_template), planned_end_from_now_str)
+	return '%s (%s)' % (intake['discontinued'].strftime(end_date_template), planned_end_from_now_str)
 
 #------------------------------------------------------------
-def format_regimen_timerange_of_stopped_medically(regimen_like:cIntakeWithRegimen|cIntakeRegimen, terse:bool=False) -> str:
+def format_intake_timerange_of_stopped_medically(intake:cSubstanceIntake, terse:bool=False) -> str:
 	"""Format start/end of discontinued regiment suitable for display.
 
 	Args:
-		regimen_like: cIntakeWithRegimen or cIntakeRegimen
+		intake: cSubstanceIntake
 	"""
-	assert regimen_like['discontinued'], '<regimen_like> does not contain discontinued regimen'
+	assert intake['discontinued'], '<intake> does not contain discontinued regimen'
 
 	now = gmDateTime.pydt_now_here()
 	# format intro
-	if gmDateTime.pydt_is_today(regimen_like['discontinued']):
+	if gmDateTime.pydt_is_today(intake['discontinued']):
 		intro = _('until today')
 	else:
-		ended_ago = now - regimen_like['discontinued']
+		ended_ago = now - intake['discontinued']
 		intro = _('until %s%s ago') % (
 			gmTools.u_almost_equal_to,
 			gmDateTime.format_interval_medically(ended_ago, terse = terse)
 		)
 	# format start
-	if regimen_like['started']:
-		comment = '¹' if terse else gmTools.coalesce(regimen_like['comment_on_start'], '', ' [%s]')
+	if intake['started']:
+		comment = '¹' if terse else gmTools.coalesce(intake['comment_on_start'], '', ' [%s]')
 		start = '%s%s%s' % (
-			gmTools.bool2subst((regimen_like['comment_on_start'] is None), '', gmTools.u_almost_equal_to),
-			regimen_like['started'].strftime('%Y %b %d'),
+			gmTools.bool2subst((intake['comment_on_start'] is None), '', gmTools.u_almost_equal_to),
+			intake['started'].strftime('%Y %b %d'),
 			comment
 		)
 	else:
-		start = gmTools.coalesce(regimen_like['comment_on_start'], '?')
+		start = gmTools.coalesce(intake['comment_on_start'], '?')
 	# format duration taken
-	if regimen_like['started']:
-		duration_taken = regimen_like['discontinued'] - regimen_like['started'] + pydt.timedelta(days = 1)
+	if intake['started']:
+		duration_taken = intake['discontinued'] - intake['started'] + pydt.timedelta(days = 1)
 		duration_taken_str = gmDateTime.format_interval(duration_taken, gmDateTime.ACC_DAYS)
 	else:
 		duration_taken_str = '?'
 	# format duration planned
-	if regimen_like['planned_duration']:
-		duration_planned_str = _(' [planned: %s]') % gmDateTime.format_interval(regimen_like['planned_duration'], gmDateTime.ACC_DAYS)
+	if intake['planned_duration']:
+		duration_planned_str = _(' [planned: %s]') % gmDateTime.format_interval(intake['planned_duration'], gmDateTime.ACC_DAYS)
 	else:
 		duration_planned_str = ''
 	# format end
-	end = regimen_like['discontinued'].strftime('%Y %b %d')
+	end = intake['discontinued'].strftime('%Y %b %d')
 	# assemble
 	return '%s: %s %s %s%s %s %s' % (
 		intro,
@@ -4156,29 +3529,29 @@ def format_regimen_timerange_of_stopped_medically(regimen_like:cIntakeWithRegime
 	)
 
 #------------------------------------------------------------
-def format_regimen_timerange_medically(regimen_like:cIntakeWithRegimen|cIntakeRegimen, terse:bool=False) -> str:
+def format_intake_timerange_medically(intake:cSubstanceIntake, terse:bool=False) -> str:
 	"""Format start/end of intake regimen suitable for display.
 
 	Args:
-		regimen_like: cIntakeWithRegimen or cIntakeRegimen
+		intake: cSubstanceIntake
 	"""
 	now = gmDateTime.pydt_now_here()
 	# medications stopped today or before today
-	if regimen_like['discontinued']:
-		if (regimen_like['discontinued'] < now) or (gmDateTime.pydt_is_today(regimen_like['discontinued'])):
-			return format_regimen_timerange_of_stopped_medically(regimen_like, terse = terse)
+	if intake['discontinued']:
+		if (intake['discontinued'] < now) or (gmDateTime.pydt_is_today(intake['discontinued'])):
+			return format_intake_timerange_of_stopped_medically(intake, terse = terse)
 
 	arrow_parts = []
 	# format start
-	arrow_parts.append(format_regimen_start_medically(regimen_like, terse = terse))
+	arrow_parts.append(format_intake_start_medically(intake, terse = terse))
 	# format durations
 	durations = []
-	if regimen_like['discontinued']:
-		if regimen_like['started']:
-			duration_documented = regimen_like['discontinued'] - regimen_like['started']
+	if intake['discontinued']:
+		if intake['started']:
+			duration_documented = intake['discontinued'] - intake['started']
 			durations.append(_('%s (documented)') % gmDateTime.format_interval(duration_documented, gmDateTime.ACC_DAYS))
-	if regimen_like['planned_duration'] is not None:
-		durations.append(_('%s (plan)') % gmDateTime.format_interval(regimen_like['planned_duration'], gmDateTime.ACC_DAYS))
+	if intake['planned_duration'] is not None:
+		durations.append(_('%s (plan)') % gmDateTime.format_interval(intake['planned_duration'], gmDateTime.ACC_DAYS))
 	spacer = '' if terse else ' '
 	if len(durations) == 0:
 		duration_str = '' if terse else '?'
@@ -4186,7 +3559,7 @@ def format_regimen_timerange_medically(regimen_like:cIntakeWithRegimen|cIntakeRe
 		duration_str = (',%s' % spacer).join(durations)
 	arrow_parts.append(duration_str)
 	# format end
-	arrow_parts.append(format_regimen_end_medically(regimen_like, terse = terse))
+	arrow_parts.append(format_intake_end_medically(intake, terse = terse))
 	# assemble
 	return ('%s%s%s' % (spacer, gmTools.u_arrow2right_thick, spacer)).join(arrow_parts)
 
@@ -4223,45 +3596,93 @@ if __name__ == "__main__":
 		print(intake)
 
 	#--------------------------------------------------------
+	def test_intake_lifecycle():
+		conn = gmPG2.get_connection(readonly = False)
+		#start = gmDateTime.pydt_replace(gmDateTime.pydt_now_here(), year = 1965)
+		#end = gmDateTime.pydt_replace(start, second = min(start.second + 1, 59))
+		intake = create_substance_intake (
+			pk_encounter = 1,
+			pk_episode = 1,
+			pk_substance = 1,
+			link_obj = conn
+		)
+		print('\n'.join(intake.format_maximum_information()))
+		input()
+		print('')
+		print('adding SCHEDULE')
+		intake['schedule'] = 'every now and then'
+#		try:
+#			intake.save(conn = conn)
+#		except gmPG2.dbapi.errors.CheckViolation as exc:
+#			print(exc)
+		print('adding AMOUNT')
+		intake['amount'] = 1
+#		try:
+#			intake.save(conn = conn)
+#		except gmPG2.dbapi.errors.CheckViolation as exc:
+#			print(exc)
+		print('adding UNIT')
+		intake['unit'] = 'mg'
+		try:
+			intake.save(conn = conn)
+		except gmPG2.dbapi.errors.CheckViolation as exc:
+			print(exc)
+
+		print('\n'.join(intake.format_maximum_information()))
+		input()
+		print(delete_substance_intake(pk_intake = intake['pk_intake'], link_obj = conn))
+		print('\n'.join(intake.format_maximum_information()))
+
+		conn.rollback()
+		conn.close()
+
+	#--------------------------------------------------------
 	def test_get_intakes():
 		for i in get_substance_intakes():
 			#print i
 			print('------------------------------------------------')
 			#print('\n'.join(i.format_maximum_information()))
 			print(i['substance'])
-			print(i.ongoing_regimens[0].format(single_line = True, terse = True))
-			print(i.ongoing_regimens[0].format(single_line = True, terse = False))
+			#print(i.ongoing_regimens[0].format(single_line = True, terse = True))
+			#print(i.ongoing_regimens[0].format(single_line = True, terse = False))
 
 	#--------------------------------------------------------
 	def test_intake_formatting():
-		i = get_substance_intakes()[0]
-		print('------------------------------------------------')
-		print('\n'.join(i.format_maximum_information()))
-		input()
-		print('------------------------------------------------')
-		print(i.format())
-		input()
-		print('------------------------------------------------')
-		print(i.format_as_single_line())
-		input()
-		print('------------------------------------------------')
-		print(i.format_as_single_line_abuse())
-		input()
-		print('------------------------------------------------')
-		print(i.format_as_multiple_lines())
-		input()
-		print('------------------------------------------------')
-		print(i.format_as_multiple_lines_abuse())
+		for i in get_substance_intakes():
+			print('------------------------------------------------')
+			print('--', i['description'], '--')
+			print('format_maximum_information():')
+			print('\n'.join(i.format_maximum_information()))
+			print('')
+			print('format_for_failsafe_output():')
+			print(i.format_for_failsafe_output())
+			print('')
+#			print('format(single_line = False):')
+#			print(i.format(single_line = False, left_margin = 1, include_tech_details = False))
+#			print('')
+#			print('format(single_line = True):')
+#			print(i.format(single_line = True, left_margin = 1))
+#			print('format_technical_details():')
+#			print('\n '.join(i.format_technical_details()))
+#			print('')
+#			print('format_as_single_line():')
+#			print(i.format_as_single_line(left_margin = 1))
+#			print('format_as_single_line_misuse():')
+#			print(i.format_as_single_line_misuse(left_margin = 1))
+#			print('')
+#			print('format_as_multiple_lines_misuse():')
+#			print(i.format_as_multiple_lines_misuse(left_margin = 1))
+			input()
 
 	#--------------------------------------------------------
 	def test_format_substance_intake_as_amts_data():
-		#print format_substance_intake_as_amts_data(cSubstanceIntakeEntry(1))
-		#print(cSubstanceIntakeEntry(1).as_amts_data)
-		print(get_intakes_with_regimens()[0].as_amts_data)
+		#print format_substance_intake_as_amts_data(cSubstanceIntake(1))
+		#print(cSubstanceIntake(1).as_amts_data)
+		pass
 
 	#--------------------------------------------------------
 	def test_delete_intake():
-		delete_substance_intake(pk_intake = 9, delete_regimen = False)
+		delete_substance_intake(pk_intake = 9)
 
 	#--------------------------------------------------------
 	#--------------------------------------------------------
@@ -4315,73 +3736,11 @@ if __name__ == "__main__":
 			input()
 
 	#--------------------------------------------------------
-	def test_intake_regimen():
-		conn = gmPG2.get_connection(readonly = False)
-#		for reg in get_intake_regimens():
-#			#print reg
-#			print('------------------------------------------------')
-#			#print('\n'.join(reg.format_maximum_information()))
-#			print('\n'.join(reg.format()))
-#			input()
-		start = gmDateTime.pydt_replace(gmDateTime.pydt_now_here(), year = 1965)
-		end = gmDateTime.pydt_replace(start, second = start.second + 1)
-		reg = create_intake_regimen (
-			pk_intake = 1,
-			started = start,
-			pk_encounter = 1,
-			pk_episode = 1,
-			schedule = 'test schedule',
-			discontinued = end,
-			link_obj = conn
-		)
-		print('\n'.join(reg.format()))
-		input()
-		reg['schedule'] = 'every now and then'
-		reg.save(conn=conn)
-		print('\n'.join(reg.format()))
-		input()
-		reg['pk_drug_product'] = 139
-		reg['pk_dose'] = 474
-		reg.save(conn=conn)
-		print('\n'.join(reg.format()))
-		input()
-		print(delete_intake_regimen(pk_intake_regimen = reg['pk_intake_regimen'], link_obj = conn))
-
-		conn.rollback()
-		conn.close()
-
 	#--------------------------------------------------------
-	def test_get_intake_regimens():
-		for i in get_intake_regimens():
-			print('------------------------------------------------')
-			print(i)
-			#print('\n'.join(i.format_maximum_information()))
-			#print('\n'.join(i.format()))
-			#print('\n'.join(i.format_single_line()))
-			#print(i.format_single_line(terse = True))
-			input()
-
-	#--------------------------------------------------------
-	def test_get_intakes_with_regimens():
-		for i_w_r in get_intakes_with_regimens():
-			print('------------------------------------------------')
-			print('-- intake with regimen:')
-			#print(i_w_r.format())
-			input()
-			print(format_regimen_timerange_medically(i_w_r, terse = True))
-			print(format_regimen_timerange_medically(i_w_r, terse = False))
-			#print('-- intake:')
-			#print(i_w_r.intake)
-			#input()
-			#print('-- regimen:')
-			#print(i_w_r.regimen)
-			#input()
-
 	#--------------------------------------------------------
 	def test_get_habit_drugs():
-		print(get_tobacco().format())
-		print(get_alcohol().format())
-		print(get_other_drug(name = 'LSD').format())
+		print(ensure_nicotine_as_substance(return_pk = False).format())
+		print(ensure_alcohol_as_substance(return_pk = False).format())
 
 	#--------------------------------------------------------
 	def test_generate_renal_insufficiency_urls():
@@ -4433,124 +3792,10 @@ if __name__ == "__main__":
 			si.format()
 			print('.format_as_single_line()')
 			si.format_as_single_line()
-			print('.format_as_single_line_abuse()')
-			si.format_as_single_line_abuse()
+			print('.format_as_single_line_misuse()')
+			si.format_as_single_line_misuse()
 			print('.format_as_multiple_lines()')
 			si.format_as_multiple_lines()
-
-		input('regimens:')
-		for ir in get_intake_regimens():
-			print('.format()')
-			ir.format()
-			print('.format_as_single_line()')
-			ir.format_as_single_line()
-			print('.format_as_single_line_abuse()')
-			ir.format_as_single_line_abuse()
-			print('.format_as_multiple_lines()')
-			ir.format_as_multiple_lines()
-
-		input('intakes with regimens:')
-		for iwr in get_intakes_with_regimens():
-			print('.format()')
-			iwr.format()
-			print('.format_as_single_line()')
-			iwr.format_as_single_line()
-			print('.format_as_single_line_abuse()')
-			iwr.format_as_single_line_abuse()
-			print('.format_as_multiple_lines()')
-			iwr.format_as_multiple_lines()
-
-	#--------------------------------------------------------
-	def test_format_regimen_like_as_single_line():
-		iwr = None
-		for _iwr in get_intakes_with_regimens():
-			if _iwr['pk_intake_regimen']:
-				iwr = _iwr
-				break
-		if not iwr:
-			print('no intake with regimen')
-			return
-
-		print('found intake with regimen')
-		print(iwr)
-		input()
-		now = gmDateTime.pydt_now_here()
-		starts = [
-			None,
-			now,
-			now - pydt.timedelta(weeks = 2),
-			now - pydt.timedelta(weeks = 3)
-			, now + pydt.timedelta(weeks = 1)
-		]
-		ends = [
-			None,
-			now,
-			now - pydt.timedelta(days = 1),
-			now - pydt.timedelta(weeks = 1),
-			now + pydt.timedelta(weeks = 1)
-		]
-		for start in starts:
-			for end in ends:
-				if end and start:
-					if end < start:
-						continue
-				if start and not end:
-					if start > now:
-						continue
-				print('')
-				iwr['started'] = start
-				iwr['discontinued'] = end
-				input('next start/end: %s -> %s' % (iwr['started'], iwr['discontinued']))
-
-				iwr['start_is_unknown'] = True
-				iwr['comment_on_start'] = None
-				print(' start unknown:', iwr['start_is_unknown'])
-				print(' start comment:', iwr['comment_on_start'])
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = True))
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = False))
-				iwr['start_is_unknown'] = True
-				iwr['comment_on_start'] = 'about summer'
-				print(' start unknown:', iwr['start_is_unknown'])
-				print(' start comment:', iwr['comment_on_start'])
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = True))
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = False))
-
-				iwr['start_is_unknown'] = False
-				iwr['comment_on_start'] = None
-				print(' start unknown:', iwr['start_is_unknown'])
-				print(' start comment:', iwr['comment_on_start'])
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = True))
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = False))
-				iwr['start_is_unknown'] = False
-				iwr['comment_on_start'] = 'about summer'
-				print(' start unknown:', iwr['start_is_unknown'])
-				print(' start comment:', iwr['comment_on_start'])
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = True))
-				print('  =>', format_regimen_like_as_single_line(iwr, terse = False))
-
-	#--------------------------------------------------------
-	def test_format_regimen_like_as_multiple_lines():
-		for iwr in get_intakes_with_regimens():
-			print(iwr)
-			print(format_regimen_like_as_multiple_lines (
-				iwr,
-				left_margin = 3,
-				allergy = None,
-				include_loincs = True,
-				eol = '\n'
-			))
-			input()
-
-		for iwr in get_substance_intakes():
-			print(iwr)
-			print(format_regimen_like_as_multiple_lines (
-				iwr,
-				left_margin = 3,
-				allergy = None,
-				include_loincs = True,
-				eol = '\n'
-			))
-			input()
 
 	#-----------------------------------------------------------------------
 	def test_format_medication_list():
@@ -4560,10 +3805,96 @@ if __name__ == "__main__":
 	#--------------------------------------------------------
 	def test_format_substance_intake():
 		gmPraxis.gmCurrentPraxisBranch.from_first_branch()
-		import gmClinicalRecord
+		from Gnumed.business import gmClinicalRecord
 		emr = gmClinicalRecord.cClinicalRecord(12)
-		print(format_substance_intake(emr = emr, output_format = 'latex'))
-		print(format_substance_intake_notes(emr = emr, output_format = 'latex'))
+		print(tabulate_substance_intakes(emr = emr, output_format = 'latex'))
+		print(tabulate_substance_intake_notes(emr = emr, output_format = 'latex'))
+
+	#--------------------------------------------------------
+	def test__cross_regimen_1():
+		conn = gmPG2.get_connection(readonly = False)
+		print('creating non-regimen intake:')
+		intake1 = create_substance_intake (
+			pk_encounter = 1,
+			pk_episode = 1,
+			pk_substance = 1,
+			link_obj = conn
+		)
+		print('\n'.join(intake1.format_maximum_information()))
+		input()
+		print('creating second non-regimen intake:')
+		intake2 = create_substance_intake (
+			pk_encounter = 1,
+			pk_episode = 1,
+			pk_substance = 1,
+			link_obj = conn
+		)
+		print('\n'.join(intake2.format_maximum_information()))
+		print('this should fail:')
+		input()
+#		print('')
+#		print('adding SCHEDULE')
+#		intake['schedule'] = 'every now and then'
+#		try:
+#			intake.save(conn = conn)
+#		except gmPG2.dbapi.errors.CheckViolation as exc:
+#			print(exc)
+#		print('adding AMOUNT')
+#		intake['amount'] = 1
+#		try:
+#			intake.save(conn = conn)
+#		except gmPG2.dbapi.errors.CheckViolation as exc:
+#			print(exc)
+#		print('adding UNIT')
+#		intake['unit'] = 'mg'
+#		try:
+#			intake.save(conn = conn)
+#		except gmPG2.dbapi.errors.CheckViolation as exc:
+#			print(exc)
+#
+#		print('\n'.join(intake.format_maximum_information()))
+#		input()
+#		print(delete_substance_intake(pk_intake = intake1['pk_intake'], link_obj = conn))
+#		print(delete_substance_intake(pk_intake = intake2['pk_intake'], link_obj = conn))
+#		print('\n'.join(intake.format_maximum_information()))
+#
+#		conn.rollback()
+		conn.commit()
+		conn.close()
+
+	#--------------------------------------------------------
+	def test__cross_regimen_2():
+		conn = gmPG2.get_connection(readonly = False)
+		print('creating non-regimen intake:')
+		intake1 = create_substance_intake (
+			pk_encounter = 1,
+			pk_episode = 1,
+			pk_substance = 1,
+			link_obj = conn
+		)
+		print('\n'.join(intake1.format_maximum_information()))
+		input()
+		print('creating with-regimen intake:')
+		intake2 = create_substance_intake (
+			pk_encounter = 1,
+			pk_episode = 1,
+			pk_substance = 1,
+			link_obj = conn
+		)
+		intake2['schedule'] = 'every now and then'
+		intake2['amount'] = 2
+		intake2['unit'] = 'mg'
+		print('\n'.join(intake2.format_maximum_information()))
+		intake2.save(conn = conn, verbose = True)
+		print('this should fail:')
+		input()
+#		conn.rollback()
+		conn.commit()
+		conn.close()
+
+	#----------------------------------------
+	def test_intake_exists():
+		print(substance_intake_without_regimen_exists(pk_identity = 12, substance = 'Diazepam', ongoing_only = True))
 
 	#--------------------------------------------------------
 	# generic
@@ -4576,22 +3907,21 @@ if __name__ == "__main__":
 
 	gmPG2.request_login_params(setup_pool = True)
 	#test_format_medication_list()
-	#test_format_regimen_like_as_multiple_lines()
-	#test_format_regimen_like_as_single_line()
+	#test_format_intake_as_single_line()
 	#test_get_substances()
 	#test_get_doses()
-	#test_get_components()
-	#test_get_drugs()
+	##test_get_components()
+	##test_get_drugs()
 	#test_get_intakes()
-	#test_get_intakes_with_regimens()
-	#test_get_intake_regimens()
 	#test_intake_formatting()
-	#test_intake_regimen()
-	#test_create_substance_intake()
-	#test_delete_intake()
 	#test_get_habit_drugs()
 	#test_can_format()
-	test_format_substance_intake()
+	#test_format_substance_intake()
+	#test_intake_lifecycle()
+	#test__cross_regimen_1()
+	#test__cross_regimen_2()
+	#----------------------------------------
+	test_intake_exists()
 
 	# AMTS
 	#test_generate_amts_data_template_definition_file()

@@ -95,7 +95,7 @@ __known_variant_placeholders = {
 		target mime type: a mime type into which to convert the image, no conversion if not given
 		target extension: target file name extension, derived from target mime type if not given
 	""",
-	u'qrcode': u"""generate QR code file for a text snippet:
+	'qrcode': """generate QR code file for a text snippet:
 		returns: path to QR code png file
 		args: <text>//<template>
 			text: utf8 text, will always be encoded in 'binary' mode with utf8 as encoding
@@ -360,7 +360,10 @@ __known_variant_placeholders = {
 		line length:   the maximum length of individual lines, not the total placeholder length
 		time range:		the number of weeks going back in time if given as a single number, or else it must be a valid PostgreSQL interval definition (w/o the ::interval)""",
 
-	'substance_abuse': """returns substance abuse entries:
+	'substance_misuse': """returns substance misuse entries:
+		args: line template
+	""",
+	'substance_abuse': """returns substance misuse entries:
 		args: line template
 	""",
 
@@ -469,6 +472,11 @@ __known_variant_placeholders = {
 		select:			if this is present allow selection of the branch rather than using the current branch""",
 
 	'praxis_address': "args: <optional formatting template>",
+	'praxis_address_map_url': """returns nominatim OSM map url for address, if <street> exists
+		args: <format>//<raw_url>
+		format: fmt=qr|txt, default txt
+		raw_url: do not escape for target document format
+	""",
 	'praxis_comm': "args: type//<optional formatting template>",
 	'praxis_id': "args: <type of ID>//<issuer of ID>//<optional formatting template>",
 	'praxis_vcf': """returns path to VCF for current praxis branch
@@ -497,7 +505,7 @@ __known_variant_placeholders = {
 		args: <template>//<date format>
 		template:		something %(field)s something else (do not include '//' or '::' itself in the template)
 		date format:	strftime date format""",
-	'bill_scan2pay': u"""return scan2pay data or QR code for a bill
+	'bill_scan2pay': """return scan2pay data or QR code for a bill
 		args: <format>,
 			format: fmt=qr|txt
 				qr: QR code png file path,
@@ -1767,13 +1775,47 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 			if self.debug:
 				return _('no address recorded')
 			return ''
+
 		try:
 			return template % adr.fields_as_dict(escape_style = self.__esc_style)
+
 		except Exception:
 			_log.exception('error formatting address')
 			_log.error('template: %s', template)
-
 		return None
+
+	#--------------------------------------------------------
+	def _get_variant_praxis_address_map_url(self, data=''):
+
+		adr = gmPraxis.gmCurrentPraxisBranch().address
+		if adr is None:
+			if self.debug:
+				return _('no praxis address recorded')
+			return ''
+
+		kwds = {'fmt': 'txt'}
+		switch_defaults = {'raw_url': False}
+		options = self._parse_ph_options (
+			options_data = data,
+			kwd_defaults = kwds,
+			switch_defaults = switch_defaults
+		)
+		if options['fmt'] not in ['qr', 'txt']:
+			if self.debug:
+				return self._escape(_('praxis_address_map_url: invalid format (qr/txt)'))
+			return ''
+
+		url = adr.as_map_url
+		if options['fmt'] == 'txt':
+			if not options['raw_url']:
+				url = self._escape(url)
+			return url
+
+		qr_filename = gmTools.create_qrcode(text = url)
+		if qr_filename is None:
+			return self._escape('praxis_address_map_url-cannot_create_QR_code')
+
+		return qr_filename
 
 	#--------------------------------------------------------
 	def _get_variant_praxis_comm(self, data=None):
@@ -2193,20 +2235,25 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 		return '\n'.join([ data % intake for intake in intakes2dispense.values() ])
 
 	#--------------------------------------------------------
-	def _get_variant_substance_abuse(self, data=None):
+	def _get_variant_substance_misuse(self, data=None):
 		if data is None:
 			return self._escape(_('template is missing'))
+
 		template = data
 		from Gnumed.wxpython import gmHabitWidgets
-		abuses = gmHabitWidgets.manage_substance_abuse(patient = self.pat)
-		if abuses is None:
+		misuses = gmHabitWidgets.manage_substance_misuse(patient = self.pat)
+		if misuses is None:
 			return ''
 		lines = []
-		for a in abuses:
+		for a in misuses:
 			fields = a.fields_as_dict(date_format = '%Y %b %d', escape_style = self.__esc_style)
 			fields['use_type'] = a.use_type_string
 			lines.append(template % fields)
 		return '\n'.join(lines)
+
+	#--------------------------------------------------------
+	def _get_variant_substance_abuse(self, data=None):
+		return self._get_variant_substance_misuse(data = data)
 
 	#--------------------------------------------------------
 	def _get_variant_current_meds(self, data=None):
@@ -2243,14 +2290,14 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 		return '\n'.join(lines)
 	#--------------------------------------------------------
 	def _get_variant_current_meds_table(self, data=None):
-		return gmMedication.format_substance_intake (
+		return gmMedication.tabulate_substance_intakes (
 			emr = self.pat.emr,
 			output_format = self.__esc_style
 		)
 
 	#--------------------------------------------------------
 	def _get_variant_current_meds_notes(self, data=None):
-		return gmMedication.format_substance_intake_notes (
+		return gmMedication.tabulate_substance_intake_notes (
 			emr = self.pat.emr,
 			output_format = self.__esc_style
 		)
@@ -2454,6 +2501,8 @@ class gmPlaceholderHandler(gmBorg.cBorg):
 
 	#--------------------------------------------------------
 	def _get_variant_url_escape(self, data=None):
+		#return urllib.parse.quote(data.encode('utf8'))
+		# yes, must escape for LaTeX as well :/
 		return self._escape(urllib.parse.quote(data.encode('utf8')))
 
 	#--------------------------------------------------------
@@ -3720,7 +3769,7 @@ if __name__ == '__main__':
 			#u'$<receiver_country::, %s::120>$',
 			#u'$<external_care::%(issue)s: %(provider)s of %(unit)s@%(organization)s (%(comment)s)::1024>$',
 			#u'$<url_escape::hello world ü::>$',
-			#u'$<substance_abuse::%(substance)s (%(use_type)s) last=%(last_checked_when)s stop=%(discontinued)s // %(notes)s::>$',
+			#u'$<substance_misuse::%(substance)s (%(use_type)s) last=%(last_checked_when)s stop=%(discontinued)s // %(notes)s::>$',
 			#u'bill_adr_region::region %s::1234',
 			#u'bill_adr_country::%s::1234',
 			#u'bill_adr_subunit::subunit: %s::1234',

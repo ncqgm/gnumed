@@ -686,9 +686,9 @@ class cLaTeXForm(cFormEngine):
 
 		$m[some_macro]m$
 
-	Five macro expansion passes are run before placeholders takes place.
+	Up to five macro expansion passes are run before placeholder substitution takes place.
 	"""
-	_version_checked = False
+#	_version_checked = False
 	_mimetypes = [
 		'application/x-latex',
 		'application/x-xetex',
@@ -761,7 +761,7 @@ class cLaTeXForm(cFormEngine):
 		output_fname = input_fname
 		for current_pass in range(1,6):
 			_log.debug('substitution pass #%s', current_pass)
-			output_fname = os.path.join(path, '%s.placeholders-replaced.%s.tex' % (fname, current_pass))
+			output_fname = os.path.join(path, '%s.ph-sub%s.tex' % (gmTools.fname_stem(fname), current_pass))
 			self.__substitute_placeholders (
 				iteration = current_pass,
 				input_filename = input_fname,
@@ -792,12 +792,10 @@ class cLaTeXForm(cFormEngine):
 				macros_in_line = regex.findall(cLaTeXForm._macro_assign_regex, line, regex.IGNORECASE)
 				if not macros_in_line:
 					continue
-
 				if len(macros_in_line) > 1:
 					_log.error(' error: more than one macro assignment in line:')
 					_log.error(' %s' % line)
 					continue
-
 				macro_def = macros_in_line[0]
 				_log.debug(' found macro assignment: %s', macro_def)
 				macro_def = macro_def[3:-3]
@@ -822,10 +820,11 @@ class cLaTeXForm(cFormEngine):
 		while True:
 			if iteration > 5:
 				break
-			output_filename = os.path.join(path, '%s.macro-use-expanded.%s.tex' % (fname, iteration))
+			output_filename = os.path.join(path, '%s.m-exp%s.tex' % (gmTools.fname_stem(fname), iteration))
 			any_macros_found = self.__expand_macro_use (
 				input_filename = prev_output_filename,
-				output_filename = output_filename
+				output_filename = output_filename,
+				iteration = iteration
 			)
 			if any_macros_found:
 				filename2return = output_filename
@@ -836,7 +835,7 @@ class cLaTeXForm(cFormEngine):
 		return filename2return
 
 	#--------------------------------------------------------
-	def __expand_macro_use(self, input_filename:str=None, output_filename:str=None) -> bool:
+	def __expand_macro_use(self, input_filename:str=None, output_filename:str=None, iteration:int=None) -> bool:
 		_log.debug('expanding macro usage')
 		macro_values = self.__load_macro_values(input_filename)
 		if not macro_values:
@@ -859,6 +858,14 @@ class cLaTeXForm(cFormEngine):
 			any_macros_found = True
 			_log.debug(' %s macro(s) detected in line:', len(macros_in_line))
 			_log.debug(' >>>%s<<<', line.rstrip('\n'))
+			if line.lstrip().startswith('%'):
+				output_file.write(line.replace(r'% %%', r'%% [m%s]' % iteration, 1))
+			else:
+				output_file.write('%s%% [m%s] %s' % (
+					gmTools.leading_whitespace(line),
+					iteration,
+					line.lstrip()
+				))
 			for macro_def in macros_in_line:
 				_log.debug(' replacing macro "%s"', macro_def)
 				macro_name = macro_def[3:-3]
@@ -886,9 +893,10 @@ class cLaTeXForm(cFormEngine):
 			if line.strip() in ['', '\r', '\n', '\r\n']:
 				output_file.write(line)
 				continue
-			# TeX-comment-only lines
+			# skip TeX-comment-only lines
 			if line.lstrip().startswith('%'):
-				# but not "double-comment" lines, those may contain placeholders for setting macro values
+				# but not "double-comment" lines, as those may
+				# contain placeholders for setting macro values
 				if not line.lstrip().startswith('% %%'):
 					output_file.write(line)
 					continue
@@ -902,6 +910,14 @@ class cLaTeXForm(cFormEngine):
 			# 2) replace them
 			_log.debug(' %s placeholder(s) detected in line:', len(placeholders_in_line))
 			_log.debug(' >>>%s<<<', line.rstrip('\n'))
+			if line.lstrip().startswith('%'):
+				output_file.write(line.replace(r'% %%', r'%% [p%s]' % iteration, 1))
+			else:
+				output_file.write('%s%% [p%s] %s' % (
+					gmTools.leading_whitespace(line),
+					iteration,
+					line.lstrip()
+				))
 			for placeholder in placeholders_in_line:
 				if 'free_text' in placeholder:
 					# enable reStructuredText processing
@@ -1801,11 +1817,14 @@ if __name__ == '__main__':
 
 	#--------------------------------------------------------
 	def test_latex_form():
-		pat = gmPersonSearch.ask_for_patient()
-		if pat is None:
-			return
+#		pat = gmPersonSearch.ask_for_patient()
+#		if pat is None:
+#			return
 
-		gmPerson.set_active_patient(patient = pat)
+		from Gnumed.wxpython import gmGuiTest
+		gmGuiTest.setup_widget_test_env(patient = -1)
+
+#		gmPerson.set_active_patient(patient = pat)
 		gmStaff.gmCurrentProvider(provider = gmStaff.cStaff())
 		path = os.path.abspath(sys.argv[2])
 		form = cLaTeXForm(template_file = path)
@@ -1889,11 +1908,13 @@ if __name__ == '__main__':
 	#test_cFormTemplate()
 	#set_template_from_file()
 
+	test_latex_form()
+	sys.exit()
+
 	gmPG2.request_login_params(setup_pool = True)
 	if not gmPraxis.gmCurrentPraxisBranch.from_first_branch():
 		print('no praxis')
 	#generate_all_bmps()
-	test_latex_form()
 	#test_pdf_form()
 	#test_abiword_form()
 	#test_text_form()

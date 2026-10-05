@@ -93,7 +93,9 @@ known_schema_hashes = {
 	20: 'baed1901ed4c2f272b56c8cb2c6d88e8',
 	21: 'e6a51a89dd22b75b61ead8f7083f251f',
 	22: 'bf45f01327fb5feb2f5d3c06ba4a6792',
-	23: '73b15f63b0946e6837f306d770991f97',
+	#23: '73b15f63b0946e6837f306d770991f97',
+	#23: 'de1b7093fddeac9fc64f6e5d82bc3c03',
+	23: '686286534784921e0de5a04649fd95d8',
 	24: 'devel'
 }
 
@@ -121,7 +123,9 @@ map_schema_hash2version = {
 	'baed1901ed4c2f272b56c8cb2c6d88e8': 20,
 	'e6a51a89dd22b75b61ead8f7083f251f': 21,
 	'bf45f01327fb5feb2f5d3c06ba4a6792': 22,
-	'73b15f63b0946e6837f306d770991f97': 23
+	#'73b15f63b0946e6837f306d770991f97': 23
+	#'de1b7093fddeac9fc64f6e5d82bc3c03': 23
+	'686286534784921e0de5a04649fd95d8': 23
 }
 
 map_client_branch2required_db_version = {
@@ -1331,7 +1335,7 @@ def sanity_check_collation_versions(conn=None) -> bool:
 			pg_catalog.current_database()
 		FROM pg_collation
 		WHERE
-			collversion IS DISTINCT FROM NULL
+			collversion IS NOT NULL
 				AND
 			collprovider <> 'd'
 				AND
@@ -2567,14 +2571,6 @@ def run_ro_queries (
 	return data
 
 #------------------------------------------------------------------------
-def log_notices(notices_accessor=None):
-	gmLog.log_multiline (
-		line_prefix = ' >PG:',
-		text = [ n.strip('\n') for n in notices_accessor.notices ]
-	)
-	del notices_accessor.notices[:]
-
-#------------------------------------------------------------------------
 def __perhaps_reraise_as_permissions_error(pg_exc, curs):
 	if pg_exc.pgcode != PG_error_codes.INSUFFICIENT_PRIVILEGE:
 		return
@@ -2677,16 +2673,13 @@ def run_rw_queries (
 		rollback_tx = conn.rollback
 		curs = conn.cursor()
 		close_cursor = curs.close
-		notices_accessor = conn
 	else:
 		close_conn = lambda *x: None
 		commit_tx = lambda *x: None
 		rollback_tx = lambda *x: None
 		close_cursor = lambda *x: None
-		notices_accessor = link_obj
 		if isinstance(link_obj, dbapi._psycopg.cursor):
 			curs = link_obj
-			notices_accessor = curs.connection
 		elif isinstance(link_obj, dbapi._psycopg.connection):
 			curs = link_obj.cursor()
 			close_cursor = curs.close
@@ -2730,7 +2723,6 @@ def run_rw_queries (
 
 		if verbose:
 			gmConnectionPool.log_cursor_state(curs)
-		log_notices(notices_accessor)
 
 	if not return_data:
 		close_cursor()
@@ -2974,20 +2966,26 @@ def sanity_check_database_settings(hipaa:bool=True) -> tuple:
 	# - postgresql settings
 	options2check:dict[str, list] = {
 		# setting: [expected value, risk, fatal?]
-		'allow_system_table_mods': [['off'], 'system breakage', False],
-		'check_function_bodies': [['on'], 'suboptimal error detection', False],
-		'datestyle': [['ISO'], 'faulty timestamp parsing', True],
-		'default_transaction_isolation': [['read committed'], 'faulty database reads', True],
-		'default_transaction_read_only': [['on'], 'accidental database writes', False],
-		'fsync': [['on'], 'data loss/corruption', True],
-		'full_page_writes': [['on'], 'data loss/corruption', False],
-		'lc_messages': [['C'], 'suboptimal error detection', False],
-		'password_encryption': [['scram-sha-256'], 'breach of confidentiality', False],
-		#u'regex_flavor': [[u'advanced'], u'query breakage', False],				# hardwired in PG9+
-		'synchronous_commit': [['on'], 'data loss/corruption', False],
-		#'sql_inheritance': [['on'], 'query breakage, data loss/corruption', True],	# hardwired in PG10+
-		'ignore_checksum_failure': [['off'], 'data loss/corruption', False],		# starting with PG 9.3
-		'track_commit_timestamp': [['on'], 'suboptimal auditing', False],			# starting with PG 9.3
+		'allow_system_table_mods': [['off'], _('system breakage'), False],
+		'check_function_bodies': [['on'], _('suboptimal error detection'), False],
+		'datestyle': [['ISO'], _('faulty timestamp parsing'), True],
+		'default_transaction_isolation': [['read committed'], _('faulty database reads'), True],
+		'default_transaction_read_only': [['on'], _('accidental database writes'), False],
+		'fsync': [['on'], _('data loss/corruption'), True],
+		'full_page_writes': [['on'], _('data loss/corruption'), False],
+		'lc_messages': [['C'], _('suboptimal error detection'), False],
+		'password_encryption': [['scram-sha-256'], _('breach of confidentiality'), False],
+		# hardwired in PG9+:
+		#'regex_flavor': [['advanced'], _('query breakage'), False],
+		'synchronous_commit': [['on'], _('data loss/corruption'), False],
+		# hardwired in PG10+:
+		#'sql_inheritance': [['on'], _('query breakage, data loss/corruption'), True],
+		# starting with PG 9.3:
+		'ignore_checksum_failure': [['off'], _('data loss/corruption'), False],
+		# starting with PG 9.3:
+		'track_commit_timestamp': [['on'], _('suboptimal auditing'), False],
+		# JIT may slow donw queries
+		'jit': [['off'], _('slow data retrieval'), False],
 	}
 	if hipaa:
 		options2check['log_connections'] = [['on'], 'non-compliance with HIPAA', True]
@@ -3020,7 +3018,7 @@ def sanity_check_database_settings(hipaa:bool=True) -> tuple:
 				_log.error(options2check[option])
 				raise ValueError('invalid database configuration sanity check')
 
-			msg.append(_(' option [%s]: %s') % (option, value_found))
+			msg.append(_(' option [%s]: %s (expected: %s)') % (option, value_found, values_expected))
 			msg.append(_('  risk: %s') % risk)
 			_log.warning('PG option [%s] set to [%s], expected %s, risk: <%s>' % (option, value_found, values_expected, risk))
 	# - collations

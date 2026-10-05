@@ -31,37 +31,20 @@ select
 	 end
 	)
 		as soap_cat,
-	_('Procedure') || ' "' || c_pr.narrative	|| '"'
+	(select _('Procedure')) || ' "' || c_pr.narrative	|| '"'
 		|| ' ('
 			|| d_ou.description || ' @ ' || d_o.description
 			|| coalesce (
-				(', ' || _('until') || ' ' || to_char(c_pr.clin_end, 'YYYY Mon DD')),
+				(', ' || (select _('until')) || ' ' || to_char(c_pr.clin_end, 'YYYY Mon DD')),
 				case
 					when (c_pr.is_ongoing is True)
-						then ', ' || _('ongoing')
+						then ', ' || (select _('ongoing'))
 						else ''
 				end
 			)
 		|| E')'
 		|| coalesce (E'\n ' || c_pr.comment, '')
-		|| coalesce (E'\n ' || _('document #') || c_pr.fk_doc, '')
---		|| coalesce ((
---				E'\n' || array_to_string (
---					(select array_agg(r_csr.code || ' (' || r_ds.name_short || ' - ' || r_ds.version || ' - ' || r_ds.lang || '): ' || r_csr.term)
---					 from
---					 	clin.lnk_code2procedure c_lc2p
---					 		inner join
---						ref.coding_system_root r_csr on c_lc2p.fk_generic_code = r_csr.pk_coding_system
---							inner join
---						ref.data_source r_ds on r_ds.pk = r_csr.fk_data_source
---					where
---						c_lc2p.fk_item = c_pr.pk
---					),
---					'; '
---				) || ';'
---			),
---			''
---		)
+		|| coalesce (E'\n ' || (select _('document #')) || c_pr.fk_doc, '')
 		as narrative,
 	c_pr.fk_encounter
 		as pk_encounter,
@@ -98,15 +81,12 @@ select
 		as encounter_started,
 	c_enc.last_affirmed
 		as encounter_last_affirmed,
-	c_ety.description
-		as encounter_type,
-	_(c_ety.description)
-		as encounter_l10n_type
+	c_enc.fk_type
+		as pk_encounter_type
 
 from
 	clin.procedure c_pr
 		inner join clin.encounter c_enc on c_pr.fk_encounter = c_enc.pk
-			inner join clin.encounter_type c_ety on (c_enc.fk_type = c_ety.pk)
 		inner join clin.episode c_epi on c_pr.fk_episode = c_epi.pk
 			left join clin.health_issue c_hi on (c_epi.fk_health_issue = c_hi.pk)
 		left join clin.hospital_stay c_hs on c_pr.fk_hospital_stay = c_hs.pk
@@ -141,40 +121,21 @@ select
 			else 'o'
 	 end
 	)
---	c_pr.soap_cat
 		as soap_cat,
-	_('Procedure') || ' "' || c_pr.narrative	|| '"'
+	(select _('Procedure')) || ' "' || c_pr.narrative	|| '"'
 		|| ' ('
 			|| d_ou.description || ' @ ' || d_o.description
 			|| coalesce (
-				(', ' || _('until') || ' ' || to_char(c_pr.clin_end, 'YYYY Mon DD')),
+				(', ' || (select _('until')) || ' ' || to_char(c_pr.clin_end, 'YYYY Mon DD')),
 				case
 					when (c_pr.is_ongoing is True)
-						then ', ' || _('ongoing')
+						then ', ' || (select _('ongoing'))
 						else ''
 				end
 			)
 		|| E')'
 		|| coalesce (E'\n ' || c_pr.comment, '')
-		|| coalesce (E'\n ' || _('document #') || c_pr.fk_doc, '')
-		-- codes
---		|| coalesce ((
---				E'\n' || array_to_string (
---					(select array_agg(r_csr.code || ' (' || r_ds.name_short || ' - ' || r_ds.version || ' - ' || r_ds.lang || '): ' || r_csr.term)
---					 from
---					 	clin.lnk_code2procedure c_lc2p
---					 		inner join
---						ref.coding_system_root r_csr on c_lc2p.fk_generic_code = r_csr.pk_coding_system
---							inner join
---						ref.data_source r_ds on r_ds.pk = r_csr.fk_data_source
---					where
---						c_lc2p.fk_item = c_pr.pk
---					),
---					'; '
---				) || ';'
---			),
---			''
---		)
+		|| coalesce (E'\n ' || (select _('document #')) || c_pr.fk_doc, '')
 		as narrative,
 	c_pr.fk_encounter
 		as pk_encounter,
@@ -211,15 +172,11 @@ select
 		as encounter_started,
 	c_enc.last_affirmed
 		as encounter_last_affirmed,
-	c_ety.description
-		as encounter_type,
-	_(c_ety.description)
-		as encounter_l10n_type
-
+	c_enc.fk_type
+		as pk_encounter_type
 from
 	clin.procedure c_pr
 		inner join clin.encounter c_enc on c_pr.fk_encounter = c_enc.pk
-			inner join clin.encounter_type c_ety on (c_enc.fk_type = c_ety.pk)
 		inner join clin.episode c_epi on c_pr.fk_episode = c_epi.pk
 			left join clin.health_issue c_hi on (c_epi.fk_health_issue = c_hi.pk)
 		left join dem.org_unit d_ou on c_pr.fk_org_unit = d_ou.pk

@@ -12,16 +12,34 @@
 create table clin.intake (
 	pk
 		integer generated always as identity primary key,
-	use_type
-		integer,
 	fk_substance
 		integer,
+	amount
+		numeric,
+	unit
+		gm.nonempty_text,
+	schedule
+		gm.nonempty_text,
+	use_type
+		integer,
+	start_is_unknown
+		boolean,
+	comment_on_start
+		gm.nonempty_text,
+	discontinued
+		timestamp with time zone,
+	discontinue_reason
+		gm.nonempty_text,
+	planned_duration
+		interval,
 	notes4patient
+		gm.nonempty_text,
+	notes4providers
 		gm.nonempty_text,
 	notes4us
 		gm.nonempty_text,
-	_fk_s_i
-		integer
+	notes4pharmacies
+		gm.nonempty_text
 ) inherits (clin.clin_root_item);
 
 -- --------------------------------------------------------------

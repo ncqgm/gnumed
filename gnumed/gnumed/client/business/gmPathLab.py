@@ -2080,7 +2080,7 @@ def get_most_recent_results_for_panel(pk_patient=None, pk_panel=None, order_by=N
 				WHERE
 					pk_patient = %(pat)s
 						AND
-					pk_meta_test_type IS DISTINCT FROM NULL
+					pk_meta_test_type IS NOT NULL
 						AND
 					pk_test_type IN (
 						(SELECT c_vtt4tp.pk_test_type FROM clin.v_test_types4test_panel c_vtt4tp WHERE c_vtt4tp.pk_test_panel = %(pk_pnl)s)
@@ -2637,10 +2637,10 @@ def __tests2latex_cell(results=None, show_time=False, show_range=True):
 		lines_in_cell.append(' '.join(parts))
 		parts = []
 		if result['val_unit']:
-			parts.append(result['val_unit'])
+			parts.append(gmTex.tex_escape_string(result['val_unit']))
 		if not show_range:
 			if parts:
-				lines_in_cell.append(r'{\tiny %s}' % gmTex.tex_escape_string(parts[0]))
+				lines_in_cell.append(r'{\tiny %s}' % parts[0])
 			continue
 
 		has_range = (
@@ -2652,16 +2652,16 @@ def __tests2latex_cell(results=None, show_time=False, show_range=True):
 		)
 		if not has_range:
 			if parts:
-				lines_in_cell.append(r'{\tiny %s}' % gmTex.tex_escape_string(parts[0]))
+				lines_in_cell.append(r'{\tiny %s}' % parts[0])
 			continue
 
 		if result['unified_target_range']:
-			parts.append('[%s]' % gmTex.tex_escape_string(result['unified_target_range']))
+			parts.append(gmTex.tex_escape_string('[%s]' % result['unified_target_range']))
 		else:
-			parts.append('[%s%s]' % (
-				gmTex.tex_escape_string(gmTools.coalesce(result['unified_target_min'], '--', '%s--')),
-				gmTex.tex_escape_string(gmTools.coalesce(result['unified_target_max'], '', '%s'))
-			))
+			parts.append(gmTex.tex_escape_string('[%s%s]' % (
+				gmTools.coalesce(result['unified_target_min'], '--', '%s--'),
+				gmTools.coalesce(result['unified_target_max'], '', '%s')
+			)))
 		lines_in_cell.append(r'{\tiny %s}' % ' '.join(parts))
 	return r'\pCell{%s}' %  r' \\ '.join(lines_in_cell)
 
@@ -3105,7 +3105,7 @@ def get_next_request_ID(lab=None, incrementor_func=None):
 			from v_lab_requests vlr
 			where %s
 		)""" % lab_snippet
-	rows = gmPG2.run_ro_query(sql = cmd, args = {'lab': lab})
+	rows = gmPG2.run_ro_query(sql = SQL, args = {'lab': lab})
 	if rows is None:
 		_log.warning('error getting most recently used request ID for lab [%s]' % lab)
 		return ''

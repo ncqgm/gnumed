@@ -35,22 +35,36 @@ BEGIN
 				fk_episode,
 				clin_when,
 				fk_substance,
-				_fk_s_i
+				amount,
+				unit,
+				schedule,
+				comment_on_start,
+				discontinued,
+				discontinue_reason,
+				planned_duration,
+				notes4providers,
+				notes4patient
 			) VALUES (
 				_rec.pk_encounter,
 				_rec.pk_episode,
 				coalesce(_rec.started, now()),
 				_rec.pk_substance,
-				_rec.pk_substance_intake
+				_rec.amount,
+				_rec.unit,
+				(case
+					when _rec.amount IS NULL then _rec.schedule
+					else coalesce(_rec.schedule, ''?'')
+				end),
+				_rec.comment_on_start,
+				_rec.discontinued,
+				_rec.discontinue_reason,
+				_rec.duration,
+				_rec.notes,
+				_rec.aim
 			) RETURNING pk INTO _pk_clin_intake;
 		END IF;
-		-- update aggregate fields
-		UPDATE clin.intake SET
-			narrative = nullif(coalesce(narrative, '''') || coalesce(E''\n'' || _rec.notes, ''''), ''''),
-			notes4patient = nullif(coalesce(notes4patient, '''') || coalesce(E''\n'' || _rec.aim, ''''), '''')
-		WHERE
-			pk = _pk_clin_intake;
 	END LOOP;
+
 	-- set use type on better-safe-than-sorry policy:
 	-- medication ?
 	UPDATE clin.intake SET
@@ -122,39 +136,4 @@ select staging.v22_v23_transfer_intakes();
 drop function if exists staging.v22_v23_transfer_intakes() cascade;
 
 -- --------------------------------------------------------------
--- transfer regimen data
-insert into clin.intake_regimen (
-	fk_intake,
-	amount,
-	unit,
-	clin_when,
-	comment_on_start,
-	discontinued,
-	discontinue_reason,
-	planned_duration,
-	narrative,
-	fk_encounter,
-	fk_episode
-)
-	select
-		c_i.pk,
-		(select amount from clin.v_substance_intakes where pk_substance_intake = c_i._fk_s_i),
-		(select unit from clin.v_substance_intakes where pk_substance_intake = c_i._fk_s_i),
-		c_i.clin_when,
-		c_si.comment_on_start,
-		c_si.discontinued,
-		c_si.discontinue_reason,
-		c_si.duration,
-		coalesce(c_si.schedule, 'per plan'),
-		c_i.fk_encounter,
-		c_i.fk_episode
-	from
-		clin.intake c_i
-			inner join clin.substance_intake c_si on (c_si.pk = c_i._fk_s_i)
-	where not exists (
-		select 1 from clin.intake_regimen where fk_intake = c_i.pk
-	)
-;
-
--- --------------------------------------------------------------
-select gm.log_script_insertion('v23-clin-intake_regimen-transfer_data.sql', '23.0');
+select gm.log_script_insertion('v23-clin-intake-transfer_data.sql', '23.0');

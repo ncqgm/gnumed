@@ -27,7 +27,7 @@ class Psql:
 		self.filename = None
 
 	#---------------------------------------------------------------
-	def fmt_msg(self, aMsg, lineno:int=None):
+	def fmt_msg(self, aMsg, lineno:int=0):
 		try:
 			tmp = "%s:%d: %s" % (self.filename, lineno-1, aMsg)
 			tmp = tmp.replace('\r', '')
@@ -64,13 +64,6 @@ class Psql:
 		curs.close()
 		_log.debug('session auth: %s', auth)
 		return auth
-
-	#---------------------------------------------------------------
-	def __log_notices(self):
-		for n in self.conn.notices:
-			for l in n.split('\n'):
-				_log.debug(' >PG: %s', l) if l.strip() else None
-		del self.conn.notices[:]
 
 	#---------------------------------------------------------------
 	def run_script(self, filename) -> bool:
@@ -115,7 +108,7 @@ class Psql:
 				if regex.match(r'^\\.+', line_in_sql_file):
 					# most other \ commands are for controlling output formats, don't make
 					# much sense in an installation script, so we gently ignore them
-					_log.warning(self.fmt_msg('skipping line with psql command: %s' % line_in_sql_file), lineno = lineno)
+					_log.warning(self.fmt_msg('skipping line with psql command: %s' % line_in_sql_file, lineno = lineno))
 					continue
 
 			# non-'\' commands
@@ -159,7 +152,6 @@ class Psql:
 								curs.close()
 								return False
 
-						self.__log_notices()
 					self.conn.commit()
 					curs.close()
 					curs = self.conn.cursor()

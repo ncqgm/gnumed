@@ -1,0 +1,473 @@
+%------------------------------------------------------------------
+% invoice with VAT template based on scrlttr2
+%
+% Author: Karsten Hilbert
+% Author: karsten.hilbert@gmx.net
+% License: GPL v2 or later
+%
+% requires pdflatex to be run with -recorder option
+%------------------------------------------------------------------
+$2<ph_cfg::argumentsdivider//|--2--|//%% <%(name)s> set to [%(value)s]::>2$
+$3<ph_cfg::argumentsdivider//|--3--|//%% <%(name)s> set to [%(value)s]::>3$
+$4<ph_cfg::argumentsdivider//|--4--|//%% <%(name)s> set to [%(value)s]::>4$
+$5<ph_cfg::argumentsdivider//|--5--|//%% <%(name)s> set to [%(value)s]::>5$
+%
+% %% $m[%_if_dbg==$1<if_debugging:://%::>1$]m$
+%
+% documentclass with options for *all* packages:
+\documentclass[
+	version=last,							% use latest scrlttr2 code
+	BCOR=0mm,								% keine BindeCORrektur
+	paper=portrait,							% not landscape
+	paper=a4,								% set paper size
+	fontsize=11pt,							% set fontsize early such that recalctypearea is not necessary
+	foldmarks=true,							% switch on foldmarks
+	foldmarks=HPV,							% select ALL foldmarks (Horz/Punch/Vert)
+	enlargefirstpage=on,					% allow for more text on first page, if possible
+	firsthead=true,							% do show Sender information on first page
+	fromalign=left,							% center Sender information at top of first page
+	fromrule=afteraddress,					% horiz rule after Sender address at top of first page
+	fromurl=false,							% explizit in der Fußzeile
+	fromemail=false,						% explizit in der Fußzeile
+	fromfax=false,							% explizit in der Fußzeile
+	fromphone=false,						% explizit in der Fußzeile
+	frommobilephone=false,					% explizit in der Fußzeile
+	fromlogo=true,							% at top of page, if available
+	symbolicnames=true,						% use MarvoSym symbols for <from*> labelling rather than textual labels
+	locfield=wide,							% make available lots of space in the location field
+	headsepline=true,						% do show line below page header
+	footsepline=true,						% do show line above page footer
+	pagenumber=footright					% where to place page number by default
+]{scrlttr2}
+
+% package loading:
+\usepackage{iftex}
+\usepackage{scrlayer-scrpage}				% header and footer control
+\ifpdftex
+ \usepackage[ngerman]{babel}				% Deutsch und Trennung
+ \usepackage[utf8]{inputenc}				% input is UTF8
+ \usepackage[T1]{fontenc}					% fonts are T1
+ \usepackage{lmodern}						% sans serif Latin Modern
+ \usepackage{embedfile}						% store data files in PDF (patient, praxis)
+\else
+ \usepackage{polyglossia}					% Deutsch und Trennung
+ \usepackage{fontspec}						% xelatex fonts definition
+ %\usepackage{ucharclasses}					% switch fonts based on unicode character class
+ %\usepackage{navigator}					% store data files in PDF (patient, praxis)
+\fi
+\usepackage{textcomp}						% symbols for textmode escaping, does not mix with "ucs", unless utf8x used
+\usepackage{marvosym}						% symbols: Handy, Telefon, E-Mail
+\usepackage[official]{eurosym}				% official EURO symbol
+\usepackage{array}							% improved table column styles
+\usepackage{graphicx}						% enhanced graphics loading (logo and signature)
+\usepackage[space,extendedchars]{grffile}	% better access to graphics files
+\usepackage[export]{adjustbox}				% improved options for \includegraphics
+\usepackage{ragged2e}						% improved alignment
+\usepackage{lastpage}						% easy access to page number of last page
+%\usepackage[abspath]{currfile}				% generically refer to LaTeX input file
+\usepackage{calc}							% \widthof (for signature)
+\usepackage{microtype}						% micro-adjustments to typesetting
+\usepackage{booktabs}
+\usepackage{xltabular}
+% debugging
+$m[%_if_dbg]m$\usepackage{interfaces}			% provides \papergraduate
+$m[%_if_dbg]m$\usepackage{showkeys}				% print labels (anchors and stuff) as margin notes
+$m[%_if_dbg]m$\usepackage[noframe]{showframe}	% show page margins as boxes
+$m[%_if_dbg]m$\usepackage[verbose]{layout}		% generate a page with the current layout
+$m[%_if_dbg]m$\usepackage[pass]{geometry}		% nicely display geometry in log file
+$m[%_if_dbg]m$\usepackage{afterpage}			% add stuff after next page break
+% load last:
+\usepackage{hyperref}							% aktive URLs, needs to be loaded last, most of the time
+
+
+% package setup:
+% - debugging
+\listfiles														% list all input files used
+\errorcontextlines 10000										% list lots of context lines with errors
+\RequirePackage[l2tabu, orthodox]{nag}							% show unorthodox/faulty/obsolete uses
+\hypersetup{debug=true}											% extra debugging log messages
+% %\tracingtabu=3												% trace tabu tables if using tabu package
+$m[%_if_dbg]m$\usetikz{basic}									% needed for \papergraduate from package interfaces
+$m[%_if_dbg]m$\overfullrule=2cm									% mark overfull horizontal boxes
+$m[%_if_dbg]m$\LoadLetterOption{visualize}						% visualize letter title page layout
+$m[%_if_dbg]m$\showfields{head,foot,address,location,refline}	% show srlttr2 fields
+$m[%_if_dbg]m$\geometry{pass,verbose}							% put geometry into log file
+$m[%_if_dbg]m$\renewcommand\ShowFrameLinethickness{0.25pt}		% configure showframe
+$m[%_if_dbg]m$\renewcommand*\ShowFrameColor{\color{red}}		% configure showframe
+
+
+% GNUmed macros
+%
+% set bill if not set (for debugging outside the UI)
+% %% $m[InvoiceID==$1<bill::%(invoice_id)s::>1$]m$
+%
+% Patient:
+% %% $m[PtFirstLast==$1<name::%(firstnames)s %(lastnames)s::>1$]m$
+% %% $m[PtFirstLAST==$1<firstname::::>1$ $1<lastname::::1>1$\textsc{$1<lastname::::2-99>1$}]m$
+% %% $m[PtTitle==$2<if_not_empty::$1<title::::>1$|--2--|%s |--2--|::>2$]m$
+% %% $m[PtDOB==$1<date_of_birth::%d.%m.%Y::>1$]m$
+% %% $m[PtAdrStrH==$1<adr_street::home::>1$]m$
+% %% $m[PtAdrZipH==$1<adr_postcode::home::>1$]m$
+% %% $m[PtAdrLocH==$1<adr_location::home::>1$]m$
+% %% $m[PtAdrNumH==$1<adr_number::home::>1$]m$
+% %% $m[Pt4Header==$2<if_not_empty::$1<title::::>1$|--2--|%s |--2--|::>2$$1<lastname::::1>1$\textsc{$1<lastname::::2-99>1$}, $1<firstname::::>1$ ($1<date_of_birth::%d.%B %Y::>1$)]m$
+% %% $m[Pt4Subj==Patient: $m[PtTitle]m$$m[PtFirstLAST]m$ (geb $m[PtDOB]m$)$2<if_not_empty::$m[PtAdrStrH]m$|--2--|\\|--2--|::>2$]m$
+% %% $m[PtAdr4Subj==$2<if_not_empty::$m[PtAdrStrH]m$|--2--|Adresse: $m[PtAdrStrH]m$ $m[PtAdrNumH]m$, $m[PtAdrZipH]m$ $m[PtAdrLocH]m$|--2--|% no address available::>2$]m$
+% %% $m[PtMcfQR==$1<patient_mcf::fmt=qr//tmpl=%s::>1$]m$
+%
+% %% $m[GmFormTmpl==$1<form_name_long::::>1$, $1<form_version::::>1$ [$1<form_version_internal::::>1$, $1<form_last_modified::::>1$]]m$
+%
+% Provider:
+% %% $m[Prov==$1<current_provider::::>1$]m$
+% %% $m[ProvTitle==$2<if_not_empty::$1<current_provider_name::%(title)s::>1$|--2--|%s |--2--|::>2$]m$
+% %% $m[ProvTitleFirstLast==$m[ProvTitle]m$$1<current_provider_name::%(firstnames)s %(lastnames)s::>1$]m$
+% %% $m[ProvFA50==$1<current_provider_external_id::Fachgebiet//Ärztekammer::50>1$]m$
+% %% $m[ProvFirstLast==$1<current_provider_name::%(firstnames)s %(lastnames)s::>1$]m$
+% %% $m[ProvFLast==$1<current_provider_name::%(firstnames)s::1>1$$1<current_provider_name::%(lastnames)s::>1$]m$
+% %% $m[ProvFL==$1<current_provider_name::%(firstnames)s::1>1$.$1<current_provider_name::%(lastnames)s::1>1$]m$
+%
+% Praxis:
+% %% $m[PrxBrPrx==$1<praxis::%(branch)s, %(praxis)s::>1$]m$
+% %% $m[PrxMcfQR==$1<praxis_mcf::fmt=qr//tmpl=%s::>1$]m$
+% %% $m[PrxCountry==$1<praxis_address::%(country)s::>1$]m$
+% %% $m[PrxUrb==$1<praxis_address::%(urb)s::>1$]m$
+% %% $m[PrxZip==$1<praxis_address::%(postcode)s::>1$]m$
+% %% $m[PrxStreet==$1<praxis_address::%(street)s::>1$]m$
+% %% $m[PrxNumber==$1<praxis_address::%(number)s::>1$]m$
+% %% $m[PrxSubunit==$2<if_not_empty::$1<praxis_address::%(subunit)s::>1$|--2--| (%s)|--2--|::>2$]m$
+% %% $m[PrxAdrURL==$2<if_not_empty::$m[PrxStreet]m$|--2--|$1<praxis_address_map_url::fmt=txt//raw_url::>1$|--2--|https://openstreetmap.org::>2$]m$
+% %% $m[PrxAdrUrlQr==$2<if_not_empty::$m[PrxStreet]m$|--2--|$3<praxis_address_map_url::fmt=qr::>3$|--2--|{}::>2$]m$
+% %% $m[PrxAdrHREF==\href{$m[PrxAdrURL]m$}{$m[PrxStreet]m$ $m[PrxNumber]m$$m[PrxSubunit]m$, $m[PrxZip]m$ $m[PrxUrb]m$}]m$
+% %% $m[PrxAdrQrHREF==\href{$m[PrxAdrURL]m$}{\includegraphics[width=30mm]{$m[PrxMcfQR]m$}}]m$
+% %% $m[PrxCommW==$1<praxis_comm::web::>1$]m$
+% %% $m[PrxCommW60==$1<praxis_comm::web::60>1$]m$
+% %% $m[PrxCommW60HREF==\href{http://%s}{$m[PrxCommW60]m$}]m$
+% %% $m[PrxCommE60==$1<praxis_comm::email::60>1$]m$
+% %% $m[PrxAcctHolder==$1<praxis_id::account holder//Bank//%(value)s::>1$]m$
+% %% $m[PrxBankName==$1<praxis_id::bank name//Bank//%(value)s::60>1$]m$
+% %% $m[PrxIBAN==$1<praxis_id::IBAN//Bank//%(value)s::30>1$]m$
+% %% $m[PrxBIC==$1<praxis_id::BIC//Bank//%(value)s::30>1$]m$
+% https://duckduckgo.com/?q=BIC+DEUTDEFFXXX&ia=web
+% %% $m[PrxBIChref==$2<if_not_empty::$m[PrxBIC]m$|--2--|\href{https://duckduckgo.com/?q=BIC+%s&ia=web}{$m[PrxBIC]m$}|--2--|{}::>2$]m$
+% %% $m[PrxScan2PayHREF==\href{https://www.scan2pay.info}{\includegraphics[width=15mm]{$1<praxis_scan2pay::fmt=qr::>1$}}]m$
+%
+%- %% $m[==]m$
+%- %% $m[==]m$
+
+
+% - PDF metadata
+\hypersetup{%
+	pdftitle = {Patient: $m[PtFirstLast]m$, $m[PtDOB]m$},
+	pdfauthor = {$m[Prov]m$, $m[PrxBrPrx]m$},
+	pdfsubject = {Invoice with VAT},
+	pdfproducer = {GNUmed $1<client_version::::>1$, Template $m[GmFormTmpl]m$},
+	pdfdisplaydoctitle = true,
+	pdfprintscaling = None
+}
+
+
+% language and font
+\ifpdftex
+ {}
+\else
+ \setdefaultlanguage{german}
+ \setmainfont{Latin Modern Roman}
+ \setsansfont{Latin Modern Sans}
+ \setmonofont{Latin Modern Mono}
+\fi
+% - base font: sans serif Latin Modern
+\renewcommand*\familydefault{\sfdefault}
+
+%------------------------------------------------------------------
+\begin{document}
+
+
+% letter options and settings:
+%\LoadLetterOption{DIN}				% suitable for C4/C5/C6/C6-lang
+% - Adressfeld etwas weiter oben (per Faltmarkenverschiebung)
+\LoadLetterOption{DINmtext}			% suitable for C6/C6-lang only
+
+
+% - sender details
+\setkomavar{fromname}{$m[ProvTitleFirstLast]m$$2<if_not_empty::$m[ProvFA50]m$|--2--| (%s)|--2--|::>2$}
+\setkomavar{fromaddress}{%
+	\small
+	$1<praxis::%(praxis)s, %(branch)s::120>1$$2<if_not_empty::$m[PrxStreet]m$|--2--|\\|--2--|::>2$
+	$3<if_not_empty::$m[PrxStreet]m$|--3--|$m[PrxAdrHREF]m$%|--3--|% no praxis address available::>3$
+}
+% %% $m[PrxLogoPngName==$1<data_snippet::praxis-logo//%s//image/png//.png::>1$]m$
+% %% $m[PrxLogoInclude==$1<data_snippet::praxis-logo//\includegraphics[height=20mm]{%s}//image/png//.png::250>1$]m$
+% %% $m[PrxMcfQRInclude==\includegraphics[width=20mm]{$m[PrxMcfQR]m$}]m$
+% %% $m[PrxAdrUrlQrInclude==\includegraphics[width=20mm]{$m[PrxAdrUrlQr]m$}]m$
+% %% $m[PrxLogoOrQrOfMcfInclude==$4<if_not_empty::$m[PrxLogoPngName]m$|--4--|$m[PrxLogoInclude]m$|--4--|$m[PrxMcfQRInclude]m$::>4$]m$
+\setkomavar{fromlogo}{%
+	\begin{tabular}[t]{cc}%
+		{ %
+			% clickable link to praxis URL, if available, showing either praxis logo or QR of praxis MCF
+			$5<if_not_empty::$m[PrxCommW]m$|--5--|\href{https://%s}{$m[PrxLogoOrQrOfMcfInclude]m$}|--5--|$m[PrxLogoOrQrOfMcfInclude]m$::>5$ %
+		} & { %
+			% clickable link to praxis address in openstreetmap, if available, showing QR code of URL into openstreetmap
+			$5<if_not_empty::$m[PrxStreet]m$|--5--|\href{$m[PrxAdrURL]m$}{$m[PrxAdrUrlQrInclude]m$}|--5--|{}::>5$ %
+		}
+	\end{tabular}%
+}
+
+
+% explicit backaddress, not calculated from <from*> values
+\setkomavar{backaddress}{%
+	$m[ProvFLast]m$%
+	$2<if_not_empty::$m[PrxStreet]m$|--2--| \\ $1<praxis_address::%(street)s %(number)s\\%(postcode)s %(urb)s::60>1$%|--2--|% no praxis address available::>2$
+}
+
+
+% %% $m[BillScan2PayQR==$1<bill_scan2pay::fmt=qr::>1$]m$
+\setkomavar{location}{%
+	\begin{tabular}[t]{cc}%
+		{} & {} \\
+		{ %
+			% QR code containing patient MCF
+			\includegraphics[width=30mm]{$m[PtMcfQR]m$}%
+		} & { %
+			% QR code containing scan2pay for bill or praxis
+			$2<if_not_empty::$m[BillScan2PayQR]m$|--2--|\includegraphics[width=30mm]{%s}|--2--|$3<if_not_empty::$m[PrxIBAN]m$|--3--|$m[PrxScan2PayHREF]m$|--3--|::>3$::>2$%
+		} \\
+		{ Patient } & { Payment }
+	\end{tabular}%
+}
+\setkomavar{invoice}{$m[InvoiceID]m$}
+\setkomavar{title}{Invoice}
+% not needed:
+%\setkomavar{fromurl}{}
+%\setkomavar{fromemail}{}
+%\setkomavar{fromfax}{}
+%\setkomavar{fromphone}{}
+%\setkomavar{frommobilephone}{}
+
+
+% - reference line
+\setkomavar{myref}{$2<free_text::"Our reference" (eg "$m[ProvFL]m$" for $m[ProvFirstLast]m$)|--2--|$m[ProvFL]m$::40>2$}
+%\setkomavar{yourref}{$2<free_text::"Your reference"::40>2$}
+%\setkomavar{yourmail}{$2<free_text::"Your communications at"::20>2$}
+\setkomavar{date}{$1<today::%d.%B %Y::50>1$}
+\setkomavar{place}{$1<praxis_address::%(urb)s::120>1$}
+
+\setkomavar{frombank}{%
+	\footnotesize %
+	Bank Details: {$m[PrxBankName]m$}\\%
+	BIC {$m[PrxBIChref]m$}\\%
+	IBAN $m[PrxIBAN]m$%
+}
+
+
+% - Subject, namely patient data
+% %% $m[Subject==$2<free_text::Subject (patient identifying data is added automatically)::120>2$]m$
+\setkomavar{subject}[]{%
+	$3<if_not_empty::$m[Subject]m$|--3--|%s\\|--3--|%% no additional Subject by user::>3$
+	$m[Pt4Subj]m$
+	$m[PtAdr4Subj]m$
+}
+
+
+% - signature
+% %% $m[Waiver==(Signer(s) can not be held liable for unsigned amendments.)]m$
+% problem: may contain spaces which is no good for filenames
+% %% $m[SigKwd==autograph-$1<current_provider_lastnames::::>1$_$1<current_provider_firstnames::::>1$]m$
+\setkomavar{signature}{%
+	$3<if_not_empty::$2<data_snippet::$m[SigKwd]m$|--2--|\includegraphics[width=30mm]{%s}//image/png//.png::250>2$|--3--|%s\\|--3--|%% no signature file available::>3$
+	\rule{\widthof{\tiny{}$m[Waiver]m$}}{.1pt}\\
+	$m[ProvTitleFirstLast]m$\\
+	$2<if_not_empty::$m[ProvFA50]m$|--2--| (%s)\\|--2--|%% no speciality available::>2$
+	{\tiny{}$m[Waiver]m$}%
+}
+\renewcommand*{\raggedsignature}{\raggedright}
+\makeatletter
+\setplength{sigbeforevskip}{1.8cm}							% Definiere vertikalen Abstand vor der Unterschrift
+\makeatother
+
+
+% - headings starting on second page
+\lehead{$m[Pt4Header]m$}
+\lohead{$m[Pt4Header]m$}
+\cehead{}
+\cohead{}
+\rehead{Page \thepage/\pageref{LastPage}}
+\rohead{Page \thepage/\pageref{LastPage}}
+
+
+% - footer on first page
+\setkomavar{firstfoot}{%
+	\rule{\textwidth}{.3pt}
+	\parbox[t]{\textwidth}{%
+		\tiny
+		\begin{tabular}[t]{ll}%
+			\Telefon{}       & $1<praxis_comm::workphone::60>1$\\
+			\FAX{}           & $1<praxis_comm::fax::60>1$\\
+			\Email{}         & $2<if_not_empty::$m[PrxCommE60]m$|--2--|\href{mailto:$m[PrxCommE60]m$}{$m[PrxCommE60]m$}\\|--2--|\\ % no praxis email available::>2$
+			\ComputerMouse{} & $2<if_not_empty::$m[PrxCommW60]m$|--2--|$m[PrxCommW60HREF]m$|--2--|% no praxis web address available::>2$
+		\end{tabular}%
+		\hfill
+		\begin{tabular}[t]{ll}%
+			Speciality & $2<if_not_empty::$m[ProvFA50]m$|--2--|%s|--2--|{}::>2$\\
+			BSNR       & $1<praxis_id::KV-BSNR//KV//%(value)s::25>1$\\
+			LANR       & $1<current_provider_external_id::KV-LANR//KV::25>1$\\
+			{}         & {}
+		\end{tabular}%
+		\hfill
+		\begin{tabular}[t]{ll}%
+			\multicolumn{2}{l}{$m[PrxBankName]m$}\\
+			BIC         & { $m[PrxBIChref]m$ }\\
+			IBAN        & $m[PrxIBAN]m$\\
+			Acct Holder & $m[PrxAcctHolder]m$
+		\end{tabular}%
+	}\newline
+	{%
+		\tiny{}%
+		GNUmed $1<client_version::::>1$ (\href{https://www.gnumed.de}{www.gnumed.de})%
+		\hfill{}%
+		Template $1<form_name_long::::60>1$ v$1<form_version::::20>1$%
+	}
+}
+
+
+% - footer starting on second page
+\lefoot{{\tiny{}$1<current_provider::::>1$, $1<praxis::%(praxis)s: %(branch)s::120>1$}}
+\lofoot{{\tiny{}$1<current_provider::::>1$, $1<praxis::%(praxis)s: %(branch)s::120>1$}}
+\cefoot{}
+\cofoot{}
+\refoot{{\tiny{}$1<today::%d.%B %Y::50>1$}}
+\rofoot{{\tiny{}$1<today::%d.%B %Y::50>1$}}
+
+
+%------------------------------------------------------------------
+% start letter by generating receiver data
+%
+% %% $m[RxerName==$2<free_text::Please enter the name of the invoice recipient!|--2--|$m[PtFirstLast]m$::>2$]m$
+%
+% %% $m[BillHasAdr==$1<bill_adr_street::::>1$]m$
+% %% $m[PatHasBillingAdr==$1<bill_adr_street::::>1$]m$
+%
+% %%   $m[AdrBillOrBillingStreet==$2<if_not_empty::$m[BillHasAdr]m$>|--2--|$3<bill_adr_street::::>3$|--2--|$3<adr_street::billing::>3$::>2$]m$
+% %%               $m[RxerStreet==$4<if_not_empty::$m[AdrBillOrBillingStreet]m$|--4--|$m[AdrBillOrBillingStreet]m$|--4--|$5<receiver_street::::>5$::>4$]m$
+%
+% %%       $m[AdrBillOrBillingNr==$2<if_not_empty::$m[BillHasAdr]m$>|--2--|$3<bill_adr_number::::>3$|--2--|$3<adr_number::billing::>3$::>2$]m$
+% %%                   $m[RxerNr==$4<if_not_empty::$m[AdrBillOrBillingNr]m$|--4--|$m[AdrBillOrBillingNr]m$|--4--|$5<receiver_number::::>5$::>4$]m$
+%
+% %%                $m[RxerSubNr==$4<if_not_empty::$m[BillHasAdr]m$|--4--|$3<bill_adr_subunit::::>3$|--4--|$5<if_not_empty::$m[PatHasBillingAdr]m$|--5--|$3<adr_subunit::billing::>3$|--5--|$6<receiver_subunit::::>6$::>5$::>4$]m$
+%
+% %%      $m[AdrBillOrBillingZip==$2<if_not_empty::$m[BillHasAdr]m$>|--2--|$3<bill_adr_postcode::::>3$|--2--|$3<adr_postcode::billing::>3$::>2$]m$
+% %%                  $m[RxerZip==$4<if_not_empty::$m[AdrBillOrBillingZip]m$|--4--|$m[AdrBillOrBillingZip]m$|--4--|$5<receiver_postcode::::>5$::>4$]m$
+%
+% %%      $m[AdrBillOrBillingLoc==$2<if_not_empty::$m[BillHasAdr]m$>|--2--|$3<bill_adr_location::::>3$|--2--|$3<adr_location::billing::>3$::>2$]m$
+% %%                  $m[RxerLoc==$4<if_not_empty::$m[AdrBillOrBillingLoc]m$|--4--|$m[AdrBillOrBillingLoc]m$|--4--|$5<receiver_location::::>5$::>4$]m$
+%
+% %%  $m[AdrBillOrBillingCountry==$2<if_not_empty::$m[BillHasAdr]m$>|--2--|$3<bill_adr_country::::>3$|--2--|$3<adr_country::billing::>3$::>2$]m$
+% %%              $m[RxerCountry==$4<if_not_empty::$m[AdrBillOrBillingCountry]m$|--4--|$m[AdrBillOrBillingCountry]m$|--4--|$5<receiver_country::::>5$::>4$]m$
+
+\begin{letter}{%
+	$m[RxerName]m$\\
+	$m[RxerStreet]m$\ $m[RxerNr]m$\ $m[RxerSubNr]m$\\
+	$m[RxerZip]m$\ $m[RxerLoc]m$\\
+	$m[RxerCountry]m$
+}
+
+% debugging
+$m[%_if_dbg]m$\papergraduate											% show coordinate system on first page
+$m[%_if_dbg]m$\afterpage{\AddToShipoutPicture*{\ShowFramePicture}}		% show "normal" page layout starting with second page
+
+
+% define opening (Anrede)
+\opening{%
+	$4<free_text::Salutation, eg "Dear $m[RxerName]m$,"|--4--|Dear $m[RxerName]m$,::140>4$%
+}
+
+% the actual content
+I hereby take the liberty of invoicing the services provided for \emph{$m[PtFirstLAST]m$}, detailed here below:
+
+\begin{flushleft}
+	\begin{xltabular}{\textwidth}{llXcr}
+		\toprule
+		Date & Item & Description & Qty./Factor & Amount ($<bill::%(currency)s::>$) \tabularnewline
+		\toprule
+		$<bill_item::%(date_to_bill)s & %(billable_code)s & {\footnotesize %(billable_description)s, %(item_detail)s } & %(unit_count)s / %(amount_multiplier)s & %(total_amount)s \tabularnewline//%Y %b %d::>$
+		\midrule
+		& & Total (net) & & $<bill::%(total_amount)s::>$ \tabularnewline
+		& & $<bill::%(percent_vat)s::>$\% VAT & & $<bill::%(total_vat)s::>$ \tabularnewline
+		\midrule
+		& & \textbf{Total (gross)} & & \textbf{$<bill::%(total_amount_with_vat)s::>$} \tabularnewline
+		\bottomrule
+	\end{xltabular}
+\end{flushleft}
+
+\noindent I ask you to transfer the full amount within 10 working days to the account below.
+
+% define closing of letter (Grußformel)
+% multiple lines with \\, no empty lines
+\closing{%
+	$2<free_text::Closing, eg. "Best regards,"|--2--|Best regards,::140>2$%
+}
+
+% no Post Scriptum
+%\ps
+
+% Anlagen
+%\setkomavar*{enclseparator}[Anlage(n)]		% title for "enclosures" area
+%$3<if_not_empty::$2<free_text::Liste von Anlagen::300>2$|--3--|\encl{%s}|--3--|%\encl{}::>3$
+
+% no Carbon Copies
+%\setkomavar*{ccseparator}[Verteiler]
+% multiple lines with \\, no empty lines
+%\cc{%
+%}
+
+\end{letter}
+%------------------------------------------------------------------
+% embed data into PDF for easier processing:
+\ifpdftex
+	% VCF of creator
+	\IfFileExists{$<praxis_vcf::::>$}{%
+		\embedfile[
+			desc=01) Praxis - digital business card (originator),
+			mimetype=text/vcf,
+			ucfilespec=praxis.vcf
+		]{$<praxis_vcf::::>$}
+	}{\typeout{[$<praxis_vcf::::>$] not found}}
+
+	% VCF of patient
+	\IfFileExists{$<patient_vcf::::>$}{%
+		\embedfile[
+			desc=02) Patient - digital business card,
+			mimetype=text/vcf,
+			ucfilespec=patient.vcf
+		]{$<patient_vcf::::>$}
+	}{\typeout{[$<patient_vcf::::>$] (patient VCF) not found}}
+\else
+	{}
+%	% VCF of creator
+%	\IfFileExists{$<praxis_vcf::::>$}{%
+%		\embeddedfile%
+%			[01) Praxis - digital business card (originator)]%
+%			{praxisVCF}%
+%			[praxis.vcf]%
+%			{$<praxis_vcf::::>$}
+%	}{\typeout{[$<praxis_vcf::::>$] not found}}
+
+%	% VCF of patient
+%	\IfFileExists{$<patient_vcf::::>$}{%
+%		\embeddedfile%
+%			[02) Patient - digital business card]%
+%			{patientVCF}%
+%			[patient.vcf]%
+%			{$<patient_vcf::::>$}
+%	}{\typeout{[$<patient_vcf::::>$] (patient VCF) not found}}
+\fi
+%------------------------------------------------------------------
+
+% debugging
+$m[%_if_dbg]m$\layout				% show page layout page
+
+\end{document}
+
+$2<ph_cfg::argumentsdivider//DEFAULT//%% <%(name)s> set to [%(value)s]::>2$
+$3<ph_cfg::argumentsdivider//DEFAULT//%% <%(name)s> set to [%(value)s]::>3$
+$4<ph_cfg::argumentsdivider//DEFAULT//%% <%(name)s> set to [%(value)s]::>4$
+$5<ph_cfg::argumentsdivider//DEFAULT//%% <%(name)s> set to [%(value)s]::>5$

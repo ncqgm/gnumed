@@ -33,6 +33,7 @@ import pickle, zlib
 # 3rd party library imports
 # docutils
 du_core = None
+import urllib.parse
 
 # GNUmed libs
 if __name__ == '__main__':
@@ -1164,6 +1165,12 @@ def import_module_from_directory(module_path=None, module_name=None, always_remo
 #===========================================================================
 # text related tools
 #---------------------------------------------------------------------------
+def leading_whitespace(text:str) -> str:
+	"""Return leading whitespace of <text>, possibly ''.
+	"""
+	return text[:-len(text.lstrip())]
+
+#---------------------------------------------------------------------------
 def empty_str(text:str) -> bool:
 	"""Check "text" for emptiness.
 
@@ -1255,7 +1262,7 @@ def none_if(value=None, none_equivalent=None, strip_string=False):
 	if stripped == none_equivalent:
 		return None
 
-	#return value
+	# return value
 	return stripped
 
 #---------------------------------------------------------------------------
@@ -1393,15 +1400,12 @@ def input2decimal(initial=None):
 		return False, val
 
 #---------------------------------------------------------------------------
-def input2int(initial=None, minval=None, maxval=None):
-
+def input2int(initial=None, minval=None, maxval=None) -> tuple[bool, int|str]:
 	val = initial
-
 	# string ? -> "," to "."
 	if isinstance(val, str):
 		val = val.replace(',', '.', 1)
 		val = val.strip()
-
 	try:
 		int_val = int(val)
 	except (TypeError, ValueError):
@@ -1643,6 +1647,10 @@ def html_escape_string(text=None, replace_eol=False, keep_visual_eol=False):
 		else:
 			text = text.replace('\n', '<br>')
 	return text
+
+#---------------------------------------------------------------------------
+def url_escape_string(url):
+	return urllib.parse.quote(url.encode('utf8'))
 
 #---------------------------------------------------------------------------
 def dict2json(obj):
@@ -2170,7 +2178,7 @@ def get_icon(wx=None):
 	return icon
 
 #---------------------------------------------------------------------------
-def create_qrcode(text:str=None, filename:str=None, qr_filename:str=None, verbose:bool=False, ecc_level:str='H', create_svg:bool=False) -> str:
+def create_qrcode(text:str=None, filename:str=None, qr_filename:str=None, verbose:bool=False, ecc_level:str='H', create_svg:bool=False, version:int=None) -> str:
 	"""Create a QR code from text or a file.
 
 	Args:
@@ -2209,7 +2217,7 @@ def create_qrcode(text:str=None, filename:str=None, qr_filename:str=None, verbos
 				suffix = fname_extension(filename) + '.png'
 			)
 	_log.debug('[%s] -> [%s]', filename, qr_filename)
-	qr = pyqrcode.create(text, encoding = 'utf8', error = ecc_level)
+	qr = pyqrcode.create(text, encoding = 'utf8', error = ecc_level, version = version)
 	if verbose:
 		print('input file:', filename)
 		print('output file:', qr_filename)
@@ -2792,10 +2800,18 @@ second line\n
 		print(csv_reader('no such file', dialect=csv.excel, encoding='utf-8'))
 
 	#-----------------------------------------------------------------------
+	def test_url_escape_string():
+		urls = [
+			'http//fritz 2.box/egn'
+		]
+		for url in urls:
+			print(url_escape_string(url))
+	#-----------------------------------------------------------------------
 	#test_xor()
 	#test_coalesce()
 	#test_capitalize()
-	test_csv()
+	#test_csv()
+	test_url_escape_string()
 	#test_import_module()
 	#test_mkdir()
 	#test_gmPaths()

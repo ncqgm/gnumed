@@ -78,8 +78,7 @@ _map_table2class = {
 	'clin.vaccination': gmVaccination.cVaccination,
 	'clin.clin_narrative': gmClinNarrative.cNarrative,
 	'clin.test_result': gmPathLab.cTestResult,
-	'clin.substance_intake': gmMedication.cSubstanceIntakeEntry,
-	'clin.intake_regimen': gmMedication.cIntakeRegimen,
+	'clin.intake': gmMedication.cSubstanceIntake,
 	'clin.hospital_stay': gmHospitalStay.cHospitalStay,
 	'clin.procedure': gmPerformedProcedure.cPerformedProcedure,
 	'clin.allergy': gmAllergy.cAllergy,
@@ -1339,31 +1338,32 @@ WHERE
 			episodes = episodes,
 			issues = issues,
 			exclude_medications = False,
-			exclude_potential_abuses = True
+			exclude_potential_misuses = True
 		)
 
 	#--------------------------------------------------------
-	def _get_abused_substances(self, order_by=None):
+	def _get_misused_substances(self, order_by=None):
 		return self.get_intakes (
 			include_inactive = True,
 			order_by = order_by,
 			episodes = None,
 			issues = None,
 			exclude_medications = True,
-			exclude_potential_abuses = False
+			exclude_potential_misuses = False
 		)
 
-	abused_substances = property(_get_abused_substances)
+	misused_substances = property(_get_misused_substances)
 
 	#--------------------------------------------------------
-	def get_intakes(self, include_inactive=False, order_by=None, episodes=None, issues=None, exclude_potential_abuses=False, exclude_medications=False):
-		return gmMedication.get_intakes_with_regimens (
+	def get_intakes(self, include_inactive=False, order_by=None, episodes=None, issues=None, exclude_potential_misuses=False, exclude_medications=False):
+		return gmMedication.get_substance_intakes (
 			pk_patient = self.pk_patient,
-			include_inactive = include_inactive,
+			ongoing_only = not include_inactive,
+#			include_inactive = 
 			order_by = order_by,
 			episodes = episodes,
 			issues = issues,
-			exclude_potential_abuses = exclude_potential_abuses,
+			exclude_potential_misuses = exclude_potential_misuses,
 			exclude_medications = exclude_medications
 		)
 
@@ -1418,7 +1418,7 @@ WHERE
 			where_parts.append('c_v_shots.pk_episode = ANY(%(epis)s)')
 			args['epis'] = episodes
 		if issues:
-			where_parts.append('c_v_shots.pk_episode = ANY(SELECT pk FROM clin.episode WHERE fk_health_issue = ANY(%(issues)s))')
+			where_parts.append('c_v_shots.pk_episode = ANY(ARRAY(SELECT pk FROM clin.episode WHERE fk_health_issue = ANY(%(issues)s)))')
 			args['issues'] = issues
 		if atc_indications:
 			where_parts.append('c_v_lv4i.atc_indication = ANY(%(atc_inds)s)')
@@ -1650,7 +1650,7 @@ WHERE
 			# the encounters found with them - hence we don't need a WHERE on the patient ...
 			# but, better safe than sorry ...
 			args = {'epi_pks': episodes, 'pat': self.pk_patient}
-			cmd = "SELECT DISTINCT fk_encounter FROM clin.clin_root_item WHERE fk_episode = ANY(%(epi_pks)s) AND fk_encounter = ANY(SELECT pk FROM clin.encounter WHERE fk_patient = %(pat)s)"
+			cmd = "SELECT DISTINCT fk_encounter FROM clin.clin_root_item WHERE fk_episode = ANY(%(epi_pks)s) AND fk_encounter = ANY(ARRAY(SELECT pk FROM clin.encounter WHERE fk_patient = %(pat)s))"
 			rows = gmPG2.run_ro_queries(queries = [{'sql': cmd, 'args': args}])
 			encs4epis_pks = [ r['fk_encounter'] for r in rows ]
 			if id_list is None:
@@ -1706,7 +1706,7 @@ WHERE
 			# the encounters found with them - hence we don't need a WHERE on the patient ...
 			# but, better safe than sorry ...
 			args = {'epi_pks': episodes, 'pat': self.pk_patient}
-			cmd = "SELECT distinct fk_encounter FROM clin.clin_root_item WHERE fk_episode = ANY(%(epi_pks)s) AND fk_encounter IN (SELECT pk FROM clin.encounter WHERE fk_patient = %(pat)s)"
+			cmd = "SELECT distinct fk_encounter FROM clin.clin_root_item WHERE fk_episode = ANY(%(epi_pks)s) AND fk_encounter = ANY(ARRAY(SELECT pk FROM clin.encounter WHERE fk_patient = %(pat)s))"
 			rows = gmPG2.run_ro_queries(queries = [{'sql': cmd, 'args': args}])
 			encs4epis_pks = [ r['fk_encounter'] for r in rows ]
 			filtered_encounters = [ enc for enc in filtered_encounters if enc['pk_encounter'] in encs4epis_pks ]
@@ -2388,9 +2388,9 @@ if __name__ == "__main__":
 			input()
 
 	#-----------------------------------------
-	def test_get_abuses():
+	def test_get_misuses():
 		emr = cClinicalRecord(aPKey=12)
-		for med in emr.abused_substances:
+		for med in emr.misused_substances:
 			print(med.format(single_line = True))
 
 	#-----------------------------------------
@@ -2467,7 +2467,7 @@ if __name__ == "__main__":
 	#test_get_most_recent()
 	#test_episodes()
 	#test_format_as_journal()
-	#test_get_abuses()
+	#test_get_misuses()
 	#test_get_intakes()
 	#test_get_encounters()
 	#test_get_issues()

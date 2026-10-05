@@ -299,6 +299,12 @@ def get_prescription_template(parent=None):
 #------------------------------------------------------------
 # prescription workflows
 #------------------------------------------------------------
+__PHRASE_FOR_PHARMACIST = _("""Dear pharmacist,
+
+to deliver best available care to our joint patient please dispense
+carefully and responsibly according to the following medication list:"""
+)
+
 @overload
 def generate_failsafe_prescription(pk_patient:int, max_width:int, eol:Literal[None]) -> list[str]: ...
 @overload
@@ -307,16 +313,22 @@ def generate_failsafe_prescription(pk_patient:int, max_width:int, eol:str) -> st
 def generate_failsafe_prescription(pk_patient:int=None, max_width:int=80, eol:None|str=None) -> str|list[str]:
 	if not pk_patient:
 		pk_patient = gmPerson.gmCurrentPatient().ID
+	title = _('\u211E Prescription \u211E -- %s') % gmDateTime.pydt_now_here().strftime('%Y %b %d')
+
 	lines, footer = gmFormWidgets.generate_failsafe_form_wrapper (
 		pk_patient = pk_patient,
-		title = _('Prescription -- %s') % gmDateTime.pydt_now_here().strftime('%Y %b %d'),
+		title = title,
 		max_width = max_width
 	)
+	lines.extend(__PHRASE_FOR_PHARMACIST.split('\n'))
+	lines.append('')
 	lines.extend(gmMedication.generate_failsafe_medication_list_entries (
 		pk_patient = pk_patient,
 		max_width = max_width,
 		eol = None
 	))
+	lines.append('')
+	lines.append(_('Feel free to consult back in case of uncertainty !'))
 	lines.append('')
 	lines.extend(footer)
 	if eol:
@@ -462,12 +474,39 @@ if __name__ == '__main__':
 	from Gnumed.pycommon import gmI18N
 	gmI18N.activate_locale()
 	gmI18N.install_domain('gnumed')
+	from Gnumed.pycommon import gmExceptions
 
 	from Gnumed.wxpython import gmGuiTest
 
 	#----------------------------------------
-	main_frame = gmGuiTest.setup_widget_test_env(patient = 12)
-	#print(generate_failsafe_medication_list(patient = gmPerson.gmCurrentPatient(), max_width = 80, eol = '\n'))
-	gmStaff.set_current_provider_to_logged_on_user()
-	meds_list = save_failsafe_medication_list(max_width = 80)
-	gmMimeLib.call_editor_on_file(filename = meds_list, block = True)
+	def test_all_meds_lists():
+		#main_frame = 
+		gmGuiTest.setup_widget_test_env(patient = None)
+		gmStaff.set_current_provider_to_logged_on_user()
+		for pat in range(1, 200):
+			try:
+				print(pat, '--', save_failsafe_medication_list(pk_patient = pat, max_width = 80))
+			except gmExceptions.ConstructorError:
+				pass
+
+	#----------------------------------------
+	def test():
+		#main_frame = 
+		gmGuiTest.setup_widget_test_env(patient = 12)
+		#print(generate_failsafe_medication_list(patient = gmPerson.gmCurrentPatient(), max_width = 80, eol = '\n'))
+		gmStaff.set_current_provider_to_logged_on_user()
+		meds_list = save_failsafe_medication_list(max_width = 80)
+		gmMimeLib.call_editor_on_file(filename = meds_list, block = True)
+
+	#----------------------------------------
+	def test_failsave_rx():
+		#main_frame = 
+		gmGuiTest.setup_widget_test_env(patient = 12)
+		gmStaff.set_current_provider_to_logged_on_user()
+		rx = save_failsafe_prescription()
+		gmMimeLib.call_editor_on_file(filename = rx, block = True)
+
+	#----------------------------------------
+	#test_all_meds_lists()
+	#test()
+	test_failsave_rx()

@@ -28,13 +28,13 @@ select
 	c_vacc.soap_cat
 		as soap_cat,
 
-	(_('Vaccination') || ': '
-		|| coalesce(r_dp.description, _('generic vaccine')) || ' '
+	((select _('Vaccination')) || ': '
+		|| coalesce(r_vcine.brandname, (select _('generic vaccine'))) || ' '
 		|| '[' || c_vacc.batch_no || ']'
 		|| coalesce(' (' || c_vacc.site || ')', '')
-		|| coalesce(E'\n' || _('Reaction') || ': ' || c_vacc.reaction, '')
-		|| coalesce(E'\n' || _('Comment') || ': ' || c_vacc.narrative, '')
-		|| 	E'\n' || _('Indications') || ': '
+		|| coalesce(E'\n' || (select _('Reaction')) || ': ' || c_vacc.reaction, '')
+		|| coalesce(E'\n' || (select _('Comment')) || ': ' || c_vacc.narrative, '')
+		|| 	E'\n' || (select _('Indications')) || ': '
 		|| (select
 				string_agg(_(r_vi.target) || ' [ATC:' || r_vi.atc || ']', ' / ')
 			from
@@ -82,19 +82,15 @@ select
 		as encounter_started,
 	c_enc.last_affirmed
 		as encounter_last_affirmed,
-	c_ety.description
-		as encounter_type,
-	_(c_ety.description)
-		as encounter_l10n_type
+    c_enc.fk_type
+    	AS pk_encounter_type
 
 from
 	clin.vaccination c_vacc
 		join clin.encounter c_enc on (c_enc.pk = c_vacc.fk_encounter)
-			inner join clin.encounter_type c_ety on (c_enc.fk_type = c_ety.pk)
 		inner join clin.episode c_epi on (c_vacc.fk_episode = c_epi.pk)
 			left join clin.health_issue c_hi on (c_epi.fk_health_issue = c_hi.pk)
 		inner join ref.vaccine r_vcine on (r_vcine.pk = c_vacc.fk_vaccine)
-			inner join ref.drug_product r_dp on (r_vcine.fk_drug_product = r_dp.pk)
 ;
 
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-26 15:59+0200\n"
+"POT-Creation-Date: 2026-10-04 18:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -530,8 +530,35 @@ msgstr ""
 msgid "Can't connect to database without login information!"
 msgstr ""
 
+msgid "system breakage"
+msgstr ""
+
+msgid "suboptimal error detection"
+msgstr ""
+
+msgid "faulty timestamp parsing"
+msgstr ""
+
+msgid "faulty database reads"
+msgstr ""
+
+msgid "accidental database writes"
+msgstr ""
+
+msgid "data loss/corruption"
+msgstr ""
+
+msgid "breach of confidentiality"
+msgstr ""
+
+msgid "suboptimal auditing"
+msgstr ""
+
+msgid "slow data retrieval"
+msgstr ""
+
 #, python-format
-msgid " option [%s]: %s"
+msgid " option [%s]: %s (expected: %s)"
 msgstr ""
 
 #, python-format
@@ -2001,26 +2028,6 @@ msgstr ""
 msgid "Select the praxis branch where this encounter took place."
 msgstr ""
 
-msgid ""
-"Enter the Reason For Encounter here. This is the patient's initial request "
-"or purpose of visit which led to the encounter."
-msgstr ""
-
-msgid ""
-"Codes relevant to the Reason for Encounter\n"
-"separated by \";\"."
-msgstr ""
-
-msgid ""
-"Enter the Encounter Summary here. This is your final assessment of the total "
-"encounter across all relevant episodes."
-msgstr ""
-
-msgid ""
-"Codes relevant to the Assessment of Encounter\n"
-"separated by \";\"."
-msgstr ""
-
 msgid "Started"
 msgstr ""
 
@@ -2028,6 +2035,16 @@ msgid "Ended"
 msgstr ""
 
 msgid "Purpose"
+msgstr ""
+
+msgid ""
+"Enter the Reason For Encounter here. This is the patient's initial request "
+"or purpose of visit which led to the encounter."
+msgstr ""
+
+msgid ""
+"Enter the Encounter Summary here. This is your final assessment of the total "
+"encounter across all relevant episodes."
 msgstr ""
 
 msgid "<supply email address for getting feedback on bug report>"
@@ -3212,36 +3229,8 @@ msgid "Episode synopsis"
 msgstr ""
 
 msgid ""
-"Codes relevant to this Subjective\n"
-"separated by \";\"."
-msgstr ""
-
-msgid ""
-"Codes relevant to this Objective\n"
-"separated by \";\"."
-msgstr ""
-
-msgid ""
-"Codes relevant to this Assessment\n"
-"separated by \";\"."
-msgstr ""
-
-msgid ""
-"Codes relevant to this Plan\n"
-"separated by \";\"."
-msgstr ""
-
-msgid ""
-"Codes relevant to this episode\n"
-"separated by \";\"."
-msgstr ""
-
-msgid ""
 "Here you can modify the cumulative summary (status) of the episode this SOAP "
 "narrative belongs to."
-msgstr ""
-
-msgid "Codes:"
 msgstr ""
 
 msgid "label_1"
@@ -3462,6 +3451,12 @@ msgstr ""
 msgid "Remove selected LOINC from test panel."
 msgstr ""
 
+msgid ""
+"The brand name of the vaccine product.\n"
+"\n"
+"Empty for generic pseudo-vaccines."
+msgstr ""
+
 msgid "Live"
 msgstr ""
 
@@ -3489,85 +3484,6 @@ msgid "The maximum age at which this vaccine should be given."
 msgstr ""
 
 msgid "Any comment you may wish to relate to this vaccine."
-msgstr ""
-
-msgid "&Nicotine"
-msgstr ""
-
-msgid "&Alcohol"
-msgstr ""
-
-msgid "&Other:"
-msgstr ""
-
-msgid "&Non-harmful use"
-msgstr ""
-
-msgid "&Harmful use"
-msgstr ""
-
-msgid "Presently &addicted"
-msgstr ""
-
-msgid "Previously &addicted"
-msgstr ""
-
-msgid "?"
-msgstr ""
-
-msgid "&Reconfirm as of today"
-msgstr ""
-
-msgid "Select for documenting smoking status."
-msgstr ""
-
-msgid "Select for documenting alcohol use status."
-msgstr ""
-
-msgid ""
-"Select for documenting use of substances other than nicotine or alcohol."
-msgstr ""
-
-msgid "Select the abused substance."
-msgstr ""
-
-msgid ""
-"Select if the substance use is not considered harmful (say, no use or non-"
-"harmful use)."
-msgstr ""
-
-msgid "Select if substance is use considered harmful."
-msgstr ""
-
-msgid "Select if the patient is presently addicted to this substance."
-msgstr ""
-
-msgid "Select if the patient was previously addicted to this substance."
-msgstr ""
-
-msgid ""
-"A comment on this substance use:\n"
-"- type of product used\n"
-"- frequency\n"
-"- amount\n"
-"- when started\n"
-"- attempts to quit\n"
-"..."
-msgstr ""
-
-msgid ""
-"When did the patient quit?\n"
-"\n"
-"You can also set a target quit date here."
-msgstr ""
-
-msgid "Check here to confirm for today."
-msgstr ""
-
-msgid "Quit date"
-msgstr ""
-
-msgid "Last confirmed"
 msgstr ""
 
 msgid "Closed episodes"
@@ -4769,6 +4685,11 @@ msgstr ""
 msgid "A summary of the state of this episode."
 msgstr ""
 
+msgid ""
+"Codes relevant to this episode\n"
+"separated by \";\"."
+msgstr ""
+
 msgid "Nest under"
 msgstr ""
 
@@ -5055,6 +4976,85 @@ msgstr ""
 msgid "Role:"
 msgstr ""
 
+msgid "&Nicotine"
+msgstr ""
+
+msgid "Select for documenting smoking status."
+msgstr ""
+
+msgid "&Alcohol"
+msgstr ""
+
+msgid "Select for documenting alcohol use status."
+msgstr ""
+
+msgid "&Other:"
+msgstr ""
+
+msgid ""
+"Select for documenting use of substances other than nicotine or alcohol."
+msgstr ""
+
+msgid "Select the misused substance."
+msgstr ""
+
+msgid "&Non-harmful use"
+msgstr ""
+
+msgid ""
+"Select if the substance use is not considered harmful (say, no use or non-"
+"harmful use)."
+msgstr ""
+
+msgid "&Harmful use"
+msgstr ""
+
+msgid "Select if substance use is considered harmful."
+msgstr ""
+
+msgid "Presently &addicted"
+msgstr ""
+
+msgid "Select if the patient is presently addicted to this substance."
+msgstr ""
+
+msgid "Previously &addicted"
+msgstr ""
+
+msgid "Select if the patient was previously addicted to this substance."
+msgstr ""
+
+msgid ""
+"A comment on this substance use:\n"
+"- type of product used\n"
+"- frequency\n"
+"- amount\n"
+"- when started\n"
+"- attempts to quit\n"
+"..."
+msgstr ""
+
+msgid "Quit date"
+msgstr ""
+
+msgid ""
+"When did the patient quit?\n"
+"\n"
+"You can also set a target quit date here."
+msgstr ""
+
+msgid "Last confirmed"
+msgstr ""
+
+msgid "?"
+msgstr ""
+
+msgid "&Reconfirm as of today"
+msgstr ""
+
+msgid "Check here to confirm for today."
+msgstr ""
+
 msgid "Identity:"
 msgstr ""
 
@@ -5208,6 +5208,11 @@ msgstr ""
 msgid "The end of substance intake."
 msgstr ""
 
+msgid ""
+"Select, or enter for creation, the episode to which this substance intake "
+"relates."
+msgstr ""
+
 msgid "Notes for:"
 msgstr ""
 
@@ -5228,6 +5233,17 @@ msgid ""
 "- unusual dosage/indication\n"
 "- contraindications/interactions assessment\n"
 "- monitoring considerations"
+msgstr ""
+
+msgid "Pharmacies"
+msgstr ""
+
+msgid ""
+"Notes for pharmacies regarding dispensal, such as\n"
+"\n"
+"- needs to be divisible\n"
+"- suitable for gastric tube passage\n"
+"- this brand only"
 msgstr ""
 
 msgid "Ourselves"
@@ -5462,16 +5478,7 @@ msgstr ""
 msgid "under "
 msgstr ""
 
-msgid "GPL v2 or later licensing"
-msgstr ""
-
-msgid "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
-msgstr ""
-
 msgid "Please visit the Project's Webpage"
-msgstr ""
-
-msgid "https://www.gnumed.de"
 msgstr ""
 
 msgid "Part ?/?"
@@ -5498,13 +5505,7 @@ msgstr ""
 msgid "Show in external viewer."
 msgstr ""
 
-msgid "Save &under"
-msgstr ""
-
-msgid "&Image"
-msgstr ""
-
-msgid "Save &all"
+msgid "New notelets in current encounter"
 msgstr ""
 
 msgid ""
@@ -5528,7 +5529,16 @@ msgid ""
 "encounter."
 msgstr ""
 
+msgid "tab1"
+msgstr ""
+
+msgid "Notelet:"
+msgstr ""
+
 msgid "Save the currently displayed progress note under the current encounter."
+msgstr ""
+
+msgid "Save &under"
 msgstr ""
 
 msgid ""
@@ -5536,19 +5546,16 @@ msgid ""
 "encounters."
 msgstr ""
 
+msgid "&Image"
+msgstr ""
+
 msgid "Add a visual progress note for this episode."
 msgstr ""
 
-msgid "New notelets in current encounter"
-msgstr ""
-
-msgid "tab1"
-msgstr ""
-
-msgid "Notelet:"
-msgstr ""
-
 msgid "Encounter:"
+msgstr ""
+
+msgid "Save &all"
 msgstr ""
 
 msgid "&Panel:"
@@ -5930,7 +5937,7 @@ msgstr ""
 msgid "Medication history"
 msgstr ""
 
-msgid "medication, not abuse"
+msgid "medication, not misuse"
 msgstr ""
 
 msgid "non-use or non-harmful use"
@@ -6001,150 +6008,6 @@ msgstr ""
 msgid "units"
 msgstr ""
 
-#, python-format
-msgid "Substance: %s %s %s"
-msgstr ""
-
-#, python-format
-msgid "Regimen: %s"
-msgstr ""
-
-#, python-format
-msgid "Timerange: %s"
-msgstr ""
-
-#, python-format
-msgid "Patient notes: %s"
-msgstr ""
-
-#, python-format
-msgid "Provider notes: %s"
-msgstr ""
-
-#, python-format
-msgid "Episode: %s%s"
-msgstr ""
-
-msgid "Issue"
-msgstr ""
-
-#, python-format
-msgid ""
-"Substance abuse entry                                              [#%s]"
-msgstr ""
-
-#, python-format
-msgid "Substance: %s [#%s]%s"
-msgstr ""
-
-#, python-format
-msgid "Use type: %s"
-msgstr ""
-
-#, python-format
-msgid "Last checked: %s"
-msgstr ""
-
-#, python-format
-msgid " Discontinued %s"
-msgstr ""
-
-#, python-format
-msgid " Notes: %s"
-msgstr ""
-
-#, python-format
-msgid "Version: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
-msgstr ""
-
-#, python-format
-msgid "Substance intake [#%s]                     "
-msgstr ""
-
-msgid "suspected"
-msgstr ""
-
-#, python-format
-msgid "Substance: %s   [#%s]"
-msgstr ""
-
-#, python-format
-msgid " ATC (substance): %s"
-msgstr ""
-
-#, python-format
-msgid " Last checked %s"
-msgstr ""
-
-#, python-format
-msgid " Episode: %s"
-msgstr ""
-
-#, python-format
-msgid " Health issue: %s"
-msgstr ""
-
-#, python-format
-msgid " Provider notes: %s"
-msgstr ""
-
-#, python-format
-msgid " Patient advice: %s"
-msgstr ""
-
-#, python-format
-msgid "Intake: %s"
-msgstr ""
-
-#, python-format
-msgid "Revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
-msgstr ""
-
-msgid ""
-"Additional information for healthcare professionals##tx: about current "
-"medications, that is"
-msgstr ""
-
-msgid "Substance##tx: as in \"active ingredient\""
-msgstr ""
-
-msgid "Episode (Issue)"
-msgstr ""
-
-msgid "Medication list"
-msgstr ""
-
-msgid "ordered by substance"
-msgstr ""
-
-msgid "Strength"
-msgstr ""
-
-msgid "Regimen"
-msgstr ""
-
-msgid "nicotine"
-msgstr ""
-
-msgid "tobacco"
-msgstr ""
-
-msgid "ethanol"
-msgstr ""
-
-msgid "alcohol"
-msgstr ""
-
-msgid "liquid"
-msgstr ""
-
-msgid "unit"
-msgstr ""
-
-#, python-format
-msgid "unknown use type [%s]"
-msgstr ""
-
 msgid "today"
 msgstr ""
 
@@ -6184,21 +6047,36 @@ msgid "after %s"
 msgstr ""
 
 #, python-format
-msgid "Intake revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
+msgid "Misuse of: %s%s"
 msgstr ""
 
 #, python-format
-msgid "Regimen revision: #%(row_ver)s, %(mod_when)s by %(mod_by)s."
+msgid "Use type: %s"
+msgstr ""
+
+#, python-format
+msgid "Last checked: %s"
+msgstr ""
+
+#, python-format
+msgid "Discontinued: %s"
+msgstr ""
+
+#, python-format
+msgid " Notes: %s"
 msgstr ""
 
 msgid "Ongoing intake"
 msgstr ""
 
-msgid "Inactive intake"
+msgid "Historic intake"
 msgstr ""
 
 #, python-format
 msgid "%s of \"%s\""
+msgstr ""
+
+msgid "suspected"
 msgstr ""
 
 #, python-format
@@ -6206,7 +6084,12 @@ msgid "Amount: %s %s"
 msgstr ""
 
 #, python-format
-msgid " Regimen: %s"
+msgid ""
+"Schedule: %s##tx: as in: schedule of substance intake, say \"twice daily\""
+msgstr ""
+
+#, python-format
+msgid " ATC (substance): %s"
 msgstr ""
 
 #, python-format
@@ -6222,15 +6105,119 @@ msgid " Reason: %s"
 msgstr ""
 
 #, python-format
-msgid " Own notes: %s"
+msgid " Episode: %s"
 msgstr ""
 
 #, python-format
-msgid "Intake: #%(pk)s, rev %(row_ver)s, %(mod_when)s by %(mod_by)s."
+msgid " Health issue: %s"
 msgstr ""
 
 #, python-format
-msgid "Regimen: #%(pk)s, rev %(row_ver)s, %(mod_when)s by %(mod_by)s."
+msgid " Patient advice: %s"
+msgstr ""
+
+#, python-format
+msgid " Provider notes: %s"
+msgstr ""
+
+#, python-format
+msgid " Pharmacy notes: %s"
+msgstr ""
+
+#, python-format
+msgid " Internal notes: %s"
+msgstr ""
+
+#, python-format
+msgid "Intake: #%s (%s)"
+msgstr ""
+
+#, python-format
+msgid "Version: %(row_ver)s (%(mod_when)s by %(mod_by)s)"
+msgstr ""
+
+#, python-format
+msgid "Patient: #%s"
+msgstr ""
+
+#, python-format
+msgid "Substance: #%s"
+msgstr ""
+
+#, python-format
+msgid "Encounter: #%s"
+msgstr ""
+
+#, python-format
+msgid "Episode: #%s"
+msgstr ""
+
+#, python-format
+msgid "Health issue: #%s"
+msgstr ""
+
+#, python-format
+msgid "Substance: %s %s %s"
+msgstr ""
+
+#, python-format
+msgid "Schedule: %s"
+msgstr ""
+
+#, python-format
+msgid "Timerange: %s"
+msgstr ""
+
+#, python-format
+msgid "Patient notes: %s"
+msgstr ""
+
+#, python-format
+msgid "Provider notes: %s"
+msgstr ""
+
+#, python-format
+msgid "Pharmacy notes: %s"
+msgstr ""
+
+#, python-format
+msgid "Episode: %s%s"
+msgstr ""
+
+msgid "Issue"
+msgstr ""
+
+#, python-format
+msgid "unknown use type [%s]"
+msgstr ""
+
+msgid ""
+"Additional information for healthcare professionals##tx: about current "
+"medications, that is"
+msgstr ""
+
+msgid "Substance##tx: as in \"active ingredient\""
+msgstr ""
+
+msgid "Episode (Issue)"
+msgstr ""
+
+msgid "Medication list"
+msgstr ""
+
+msgid "ordered by substance"
+msgstr ""
+
+msgid "Strength"
+msgstr ""
+
+msgid "Regimen"
+msgstr ""
+
+msgid "nicotine"
+msgstr ""
+
+msgid "ethanol"
 msgstr ""
 
 #, python-format
@@ -7087,9 +7074,6 @@ msgstr ""
 msgid "Substance intake"
 msgstr ""
 
-msgid "Substance intake regimen"
-msgstr ""
-
 msgid "Hospital stay"
 msgstr ""
 
@@ -7841,11 +7825,10 @@ msgid " (live)"
 msgstr ""
 
 #, python-format
-msgid "\"%s\" [#%s]%s -- #%s"
+msgid "\"%s\" [#%s]%s"
 msgstr ""
 
-#, python-format
-msgid "Generic vaccine%s [#%s]%s"
+msgid "Generic vaccine"
 msgstr ""
 
 msgid " Targets:"
@@ -8962,16 +8945,7 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Also delete the drug product\n"
-"\n"
-" \"%s\"\n"
-"\n"
-"associated with this vaccine ?"
-msgstr ""
-
-#, python-format
-msgid ""
-"Cannot remove vaccine and/or drug product\n"
+"Error removing vaccine\n"
 "\n"
 " %s [#%s]"
 msgstr ""
@@ -8979,19 +8953,10 @@ msgstr ""
 msgid "Showing vaccine details"
 msgstr ""
 
-msgid "Products"
-msgstr ""
-
-msgid "Manage drug products"
-msgstr ""
-
-msgid "Enter or select the batch/lot number of the vaccine used."
+msgid "Regenerate generic vaccines"
 msgstr ""
 
 msgid "ERROR: No indications for new vaccine."
-msgstr ""
-
-msgid "Product not a vaccine (ATC does not start with J07) !"
 msgstr ""
 
 msgid "generic/unknown"
@@ -9025,6 +8990,9 @@ msgid "Vaccine indications updated."
 msgstr ""
 
 msgid "ERROR: Cannot update vaccine in database."
+msgstr ""
+
+msgid "Enter or select the batch/lot number of the vaccine used."
 msgstr ""
 
 msgid ""
@@ -9072,6 +9040,18 @@ msgid ""
 "Existing vaccination:\n"
 "\n"
 "%s"
+msgstr ""
+
+msgid "Removing vaccination"
+msgstr ""
+
+#, python-format
+msgid ""
+"Really remove vaccination ?\n"
+"\n"
+" %s [#%s]\n"
+"\n"
+"(this cannot be reverted)"
 msgstr ""
 
 #, python-format
@@ -9309,19 +9289,33 @@ msgstr ""
 msgid "clipboard"
 msgstr ""
 
-msgid "Adding substance abuse"
+msgid "Adding substance misuse"
 msgstr ""
 
-msgid "Editing substance abuse"
+msgid "Editing substance misuse"
 msgstr ""
 
-msgid "Substances abused by the patient:"
+msgid "Deleting substances misuse entry"
 msgstr ""
 
-msgid "Showing abused substances."
+#, python-format
+msgid ""
+"Really delete substance misuse ?\n"
+"\n"
+"%s"
+msgstr ""
+
+msgid "Substances misused by the patient:"
+msgstr ""
+
+msgid "Showing misused substances."
 msgstr ""
 
 msgid "Intake"
+msgstr ""
+
+#, python-format
+msgid "[%s]: use or misuse already documented."
 msgstr ""
 
 #, python-format
@@ -9400,7 +9394,7 @@ msgstr ""
 msgid "Hx of addiction: %s"
 msgstr ""
 
-msgid "active substance abuse"
+msgid "active substance misuse"
 msgstr ""
 
 #, python-format
@@ -9794,6 +9788,12 @@ msgid "praxis_scan2pay: invalid format (qr/txt)"
 msgstr ""
 
 msgid "no address recorded"
+msgstr ""
+
+msgid "no praxis address recorded"
+msgstr ""
+
+msgid "praxis_address_map_url: invalid format (qr/txt)"
 msgstr ""
 
 #, python-format
@@ -10373,6 +10373,10 @@ msgstr ""
 
 #, python-format
 msgid "Patient: %s"
+msgstr ""
+
+#, python-format
+msgid "Pharmacies: %s"
 msgstr ""
 
 #, python-format
@@ -11138,16 +11142,14 @@ msgid "Displaying invoice"
 msgstr ""
 
 msgid ""
-"Show existing invoice PDF or regenerate new PDF ?\n"
+"Show existing invoice PDF or generate new PDF ?\n"
 "\n"
-"Generating a new PDF is useful when the\n"
-"invoice template was changed.\n"
+"Generating a new PDF is useful when the invoice template changed.\n"
 "\n"
-"It will contain the very same bill items\n"
-"and the same invoice ID."
+"It will contain both the same bill items and invoice ID."
 msgstr ""
 
-msgid "Existing"
+msgid "Show##tx: as in \"show existing invoice PDF\""
 msgstr ""
 
 msgid "Show existing invoice PDF"
@@ -11481,7 +11483,7 @@ msgstr ""
 msgid ""
 "The fragment <%s> expands to multiple lines !\n"
 "\n"
-"This text field can hold one line only, hwoever.\n"
+"This text field can hold one line only, however.\n"
 "\n"
 "Please select the line you want to insert:"
 msgstr ""
@@ -12279,8 +12281,18 @@ msgstr ""
 msgid "Cannot load prescription template [%s - %s]"
 msgstr ""
 
+msgid ""
+"Dear pharmacist,\n"
+"\n"
+"to deliver best available care to our joint patient please dispense\n"
+"carefully and responsibly according to the following medication list:"
+msgstr ""
+
 #, python-format
-msgid "Prescription -- %s"
+msgid "\\u211E Prescription \\u211E -- %s"
+msgstr ""
+
+msgid "Feel free to consult back in case of uncertainty !"
 msgstr ""
 
 msgid "Pretty prescription form failed. Generating failsafe version."
@@ -14424,10 +14436,10 @@ msgstr ""
 msgid "Manage dynamic hints suppressed in this patient."
 msgstr ""
 
-msgid "Substance abuse"
+msgid "Substance misuse"
 msgstr ""
 
-msgid "Manage substance abuse documentation of this patient."
+msgid "Manage substance misuse documentation of this patient."
 msgstr ""
 
 msgid "&Manage ..."
@@ -15825,7 +15837,7 @@ msgid "GFR: unknown"
 msgstr ""
 
 #, python-format
-msgid "Existing treatment regimens for %s"
+msgid "[%s]: documented uses/misuses"
 msgstr ""
 
 msgid "Required: unit."
@@ -15861,14 +15873,26 @@ msgid "Required: substance"
 msgstr ""
 
 #, python-format
-msgid "Patient already takes/took \"%s\". You may add a new regimen though."
+msgid ""
+"[%s]: Ongoing intake without regimen exists. You need to edit that intake."
+msgstr ""
+
+msgid ""
+"Cannot add intake without regimen when there already are intakes with "
+"regimens."
+msgstr ""
+
+msgid "There already is an intake with the exact same regimen."
+msgstr ""
+
+msgid "Required: Regimen details (amount, unit, schedule)."
 msgstr ""
 
 msgid "Substance required."
 msgstr ""
 
 #, python-format
-msgid "Intake of %s already documented. You may add a new regimen though"
+msgid "[%s]: Some intake(s) already documented."
 msgstr ""
 
 msgid "generic activity"

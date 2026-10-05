@@ -533,7 +533,7 @@ def create_bill_from_items(bill_items=None):
 	return bill
 
 #----------------------------------------------------------------
-def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_copy=True) -> bool:
+def create_invoice_from_bill(parent=None, bill:gmBilling.cBill=None, print_it:bool=False, keep_a_copy:bool=True) -> bool:
 
 	bill_patient_not_active = False
 	# do we have a current patient ?
@@ -676,7 +676,9 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 	if keep_a_copy:
 		files2import = []
 		files2import.extend(invoice.final_output_filenames)
-		files2import.extend(invoice.re_editable_filenames)
+		# do _not_ store re-editable files as that would
+		# make it easier to modify bills
+		#files2import.extend(invoice.re_editable_filenames)
 		doc = gmDocumentWidgets.save_files_as_new_document (
 			parent = parent,
 			filenames = files2import,
@@ -695,6 +697,7 @@ def create_invoice_from_bill(parent = None, bill=None, print_it=False, keep_a_co
 				warning = ('Cannot save invoice into document archive.')
 			)
 	if not print_it:
+		gmMimeLib.call_viewer_on_file(pdf_name)
 		return True
 
 	_cfg = gmCfgINI.gmCfgData()
@@ -798,27 +801,29 @@ def manage_bills(parent=None, patient=None):
 		# find invoice
 		invoice = bill.invoice
 		if invoice is not None:
-			regenerate = gmGuiHelpers.ask (
+			show_existing = gmGuiHelpers.ask (
 				title = _('Displaying invoice'),
 				question = _(
-					'Show existing invoice PDF or regenerate new PDF ?\n'
+					'Show existing invoice PDF or generate new PDF ?\n'
 					'\n'
-					'Generating a new PDF is useful when the\n'
-					'invoice template was changed.\n'
+					'Generating a new PDF is useful when the invoice template changed.\n'
 					'\n'
-					'It will contain the very same bill items\n'
-					'and the same invoice ID.'
+					'It will contain both the same bill items and invoice ID.'
 				),
 				buttons = [
-					{'label': _('Existing'), 'tooltip': _('Show existing invoice PDF'), 'default': True},
+					{'label': _('Show##tx: as in "show existing invoice PDF"'), 'tooltip': _('Show existing invoice PDF'), 'default': True},
 					{'label': _('Regenerate'), 'tooltip': _('Regenerate invoice PDF and show'), 'default': False}
 				]
 			)
-			if not regenerate:
-				success, msg = invoice.parts[-1].display_via_mime()
+			if show_existing:
+				for part in invoice.parts:
+					success, msg = part.display_via_mime()
 				if not success:
 					gmGuiHelpers.gm_show_error(error = msg, title = _('Displaying invoice'))
 				return success
+
+			if show_existing is None:
+				return True
 
 		# prepare invoicing
 		if not bill.set_missing_address_from_default():
@@ -838,7 +843,7 @@ def manage_bills(parent=None, patient=None):
 		if bill['close_date'] is None:
 			bill['close_date'] = gmDateTime.pydt_now_here()
 			bill.save()
-		return create_invoice_from_bill(parent = parent, bill = bill, print_it = True, keep_a_copy = True)
+		return create_invoice_from_bill(parent = parent, bill = bill, print_it = False, keep_a_copy = True)
 
 	#------------------------------------------------------------
 	def edit(bill):
@@ -1286,6 +1291,7 @@ class cPersonBillItemsManagerPnl(gmListWidgets.cGenericListManagerPnl):
 			bill['close_date'] = gmDateTime.pydt_now_here()
 			bill.save()
 		create_invoice_from_bill(parent = self, bill = bill, print_it = True, keep_a_copy = True)
+
 	#--------------------------------------------------------
 	def _browse_billables(self, item):
 		manage_billables(parent = self)
