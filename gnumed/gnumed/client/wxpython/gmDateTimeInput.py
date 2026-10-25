@@ -130,26 +130,24 @@ class cIntervalPhraseWheel(gmPhraseWheel.cPhraseWheel):
 	# external API
 	#--------------------------------------------------------
 	def SetValue(self, value):
-
 		if isinstance(value, pyDT.timedelta):
 			self.SetText(data = value, suppress_smarts = True)
 			return
 
 		if value is None:
 			value = ''
-
 		super(cIntervalPhraseWheel, self).SetValue(value)
+
 	#--------------------------------------------------------
 	def SetText(self, value='', data=None, suppress_smarts=False):
-
 		if data is not None:
 			if value.strip() == '':
 				value = gmDateTime.format_interval (
 					interval = data,
 					accuracy_wanted = self.display_accuracy
 				)
-
 		super(cIntervalPhraseWheel, self).SetText(value = value, data = data, suppress_smarts = suppress_smarts)
+
 	#--------------------------------------------------------
 	def SetData(self, data=None):
 		if data is None:
@@ -161,11 +159,11 @@ class cIntervalPhraseWheel(gmPhraseWheel.cPhraseWheel):
 			accuracy_wanted = self.display_accuracy
 		)
 		super(cIntervalPhraseWheel, self).SetText(value = value, data = data)
+
 	#--------------------------------------------------------
 	def GetData(self):
 		if len(self._data) == 0:
 			self._set_data_to_first_match()
-
 		return super(cIntervalPhraseWheel, self).GetData()
 
 #============================================================
@@ -322,7 +320,8 @@ class cDateInputPhraseWheel(gmPhraseWheel.cPhraseWheel):
 
 		self.static_tooltip_extra = _('<ALT-C/K>: pick from (c/k)alendar')
 
-		self.__weekday_keys = [wx.WXK_F1, wx.WXK_F2, wx.WXK_F3, wx.WXK_F4, wx.WXK_F5, wx.WXK_F6, wx.WXK_F7]
+		# index 0 resp weekday 0 maps to Sunday, hence, offset K_F1 to index 1 ...
+		self.__weekday_keys = [-1, wx.WXK_F1, wx.WXK_F2, wx.WXK_F3, wx.WXK_F4, wx.WXK_F5, wx.WXK_F6, wx.WXK_F7]
 
 	#--------------------------------------------------------
 	# internal helpers
