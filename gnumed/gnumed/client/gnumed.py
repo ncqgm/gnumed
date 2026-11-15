@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-""".\\" ========================================================
+r""".\\" ========================================================
 .\\" SPDX-License-Identifier: GPL-2.0-or-later
 .\\" ========================================================
 
@@ -100,7 +100,7 @@ Used for debugging. Use The Source, Luke.
 Show version information about the GNUmed client and the
 database it needs.
 .TP
-.B \--help, -h, or -?
+.B \--help, -h, -?
 Show this help.
 
 
@@ -815,7 +815,7 @@ def handle_help_request(programmatically_requested:bool=False):
 		input('\nHit <ENTER> to display commandline help\n')
 		if platform.system() == 'Windows':
 			for line in __doc__.split('\n'):
-				print(regex.sub('^\.\w+\s*', '', line, count = 1))
+				print(regex.sub(r'^\.\w+\s*', '', line, count = 1))
 			sys.exit(0)
 
 		man_page_fname = generate_man_page()
@@ -873,8 +873,10 @@ def __migrate_old_user_gnumed_conf():
 def setup_paths_and_files():
 	"""Create needed paths in user home directory."""
 
+	# tmp dir
 	paths = gmTools.gmPaths(app_name = 'gnumed')	# wxPython not available yet
 	print("Temp dir:", paths.tmp_dir)
+	_cfg.set_option(option = 'keep-tmp-dir', value = _cfg.get(option = 'debug'))
 	# user work dir
 	readme = """GNUmed Electronic Medical Record
 
@@ -1290,15 +1292,14 @@ def shutdown_logging():
 
 #==========================================================
 def shutdown_tmp_dir():
-
 	tmp_dir = gmTools.gmPaths().tmp_dir
-
-	if _cfg.get(option = 'debug'):
-		_log.debug('not removing tmp dir (--debug mode): %s', tmp_dir)
+	if _cfg.get(option = 'keep-tmp-dir'):
+		_log.debug('not removing tmp dir (probably --debug mode): %s', tmp_dir)
 		return
 
 	_log.warning('removing tmp dir: %s', tmp_dir)
 	shutil.rmtree(tmp_dir, True)
+
 
 #==========================================================
 # main - launch the GNUmed wxPython GUI client

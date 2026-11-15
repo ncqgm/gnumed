@@ -1954,12 +1954,81 @@ class cMeasurementsGrid(wx.grid.Grid):
 		self.__repopulate_grid(tests4rows = tests)
 
 	#------------------------------------------------------------
-	def __repopulate_grid(self, tests4rows=None, test_pks2show=None):
+	def __row_key_from_test_type_or_result(self, test_type:gmPathLab.cMeasurementType|gmPathLab.cTestResult=None) -> str:
+		if test_type['pk_meta_test_type']:
+			return ('meta', test_type['pk_meta_test_type'])
+
+		return ('test', test_type['pk_test_type'])
+
+	#------------------------------------------------------------
+	def __cell_str_list_from_cell_data(self, data4cell:list[gmPathLab.cTestResult]=None) -> tuple[list[str], bool]:
+		# rebuild cell display string
+		vals2display = []
+		cell_has_out_of_bounds_value = False
+		for sub_result in data4cell:
+			if sub_result.is_considered_abnormal:
+				cell_has_out_of_bounds_value = True
+			abnormality_indicator = sub_result.formatted_abnormality_indicator
+			if abnormality_indicator is None:
+				abnormality_indicator = ''
+			if abnormality_indicator != '':
+				abnormality_indicator = ' (%s)' % abnormality_indicator[:3]
+			# warn on missing review if
+			missing_review = (
+				# a) no review at all exists
+				(not sub_result['reviewed'])
+					or							# or
+				# b) there is a review but current user is reviewer and hasn't reviewed
+				(sub_result['you_are_responsible'] and not sub_result['review_by_you'])
+			)
+			needs_superscript = False
+			if sub_result.is_long_text:
+				needs_superscript = True
+				lines = gmTools.strip_empty_lines (
+					text = sub_result['unified_val'],
+					eol = '\n',
+					return_list = True
+				)
+				subresult_line = lines[0][:7]
+			else:
+				val = gmTools.strip_empty_lines (
+					text = sub_result['unified_val'],
+					eol = '\n',
+					return_list = False
+				).replace('\n', '//')
+				if len(val) > 8:
+					needs_superscript = True
+					subresult_line = val[:7]
+				else:
+					subresult_line = '%.8s' % val[:8]
+			# abnormal ?
+			subresult_line = '%s%.6s' % (subresult_line, abnormality_indicator)
+			# is there a comment ?
+			has_sub_result_comment = gmTools.coalesce (
+				gmTools.coalesce(sub_result['note_test_org'], sub_result['comment']),
+				''
+			).strip() != ''
+			if has_sub_result_comment:
+				needs_superscript = True
+			if needs_superscript:
+				subresult_line = '%s%s' % (subresult_line, gmTools.u_superscript_one)
+			# lacking a review ?
+			if missing_review:
+				subresult_line = '%s %s' % (subresult_line, gmTools.u_writing_hand)
+			else:
+				if sub_result['is_clinically_relevant']:
+					subresult_line += ' !'
+			# part of a multi-result cell ?
+			if len(data4cell) > 1:
+				subresult_line = '%s %s' % (sub_result['clin_when'].strftime('%H:%M'), subresult_line)
+			vals2display.append(subresult_line)
+		return (vals2display, cell_has_out_of_bounds_value)
+
+	#------------------------------------------------------------
+	def __repopulate_grid(self, tests4rows:list=None, test_pks2show:list[int]=None):
 
 		if len(tests4rows) == 0:
 			return
-
-		emr = self.__patient.emr
 
 		self.__row_label_data = tests4rows
 		row_labels = [ '%s%s' % (
@@ -1967,126 +2036,48 @@ class cMeasurementsGrid(wx.grid.Grid):
 				test_type['unified_abbrev']
 			) for test_type in self.__row_label_data
 		]
-
-		self.__col_label_data = [ d['clin_when_day'] for d in emr.get_dates_for_results (
-			tests = test_pks2show,
-			reverse_chronological = True
-		)]
+		# ID row labels by test/meta type, NOT abbreviations
+		map_key2row_idx = {}
+		for row_idx, test_type in enumerate(self.__row_label_data):
+			map_key2row_idx[self.__row_key_from_test_type_or_result(test_type)] = row_idx
+		emr = self.__patient.emr
+		dates4results = emr.get_dates_for_results(tests = test_pks2show, reverse_chronological = True)
+		self.__col_label_data = [ d['clin_when_day'] for d in dates4results ]
+		del dates4results
 		col_labels = [ date.strftime(self.__date_format) for date in self.__col_label_data ]
-
-		results = emr.get_test_results_by_date (
-			tests = test_pks2show,
-			reverse_chronological = True
-		)
+		results = emr.get_test_results_by_date(tests = test_pks2show, reverse_chronological = True)
 
 		self.BeginBatch()
-
 		# rows
 		self.AppendRows(numRows = len(row_labels))
 		for row_idx in range(len(row_labels)):
 			self.SetRowLabelValue(row_idx, row_labels[row_idx])
-
+		self.SetRowLabelSize(wx.grid.GRID_AUTOSIZE)
 		# columns
 		self.AppendCols(numCols = len(col_labels))
 		for col_idx in range(len(col_labels)):
 			self.SetColLabelValue(col_idx, col_labels[col_idx])
+		self.SetColLabelSize(wx.grid.GRID_AUTOSIZE)
 
 		# cell values (list of test results)
 		for result in results:
-			row_idx = row_labels.index('%s%s' % (
-				gmTools.bool2subst(result['is_fake_meta_type'], '', gmTools.u_sum, ''),
-				result['unified_abbrev']
-			))
+			# place results at rows by meta/test type, NOT abbreviation
+			row_idx = map_key2row_idx[self.__row_key_from_test_type_or_result(result)]
 			col_idx = col_labels.index(result['clin_when'].strftime(self.__date_format))
-
 			try:
 				self.__cell_data[col_idx]
 			except KeyError:
 				self.__cell_data[col_idx] = {}
-
-			# the tooltip always shows the youngest sub result details
+			# the tooltip always shows the topmost sub result's details, ensure that that's the most recent
 			if row_idx in self.__cell_data[col_idx]:
 				self.__cell_data[col_idx][row_idx].append(result)
 				self.__cell_data[col_idx][row_idx].sort(key = lambda x: x['clin_when'], reverse = True)
 			else:
 				self.__cell_data[col_idx][row_idx] = [result]
-
 			# rebuild cell display string
-			vals2display = []
-			cell_has_out_of_bounds_value = False
-			for sub_result in self.__cell_data[col_idx][row_idx]:
-
-				if sub_result.is_considered_abnormal:
-					cell_has_out_of_bounds_value = True
-
-				abnormality_indicator = sub_result.formatted_abnormality_indicator
-				if abnormality_indicator is None:
-					abnormality_indicator = ''
-				if abnormality_indicator != '':
-					abnormality_indicator = ' (%s)' % abnormality_indicator[:3]
-
-				missing_review = False
-				# warn on missing review if
-				# a) no review at all exists or
-				if not sub_result['reviewed']:
-					missing_review = True
-				# b) there is a review but
-				else:
-					# current user is reviewer and hasn't reviewed
-					if sub_result['you_are_responsible'] and not sub_result['review_by_you']:
-						missing_review = True
-
-				needs_superscript = False
-
-				# can we display the full sub_result length ?
-				if sub_result.is_long_text:
-					lines = gmTools.strip_empty_lines (
-						text = sub_result['unified_val'],
-						eol = '\n',
-						return_list = True
-					)
-					needs_superscript = True
-					tmp = lines[0][:7]
-				else:
-					val = gmTools.strip_empty_lines (
-						text = sub_result['unified_val'],
-						eol = '\n',
-						return_list = False
-					).replace('\n', '//')
-					if len(val) > 8:
-						needs_superscript = True
-						tmp = val[:7]
-					else:
-						tmp = '%.8s' % val[:8]
-
-				# abnormal ?
-				tmp = '%s%.6s' % (tmp, abnormality_indicator)
-
-				# is there a comment ?
-				has_sub_result_comment = gmTools.coalesce (
-					gmTools.coalesce(sub_result['note_test_org'], sub_result['comment']),
-					''
-				).strip() != ''
-				if has_sub_result_comment:
-					needs_superscript = True
-
-				if needs_superscript:
-					tmp = '%s%s' % (tmp, gmTools.u_superscript_one)
-
-				# lacking a review ?
-				if missing_review:
-					tmp = '%s %s' % (tmp, gmTools.u_writing_hand)
-				else:
-					if sub_result['is_clinically_relevant']:
-						tmp += ' !'
-
-				# part of a multi-result cell ?
-				if len(self.__cell_data[col_idx][row_idx]) > 1:
-					tmp = '%s %s' % (sub_result['clin_when'].strftime('%H:%M'), tmp)
-
-				vals2display.append(tmp)
-
+			vals2display, cell_has_out_of_bounds_value = self.__cell_str_list_from_cell_data(self.__cell_data[col_idx][row_idx])
 			self.SetCellValue(row_idx, col_idx, '\n'.join(vals2display))
+			self.AutoSizeRow(row_idx) if (len(vals2display) > 1) else None
 			self.SetCellAlignment(row_idx, col_idx, horiz = wx.ALIGN_RIGHT, vert = wx.ALIGN_CENTRE)
 			# We used to color text in cells holding abnormals
 			# in firebrick red but that would color ALL text (including
@@ -2101,15 +2092,12 @@ class cMeasurementsGrid(wx.grid.Grid):
 			if cell_has_out_of_bounds_value:
 				#self.SetCellBackgroundColour(row_idx, col_idx, 'cornflower blue')
 				self.SetCellBackgroundColour(row_idx, col_idx, 'PALE TURQUOISE')
-
 		self.EndBatch()
 
-		self.AutoSize()
+		#self.AutoSize()		# prevents scrolling the grid when larger than the client area
+		self.AutoSizeColumns()  # autosize to the SetMinSize set before
 		self.AdjustScrollbars()
 		self.ForceRefresh()
-
-		#self.Fit()
-
 		return
 
 	#------------------------------------------------------------
@@ -2177,34 +2165,24 @@ class cMeasurementsGrid(wx.grid.Grid):
 	# internal helpers
 	#------------------------------------------------------------
 	def __init_ui(self):
-		#self.SetMinSize(wx.DefaultSize)
 		self.SetMinSize((10, 10))
-
 		self.CreateGrid(0, 1)
 		self.EnableEditing(0)
 		self.EnableDragGridSize(1)
-
 		# column labels
-		# setting this screws up the labels: they are cut off and displaced
-		#self.SetColLabelAlignment(wx.ALIGN_CENTER, wx.ALIGN_BOTTOM)
-
+		#self.SetColLabelAlignment(wx.ALIGN_CENTER, wx.ALIGN_BOTTOM)		# setting this screws up the labels: they are cut off and displaced
 		# row labels
-		self.SetRowLabelSize(wx.grid.GRID_AUTOSIZE)		# starting with 2.8.8
-		#self.SetRowLabelSize(150)
 		self.SetRowLabelAlignment(horiz = wx.ALIGN_LEFT, vert = wx.ALIGN_CENTRE)
 		font = self.GetLabelFont()
 		font.SetWeight(wx.FONTWEIGHT_LIGHT)
 		self.SetLabelFont(font)
-
 		# add link to left upper corner
 		url = gmCfgDB.get4user (
 			option = 'external.urls.measurements_encyclopedia',
 			workplace = gmPraxis.gmCurrentPraxisBranch().active_workplace,
 			default = gmPathLab.URL_test_result_information
 		)
-
 		self.__WIN_corner = self.GetGridCornerLabelWindow()		# a wx.Window instance
-
 		LNK_lab = wxh.HyperlinkCtrl (
 			self.__WIN_corner,
 			-1,
@@ -2213,23 +2191,21 @@ class cMeasurementsGrid(wx.grid.Grid):
 		)
 		LNK_lab.SetURL(url)
 		LNK_lab.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_BACKGROUND))
-		LNK_lab.SetToolTip(_(
+		tt = _(
 			'Navigate to an encyclopedia of measurements\n'
 			'and test methods on the web.\n'
 			'\n'
 			' <%s>'
-		) % url)
-
+		) % url
+		LNK_lab.SetToolTip(tt)
 		SZR_inner = wx.BoxSizer(wx.HORIZONTAL)
-		SZR_inner.Add((20, 20), 1, wx.EXPAND, 0)		# spacer
+		#SZR_inner.Add((20, 20), 1, wx.EXPAND, 0)		# spacer
 		SZR_inner.Add(LNK_lab, 0, wx.ALIGN_CENTER_VERTICAL, 0)		#wx.ALIGN_CENTER wx.EXPAND
 		SZR_inner.Add((20, 20), 1, wx.EXPAND, 0)		# spacer
-
 		SZR_corner = wx.BoxSizer(wx.VERTICAL)
 		SZR_corner.Add((20, 20), 1, wx.EXPAND, 0)		# spacer
 		SZR_corner.Add(SZR_inner, 0, wx.EXPAND)			# inner sizer with centered hyperlink
 		SZR_corner.Add((20, 20), 1, wx.EXPAND, 0)		# spacer
-
 		self.__WIN_corner.SetSizer(SZR_corner)
 		SZR_corner.Fit(self.__WIN_corner)
 
@@ -2528,7 +2504,6 @@ class cMeasurementsPnl(wxgMeasurementsPnl.wxgMeasurementsPnl, gmRegetMixin.cRege
 		if panel is None:
 			self._TCTRL_panel_comment.SetValue('')
 			self._GRID_results_battery.panel_to_show = None
-			#self._GRID_results_battery.Hide()
 			self._PNL_results_battery_grid.Hide()
 		else:
 			pnl = self._PRW_panel.GetData(as_instance = True)
@@ -2537,11 +2512,12 @@ class cMeasurementsPnl(wxgMeasurementsPnl.wxgMeasurementsPnl, gmRegetMixin.cRege
 				''
 			))
 			self._GRID_results_battery.panel_to_show = pnl
-			#self._GRID_results_battery.Show()
 			self._PNL_results_battery_grid.Show()
-		self._GRID_results_battery.Fit()
-		self._GRID_results_all.Fit()
+		# disabled, because it prevents scrolling the grids
+		#self._GRID_results_battery.Fit()
+		#self._GRID_results_all.Fit()
 		self.Layout()
+		self._GRID_results_battery.ForceRefresh()
 	#--------------------------------------------------------
 	def _on_panel_selection_modified(self):
 		wx.CallAfter(self.__on_panel_selection_modified)

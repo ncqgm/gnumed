@@ -2121,7 +2121,6 @@ class gmTopLevelFrame(wx.Frame):
 			'codes',
 			'ref_data_sources',
 			'meds_substances',
-			'meds_doses',
 			'meds_vaccines',
 			'orgs',
 			'labs',
@@ -2138,6 +2137,7 @@ class gmTopLevelFrame(wx.Frame):
 			'hints',
 			'db_translations',
 			'workplaces'
+			#'meds_doses',
 			#,'meds_components'
 			#,'meds_drugs'
 		]
@@ -2160,12 +2160,12 @@ class gmTopLevelFrame(wx.Frame):
 			'db_translations': _('String translations in the database'),
 			'meds_vaccines': _('Medications: vaccines'),
 			'meds_substances': _('Medications: base substances'),
-			'meds_doses':      _('Medications: substance dosage'),
 			'workplaces': _('Workplace profiles (which plugins to load)'),
 			'billables': _('Billable items'),
 			'ref_data_sources': _('Reference data sources'),
 			'gender_defs': _('Gender definitions')
 			,'codes': _('Codes and their respective terms')
+			#'meds_doses':      _('Medications: substance dosage'),
 			#,'meds_components': _('Medications: drug components')
 			#,'meds_drugs':      _('Medications: drug products and generic drugs')
 		}
@@ -2184,7 +2184,6 @@ class gmTopLevelFrame(wx.Frame):
 			'orgs': gmOrganizationWidgets.manage_orgs,
 			'adr': gmAddressWidgets.manage_addresses,
 			'meds_substances': gmSubstanceMgmtWidgets.manage_substances,
-			'meds_doses': gmSubstanceMgmtWidgets.manage_substance_doses,
 			'meds_vaccines': gmVaccWidgets.manage_vaccines,
 			'patient_tags': gmDemographicsWidgets.manage_tag_images,
 			'communication_channel_types': gmContactWidgets.manage_comm_channel_types,
@@ -2194,6 +2193,7 @@ class gmTopLevelFrame(wx.Frame):
 			'test_panels': gmMeasurementWidgets.manage_test_panels,
 			'gender_defs': gmDemographicsWidgets.manage_gender_definitions
 			,'codes': gmCodingWidgets.browse_coded_terms
+			#,'meds_doses': gmSubstanceMgmtWidgets.manage_substance_doses
 			#,'meds_components': gmSubstanceMgmtWidgets.manage_drug_components
 			#,'meds_drugs': gmSubstanceMgmtWidgets.manage_drug_products
 		}
@@ -2286,6 +2286,7 @@ class gmTopLevelFrame(wx.Frame):
 		part['obj_comment'] = 'XML-Daten'
 		part['filename'] = 'arriba-result.xml'
 		part.save()
+
 	#----------------------------------------------
 	def __on_acs_risk_assessment(self, evt):
 		cmd = gmCfgDB.get4user (
@@ -3151,6 +3152,21 @@ class gmTopLevelFrame(wx.Frame):
 		"""
 		_log.debug('gmTopLevelFrame._clean_exit() start')
 
+		# ask about fate of temp dir
+		if _cfg.get(option = 'debug'):
+			title = _('Removal of temporary directory')
+			question = _('Do you want to remove the temporary directory or to keep it for debugging ?')
+			keep = gmGuiHelpers.ask (
+				title = title,
+				question = question,
+				buttons = [
+					{'label': _('&Keep##tx: keep temp dir'), 'tooltip': _('Do NOT remove temporary directory but rather keep it on disk.'), 'default': True},
+					{'label': _('&Remove##tx: remove temp dir'), 'tooltip': _('Remove temporary directory.'), 'default': False},
+					{'label': _("Don't know##tx: whether to remove temp dir or not"), 'tooltip': _('I do not know.'), 'default': False}
+				]
+			)
+			_cfg.set_option(option = 'keep-tmp-dir', value = (keep is True))
+
 		# shut down backend notifications listener
 		if 'no_db_listener' not in _cfg.get(option = 'special'):
 			listener = gmBackendListener.gmBackendListener()
@@ -3579,6 +3595,7 @@ class gmApp(wx.App):
 		_log.info('we should be saving ourselves from here')
 		gmLog.flush()
 		print('unhandled event detected: QUERY_END_SESSION')
+
 	#----------------------------------------------
 	def _on_end_session(self, *args, **kwargs):
 		wx.Bell()
@@ -3587,6 +3604,7 @@ class gmApp(wx.App):
 		_log.warning('unhandled event detected: END_SESSION')
 		gmLog.flush()
 		print('unhandled event detected: END_SESSION')
+
 	#----------------------------------------------
 	def _on_app_activated(self, evt):
 		if evt.GetActive():
@@ -3596,8 +3614,8 @@ class gmApp(wx.App):
 				gmHooks.run_hook_script(hook = 'app_activated')
 		else:
 			gmHooks.run_hook_script(hook = 'app_deactivated')
-
 		evt.Skip()
+
 	#----------------------------------------------
 	def _on_user_activity(self, evt):
 		self.user_activity_detected = True

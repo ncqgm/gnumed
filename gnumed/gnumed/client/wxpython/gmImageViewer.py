@@ -20,10 +20,13 @@ else:
 		gmI18N.activate_locale()
 		gmI18N.install_domain()
 
+from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmMimeLib
+from Gnumed.pycommon import gmCfgINI
 
 
 _log = logging.getLogger('gm.img_ui')
+_cfg = gmCfgINI.gmCfgData()
 
 #============================================================
 from Gnumed.wxGladeWidgets.wxgSingleFileImageViewerPnl import wxgSingleFileImageViewerPnl
@@ -88,6 +91,8 @@ class cSingleFileImageViewerPnl(wxgSingleFileImageViewerPnl):
 		if filename == self.__filename:
 			return
 
+		if self.__image_pages and not _cfg.get(option = 'debug'):
+			gmTools.remove_files(files = self.__image_pages, delayed = True)
 		self.__current_page = 0
 		if not filename:
 			self.__image_pages = []
