@@ -100,6 +100,7 @@ FIX: forward-port fix for grid selection constant names
 FIX: Py3.13: removed packaging.version from stdlib [thanks María]
 
 DEP: removed LibreOffice forms engine
+DEP: removed old interface for arriba cvd risk calculator
 
 	23.0
 

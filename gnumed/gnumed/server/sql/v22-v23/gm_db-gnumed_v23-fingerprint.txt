@@ -1,17 +1,17 @@
 Fingerprinting GNUmed database ...
 
            Name (DB): gnumed_v23
-           Size (DB): 48 MB
-         Schema hash: 686286534784921e0de5a04649fd95d8
-        Version (PG): 15.19 (Debian 15.19-0+deb12u1)
+           Size (DB): 60 MB
+         Schema hash: 686286534784921e0de5a04649fd95d8 (v23)
+        Version (PG): 15.20 (Debian 15.20-0+deb12u1)
        Encoding (PG): UTF8
      LC_COLLATE (PG): de_DE.UTF-8
 pg_database.datcollate (PG): de_DE.UTF-8
        LC_CTYPE (PG): de_DE.UTF-8
 pg_database.datctype (PG): de_DE.UTF-8
-            Patients: 15
-            Contacts: 7
-            Episodes: 6
+            Patients: 14
+            Contacts: 8
+            Episodes: 7
               Issues: 2
              Results: 5
         Vaccinations: 1
@@ -19,10 +19,10 @@ pg_database.datctype (PG): de_DE.UTF-8
              Objects: 4
        Organizations: 9
 Organizational units: 10
-   Earliest .modified_when: 2026-09-06 13:29:05.251904+02:00
-Most recent .modified_when: 2026-10-04 15:59:14.693634+02:00
-   Earliest .version_logged_when: 2026-09-06 13:30:40.059723+02:00
-Most recent .version_logged_when: 2026-10-04 15:58:30.982470+02:00
+   Earliest .modified_when: 2026-10-17 17:02:24.673640+02:00
+Most recent .modified_when: 2026-11-13 17:16:05.098126+01:00
+   Earliest .version_logged_when: 2026-10-17 17:03:54.059048+02:00
+Most recent .version_logged_when: 2026-11-13 17:16:04.613122+01:00
 
 TABLE:ref.tag_image
 PK:ref.tag_image.pk::integer
