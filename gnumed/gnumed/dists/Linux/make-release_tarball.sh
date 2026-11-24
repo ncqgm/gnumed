@@ -3,7 +3,7 @@
 #====================================================
 # license: GPL v2 or later
 #====================================================
-TS=""
+TS="rc8"
 #TS=".$(date +%Y%m%d-%H%M%S)"
 CLIENTREV="1.9.0${TS}"
 CLIENTARCH="gnumed-client.$CLIENTREV.tgz"
