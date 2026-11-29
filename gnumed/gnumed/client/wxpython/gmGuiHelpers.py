@@ -587,7 +587,7 @@ def __generate_provider_str():
 	return __CURR_PROV_STR
 
 #---------------------------------------------------------------------------
-def decorate_window_title(title):
+def decorate_window_title(title, include_pat=True):
 	if title is None:
 		title = ''
 	if not title.startswith(gmTools._GM_TITLE_PREFIX):
@@ -595,9 +595,10 @@ def decorate_window_title(title):
 			gmTools._GM_TITLE_PREFIX,
 			title.strip()
 		)
-	pat = __generate_pat_str()
-	if pat and (pat not in title):
-		title = '%s | %s' % (title, pat)
+	if include_pat:
+		pat = __generate_pat_str()
+		if pat and (pat not in title):
+			title = '%s | %s' % (title, pat)
 	prov = __generate_provider_str()
 	if prov and (prov not in title):
 		title = '%s | [%s]' % (title, prov)

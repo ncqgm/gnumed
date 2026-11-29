@@ -471,8 +471,8 @@ class cGenericEditAreaDlg(wxgGenericEditAreaDlg.wxgGenericEditAreaDlg):
 			self.Close()
 
 	#------------------------------------------------------------
-	def SetTitle(self, title):
-		super().SetTitle(decorate_window_title(title))
+	def SetTitle(self, title, include_pat=True):
+		super().SetTitle(decorate_window_title(title, include_pat = include_pat))
 
 	#------------------------------------------------------------
 	# properties
