@@ -471,8 +471,8 @@ class cGenericEditAreaDlg(wxgGenericEditAreaDlg.wxgGenericEditAreaDlg):
 			self.Close()
 
 	#------------------------------------------------------------
-	def SetTitle(self, title):
-		super().SetTitle(decorate_window_title(title))
+	def SetTitle(self, title, show_active_patient:bool=True):
+		super().SetTitle(decorate_window_title(title, show_active_patient = show_active_patient))
 
 	#------------------------------------------------------------
 	# properties

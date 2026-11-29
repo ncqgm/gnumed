@@ -70,7 +70,7 @@ def create_new_person(parent=None, activate=False):
 
 	ea = cNewPatientEAPnl(parent, -1, country = def_country, region = def_region)
 	dlg = gmEditArea.cGenericEditAreaDlg(parent, -1, edit_area = ea, single_entry = True)
-	dlg.SetTitle(_('Adding new person'))
+	dlg.SetTitle(_('Adding new person'), show_active_patient = False)
 	ea._PRW_lastname.SetFocus()
 	result = dlg.ShowModal()
 	pat = ea.data
