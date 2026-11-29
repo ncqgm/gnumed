@@ -191,6 +191,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 
 		self.__my_startup_color = self.GetBackgroundColour()
 		self.__background_color_without_focus = self.GetBackgroundColour()
+		self.__foreground_color_without_focus = self.GetForegroundColour()  # sets foreground to black when light coloured background (useful for dark GUI themes)
 		global color_prw_valid
 		if color_prw_valid is None:
 			color_prw_valid = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
@@ -681,7 +682,9 @@ class cPhraseWheelBase(wx.TextCtrl):
 		event.Skip()
 
 		self.__background_color_without_focus = self.GetBackgroundColour()
+		self.__foreground_color_without_focus = self.GetForegroundColour()
 		self.SetBackgroundColour(COLOR_BG_PRW_WITH_FOCUS)
+		self.SetForegroundColour(wx.BLACK)
 		self.Refresh()
 
 		# notify interested parties
@@ -702,6 +705,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 		self.__timer.Stop()
 		self._hide_picklist()
 		self.SetBackgroundColour(self.__background_color_without_focus)
+		self.SetForegroundColour(self.__foreground_color_without_focus)
 		self.Refresh()
 		wx.CallAfter(self.__on_lost_focus)
 		return True
