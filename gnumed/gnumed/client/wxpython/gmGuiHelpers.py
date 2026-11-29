@@ -559,7 +559,7 @@ def __on_post_patient_selection(**kwds):
 gmDispatcher.connect(signal = 'post_patient_selection', receiver = __on_post_patient_selection)
 
 #---------------------------------------------------------------------------
-def __generate_pat_str():
+def __generate_patient_str():
 	if __CURR_PAT is None:
 		return None
 
@@ -587,7 +587,7 @@ def __generate_provider_str():
 	return __CURR_PROV_STR
 
 #---------------------------------------------------------------------------
-def decorate_window_title(title):
+def decorate_window_title(title:str, show_active_patient:bool=True) -> str:
 	if title is None:
 		title = ''
 	if not title.startswith(gmTools._GM_TITLE_PREFIX):
@@ -595,9 +595,10 @@ def decorate_window_title(title):
 			gmTools._GM_TITLE_PREFIX,
 			title.strip()
 		)
-	pat = __generate_pat_str()
-	if pat and (pat not in title):
-		title = '%s | %s' % (title, pat)
+	if show_active_patient:
+		pat = __generate_patient_str()
+		if pat and (pat not in title):
+			title = '%s | %s' % (title, pat)
 	prov = __generate_provider_str()
 	if prov and (prov not in title):
 		title = '%s | [%s]' % (title, prov)
@@ -605,7 +606,7 @@ def decorate_window_title(title):
 
 #---------------------------------------------------------------------------
 def undecorate_window_title(title):
-	pat = __generate_pat_str()
+	pat = __generate_patient_str()
 	if (pat is not None) and (pat in title):
 		title = title.replace(pat, '')
 	title = title.replace('|', '')
@@ -618,6 +619,10 @@ def undecorate_window_title(title):
 	return title.strip()
 
 # ========================================================================
+def report(error:str=None, title:str=None):
+	return gm_show_error(error = error, title = title)
+
+#-------------------------------------------------------------------------
 def gm_show_error(error:str=None, title:str=None):
 	if not error:
 		error = _('programmer forgot to specify error message')
