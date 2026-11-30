@@ -1990,6 +1990,18 @@ if __name__ == '__main__':
 	from Gnumed.wxpython import gmGuiTest
 
 	#--------------------------------------------------------
+	def test_emr_journal():
+		gmGuiTest.test_widget (
+			cEMRJournalPluginPnl,
+			# *widget_args:
+			-1,					# say, for window ID
+			patient = -1,		# -1: ask
+			#size = None,
+			setup_db = True		# use TUI for setting up DB access
+			#, **widget_kwargs:
+			#other kw args needed for widget
+		)
+	#--------------------------------------------------------
 	def test_list_journal():
 		gmGuiTest.test_widget (
 			cEMRListJournalPluginPnl,
@@ -2012,5 +2024,6 @@ if __name__ == '__main__':
 
 	#--------------------------------------------------------
 	gmLog.print_logfile_name()
-	test_list_journal()
+	#test_list_journal()
 	#test_config_list_journal()
+	test_emr_journal()
