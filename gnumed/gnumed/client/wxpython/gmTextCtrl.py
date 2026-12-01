@@ -17,13 +17,16 @@ if __name__ == '__main__':
 
 from Gnumed.pycommon import gmShellAPI
 from Gnumed.wxpython import gmKeywordExpansionWidgets
+from Gnumed.wxpython.gmGuiHelpers import get_theme_color
 
 
 _log = logging.getLogger('gm.txtctrl')
 
 #============================================================
-color_tctrl_invalid = 'pink'
-color_tctrl_partially_invalid = 'yellow'
+# color_tctrl_invalid = 'pink'				# commented out, because get_theme_color is called directly below
+# color_tctrl_partially_invalid = 'yellow'	# we don't need to set these as global variables for this file
+											# because gmGuiHelpers sets the colors and everyone else takes
+											# them from there
 
 class cColoredStatus_TextCtrlMixin():
 	"""Mixin for setting background color based on validity of content.
@@ -44,9 +47,9 @@ class cColoredStatus_TextCtrlMixin():
 		if valid is True:
 			color2show = self.__initial_background_color
 		elif valid is False:
-			color2show = color_tctrl_invalid
+			color2show = get_theme_color('invalid')
 		elif valid is None:
-			color2show = color_tctrl_partially_invalid
+			color2show = get_theme_color('partially_invalid')
 		else:
 			raise ValueError('<valid> must be True or False or None')
 
