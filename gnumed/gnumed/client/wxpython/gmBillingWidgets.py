@@ -983,7 +983,7 @@ class cBillEAPnl(wxgBillEAPnl.wxgBillEAPnl, gmEditArea.cGenericEditAreaMixin):
 		# flag but do not count as wrong
 		if self._CHBOX_vat_applies.ThreeStateValue == wx.CHK_UNDETERMINED:
 			self._CHBOX_vat_applies.SetFocus()
-			self._CHBOX_vat_applies.SetBackgroundColour('yellow')
+			self._CHBOX_vat_applies.SetBackgroundColour(gmGuiHelpers.get_theme_color('partially_invalid'))
 
 		# "bill_bill_sane_recv_adr" CHECK (fk_receiver_address IS NOT NULL OR close_date IS NULL)
 		if self._PRW_close_date.GetData():

@@ -801,8 +801,8 @@ _THEME_COLORS = {
 		'focus': 'light yellow'
 	},
 	'dark': {
-		'invalid': 'indian red',
-		'partially_invalid': 'steel blue',
+		'invalid': 'indian red',			# a sort of light brick / non-flashy salmon color
+		'partially_invalid': 'navy',
 		'focus': wx.Colour(69, 69, 69)		# a dark-ish gray, white text comfortably visible
 	}
 }

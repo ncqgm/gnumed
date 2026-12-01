@@ -3363,7 +3363,7 @@ class cStatusBar(wx.StatusBar):
 
 		self.__msg_fifo = []
 		self.__normal_background_colour = self.GetBackgroundColour()
-		self.__blink_background_color = 'yellow'
+		self.__blink_background_color = gmGuiHelpers.get_theme_color('partially_invalid')
 		self.__times_to_blink = 0
 		self.__blink_counter = 0
 
