@@ -793,6 +793,24 @@ def is_probably_dark_theme():
 	_log.debug('considered dark theme: %s (brightness < 128)', __IS_DARK_THEME)
 	return __IS_DARK_THEME
 
+#-------------------------------------------------------------------------
+_THEME_COLORS = {
+	'light': {
+		'invalid': 'pink',
+		'partially_invalid': 'yellow',
+		'focus': 'light yellow'
+	},
+	'dark': {
+		'invalid': 'indian red',
+		'partially_invalid': 'steel blue',
+		'focus': wx.Colour(69, 69, 69)		# a dark-ish gray, white text comfortably visible
+	}
+}
+
+def get_theme_color(color_name):
+	theme = 'dark' if is_probably_dark_theme() else 'light'
+	return _THEME_COLORS[theme][color_name]
+
 #======================================================================
 if __name__ == '__main__':
 
