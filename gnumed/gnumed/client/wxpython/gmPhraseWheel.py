@@ -50,6 +50,27 @@ ALPHANUMERIC = 'a-zA-Z0-9'
 _timers:list = []
 
 #============================================================
+_theme_colors_initialized = False
+
+def _init_theme_colors():
+
+    global color_prw_invalid, color_prw_partially_invalid, COLOR_BG_PRW_WITH_FOCUS, _theme_colors_initialized
+
+    if _theme_colors_initialized:
+        return
+
+    from Gnumed.wxpython import gmGuiHelpers  # imported here, to avoid circular import
+
+    if gmGuiHelpers.is_probably_dark_theme():
+
+        # color_prw_invalid = 'medium violet red'  # dark pink
+        color_prw_invalid = 'indian red'  # lighter pinkish, still visible w/ white text
+        color_prw_partially_invalid = 'steel blue'
+        COLOR_BG_PRW_WITH_FOCUS = wx.Colour(69, 69, 69) # not-too-dark gray
+
+    _theme_colors_initialized = True
+
+#============================================================
 def shutdown():
 	"""It can be useful to call this early from your shutdown code to avoid hangs on Notify()."""
 	global _timers
@@ -153,6 +174,8 @@ class cPhraseWheelBase(wx.TextCtrl):
 	@type picklist_delay: integer (milliseconds)
 	"""
 	def __init__ (self, parent=None, id=-1, *args, **kwargs):
+
+		_init_theme_colors()
 
 		# behaviour
 		self.matcher = None
