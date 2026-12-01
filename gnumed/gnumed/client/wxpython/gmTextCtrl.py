@@ -1,4 +1,4 @@
-"""GNUmed TextCtrl sbuclass."""
+"""GNUmed TextCtrl subclass."""
 #===================================================
 __author__  = "K. Hilbert <Karsten.Hilbert@gmx.net>"
 __license__ = "GPL v2 or later (details at https://www.gnu.org)"
@@ -23,10 +23,6 @@ from Gnumed.wxpython.gmGuiHelpers import get_theme_color
 _log = logging.getLogger('gm.txtctrl')
 
 #============================================================
-# color_tctrl_invalid = 'pink'				# commented out, because get_theme_color is called directly below
-# color_tctrl_partially_invalid = 'yellow'	# we don't need to set these as global variables for this file
-											# because gmGuiHelpers sets the colors and everyone else takes
-											# them from there
 
 class cColoredStatus_TextCtrlMixin():
 	"""Mixin for setting background color based on validity of content.
