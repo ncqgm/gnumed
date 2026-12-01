@@ -17,7 +17,7 @@ if __name__ == '__main__':
 	sys.path.insert(0, '../../')
 	_ = lambda x:x
 from Gnumed.pycommon import gmDispatcher
-from Gnumed.wxpython.gmGuiHelpers import decorate_window_title
+from Gnumed.wxpython.gmGuiHelpers import decorate_window_title, get_theme_color
 
 
 _log = logging.getLogger('gm.ui')
@@ -165,7 +165,7 @@ class cXxxEAPnl(wxgXxxEAPnl.wxgXxxEAPnl, gmEditArea.cGenericEditAreaMixin):
 		self.successful_save_msg = None
 		self.__tctrl_validity_colors = {
 			True: wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW),
-			False: 'pink'
+			False: get_theme_color('invalid')
 		}
 		self._refresh_as_new()
 
