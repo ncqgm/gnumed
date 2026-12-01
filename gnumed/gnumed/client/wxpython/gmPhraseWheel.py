@@ -34,10 +34,10 @@ import logging
 _log = logging.getLogger('macosx')
 
 
-color_prw_invalid = 'pink'
-color_prw_partially_invalid = 'yellow'
+color_prw_invalid = ''
+color_prw_partially_invalid = ''
 color_prw_valid:wx._core.Colour = None		# this is used by code outside this module
-COLOR_BG_PRW_WITH_FOCUS = 'light yellow'
+COLOR_BG_PRW_WITH_FOCUS = ''
 
 #default_phrase_separators = r'[;/|]+'
 default_phrase_separators = r';+'
@@ -48,6 +48,24 @@ ALPHANUMERIC = 'a-zA-Z0-9'
 
 
 _timers:list = []
+
+#============================================================
+_theme_colors_initialized = False
+
+def _init_theme_colors():
+
+	global color_prw_invalid, color_prw_partially_invalid, COLOR_BG_PRW_WITH_FOCUS, _theme_colors_initialized
+
+	if _theme_colors_initialized:
+		return
+
+	from Gnumed.wxpython.gmGuiHelpers import get_theme_color	# imported here, to avoid circular import
+
+	color_prw_invalid = get_theme_color('invalid')
+	color_prw_partially_invalid = get_theme_color('partially_invalid')
+	COLOR_BG_PRW_WITH_FOCUS = get_theme_color('focus')
+
+	_theme_colors_initialized = True
 
 #============================================================
 def shutdown():
