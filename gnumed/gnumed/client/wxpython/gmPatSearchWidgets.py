@@ -614,8 +614,9 @@ class cSelectPersonFromListDlg(wxgSelectPersonFromListDlg.wxgSelectPersonFromLis
 
 	#--------------------------------------------------------
 	def __init_ui(self):
-		for col in range(len(self.__cols)):
-			self._LCTRL_persons.InsertColumn(col, self.__cols[col])
+		# for col in range(len(self.__cols)):
+		# 	self._LCTRL_persons.InsertColumn(col, self.__cols[col])
+		self._LCTRL_persons.set_columns(self.__cols)
 
 	#--------------------------------------------------------
 	def set_persons(self, persons=None):
@@ -703,8 +704,10 @@ class cSelectPersonDTOFromListDlg(wxgSelectPersonDTOFromListDlg.wxgSelectPersonD
 		self.__init_ui()
 	#--------------------------------------------------------
 	def __init_ui(self):
-		for col in range(len(self.__cols)):
-			self._LCTRL_persons.InsertColumn(col, self.__cols[col])
+		# for col in range(len(self.__cols)):
+		# 	self._LCTRL_persons.InsertColumn(col, self.__cols[col])
+		self._LCTRL_persons.set_columns(self.__cols)
+
 	#--------------------------------------------------------
 	def set_dtos(self, dtos=None):
 		self._LCTRL_persons.DeleteAllItems()
