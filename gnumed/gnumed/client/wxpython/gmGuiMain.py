@@ -3652,7 +3652,8 @@ class gmApp(wx.App):
 		self.user_activity_timer.Start(oneShot = True)
 		self.autoimport_timer.Start(oneShot = True)
 		gmHooks.run_hook_script(hook = 'startup-after-GUI-init')
-		#log_colors_known2wx()
+		log_syscolors()
+		#log_colors_known2wx()		# takes too long
 
 	#----------------------------------------------
 	def __setup_autoimport_timer(self):
@@ -4156,29 +4157,52 @@ def setup_callbacks():
 	gmClinicalRecord.set_delayed_executor(wx.CallAfter)
 
 #==============================================================================
+def log_syscolors():
+	sys_color_names = [ c for c in dir(wx) if c.startswith('SYS_COL') ]
+	sys_color_lines = []
+	for sys_color_name in sys_color_names:
+		wx.Yield()
+		sys_color_id = getattr(wx, sys_color_name)
+		sys_color_val = wx.SystemSettings.GetColour(sys_color_id)
+		sys_color_lines.append('wx.%s (%s): %s' % (sys_color_name, sys_color_id, sys_color_val))
+	gmLog.log_multiline (
+		level = logging.DEBUG,
+		message = 'current system colors:',
+		text = '\n'.join(sys_color_lines)
+	)
+
+#==============================================================================
 def log_colors_known2wx():
 	col_db = wx.ColourDatabase()
-	col_names = []
+#	# wxp 4.3:
+#	col_lines = []
+#	for col_name in col_db.GetAllNames():
+#		wx.Yield()
+#		col = col_db.Find(col_name)
+#		col_lines.append(f'{col_name:<25} {col.red:<6} {col.green:<6} {col.blue:<6} {col.IsOk()}')
+#	gmLog.log_multiline (
+#		level = logging.DEBUG,
+#		message = 'RGB colors known by name on this system:',
+#		text = '\n'.join(col_lines)
+#	)
+#	print('done with enumerating colors')
+#	return
+	col_lines = []
 	for r in range(256):
 		for g in range(256):
+			print(r, g)
 			for b in range(256):
 				wx.Yield()
 				col = wx.Colour(r,g,b)
 				col_name = col_db.FindName(col)
 				if col_name:
-					col_names.append(col_name)
+					col_lines.append(f'{col_name:<25} {col.red:<6} {col.green:<6} {col.blue:<6} {col.IsOk()}')
 	_log.debug('enumerated known colors')
-	log_lines = []
-	for col_name in sorted(col_names):
-		wx.Yield()
-		col = col_db.Find(col_name)
-		log_lines.append(f'{col_name:<25} {col.red:<6} {col.green:<6} {col.blue:<6} {col.IsOk()}')
 	gmLog.log_multiline (
 		level = logging.DEBUG,
 		message = 'RGB colors known by name on this system:',
-		text = '\n'.join(log_lines)
+		text = '\n'.join(col_lines)
 	)
-	wx.Bell()
 
 #==============================================================================
 def main():
