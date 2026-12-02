@@ -34,10 +34,10 @@ import logging
 _log = logging.getLogger('macosx')
 
 
-color_prw_invalid = ''
-color_prw_partially_invalid = ''
+color_prw_invalid = None
+color_prw_partially_invalid = None
 color_prw_valid:wx._core.Colour = None		# this is used by code outside this module
-COLOR_BG_PRW_WITH_FOCUS = ''
+COLOR_BG_PRW_WITH_FOCUS = None
 
 #default_phrase_separators = r'[;/|]+'
 default_phrase_separators = r';+'
@@ -207,6 +207,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 			kwargs['style'] = wx.TE_PROCESS_TAB | wx.TE_PROCESS_ENTER
 		super(cPhraseWheelBase, self).__init__(parent, id, **kwargs)
 
+		_init_theme_colors()
 		self.__my_startup_color = self.GetBackgroundColour()
 		self.__background_color_without_focus = self.GetBackgroundColour()
 		global color_prw_valid
