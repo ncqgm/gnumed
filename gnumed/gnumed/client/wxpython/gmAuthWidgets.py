@@ -41,6 +41,7 @@ from Gnumed.pycommon import gmLog
 from Gnumed.business import gmPraxis
 
 from Gnumed.wxpython import gmGuiHelpers
+from Gnumed.wxpython import gmGuiTheme
 from Gnumed.wxpython import gmExceptionHandlingWidgets
 
 
@@ -655,7 +656,7 @@ class cLoginPanel(wx.Panel):
 	#----------------------------------------------------------
 	def __set_label_color(self, label):
 		"""Set adaptive label color based on system theme background."""
-		if not gmGuiHelpers.is_probably_dark_theme():
+		if not gmGuiTheme.is_probably_dark_theme():
 			label.SetForegroundColour(wx.Colour(35, 35, 142))  # orig dark blue
 
 	#----------------------------------------------------

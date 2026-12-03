@@ -46,6 +46,7 @@ from Gnumed.wxpython import gmEncounterWidgets
 from Gnumed.wxpython import gmVaccWidgets
 from Gnumed.wxpython import gmDocumentWidgets
 from Gnumed.wxpython import gmGuiHelpers
+from Gnumed.wxpython import gmGuiTheme
 from Gnumed.wxpython import gmPregWidgets
 from Gnumed.wxpython import gmHospitalStayWidgets
 from Gnumed.wxpython import gmProcedureWidgets
@@ -90,7 +91,7 @@ class cPatientOverviewPnl(wxgPatientOverviewPnl.wxgPatientOverviewPnl, gmRegetMi
 		self._LCTRL_meds.item_tooltip_callback = self._calc_meds_list_item_tooltip
 		self._LCTRL_meds.activate_callback = self._on_meds_item_activated
 
-		if gmGuiHelpers.is_probably_dark_theme():
+		if gmGuiTheme.is_probably_dark_theme():
 			self._LCTRL_problems.SetBackgroundColour(wx.Colour(0, 0, 120)) # blue
 		else:
 			self._LCTRL_problems.SetBackgroundColour(wx.Colour(255, 238, 180)) # orig light yellow

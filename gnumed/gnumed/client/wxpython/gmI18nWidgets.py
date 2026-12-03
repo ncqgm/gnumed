@@ -29,6 +29,7 @@ from Gnumed.wxpython import gmListWidgets
 from Gnumed.wxpython import gmEditArea
 from Gnumed.wxpython import gmPhraseWheel
 from Gnumed.wxpython import gmGuiHelpers
+from Gnumed.wxpython import gmGuiTheme
 from Gnumed.wxpython import gmAuthWidgets
 
 
@@ -72,10 +73,10 @@ class cDatabaseTranslationEAPnl(wxgDatabaseTranslationEAPnl.wxgDatabaseTranslati
 		for field in fields:
 			if field.GetValue().strip() == '':
 				has_errors = True
-				field.SetBackgroundColour(gmPhraseWheel.color_prw_invalid)
+				field.SetBackgroundColour(gmGuiTheme.get_themed_color('invalid_input_field'))
 				field.SetFocus()
 			else:
-				field.SetBackgroundColour(gmPhraseWheel.color_prw_valid)
+				field.SetBackgroundColour(gmGuiTheme.get_themed_color('valid_input_field'))
 
 		return (has_errors is False)
 	#----------------------------------------------------------------

@@ -29,15 +29,11 @@ if __name__ == '__main__':
 from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmDispatcher
 
+from Gnumed.wxpython import gmGuiTheme
 
 import logging
 _log = logging.getLogger('macosx')
 
-
-color_prw_invalid = None
-color_prw_partially_invalid = None
-color_prw_valid:wx._core.Colour = None		# this is used by code outside this module
-COLOR_BG_PRW_WITH_FOCUS = None
 
 #default_phrase_separators = r'[;/|]+'
 default_phrase_separators = r';+'
@@ -48,24 +44,6 @@ ALPHANUMERIC = 'a-zA-Z0-9'
 
 
 _timers:list = []
-
-#============================================================
-_theme_colors_initialized = False
-
-def _init_theme_colors():
-
-	global color_prw_invalid, color_prw_partially_invalid, COLOR_BG_PRW_WITH_FOCUS, _theme_colors_initialized
-
-	if _theme_colors_initialized:
-		return
-
-	from Gnumed.wxpython.gmGuiHelpers import get_theme_color	# imported here, to avoid circular import
-
-	color_prw_invalid = get_theme_color('invalid')
-	color_prw_partially_invalid = get_theme_color('partially_invalid')
-	COLOR_BG_PRW_WITH_FOCUS = get_theme_color('focus')
-
-	_theme_colors_initialized = True
 
 #============================================================
 def shutdown():
@@ -207,12 +185,8 @@ class cPhraseWheelBase(wx.TextCtrl):
 			kwargs['style'] = wx.TE_PROCESS_TAB | wx.TE_PROCESS_ENTER
 		super(cPhraseWheelBase, self).__init__(parent, id, **kwargs)
 
-		_init_theme_colors()
 		self.__my_startup_color = self.GetBackgroundColour()
 		self.__background_color_without_focus = self.GetBackgroundColour()
-		global color_prw_valid
-		if color_prw_valid is None:
-			color_prw_valid = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
 
 		self.__init_dropdown(parent = parent)
 		self.__register_events()
@@ -307,9 +281,9 @@ class cPhraseWheelBase(wx.TextCtrl):
 		if valid is True:
 			color2show = self.__my_startup_color
 		elif valid is False:
-			color2show = color_prw_invalid
+			color2show = gmGuiTheme.get_themed_color('invalid_input_field')
 		else:
-			color2show = color_prw_partially_invalid
+			color2show = gmGuiTheme.get_themed_color('partially_invalid_input_field')
 		if self.IsEnabled():
 			self.SetBackgroundColour(color2show)
 			self.Refresh()
@@ -331,7 +305,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 		super(cPhraseWheelBase, self).Enable(enable)
 
 		if enable is True:
-			#self.SetBackgroundColour(color_prw_valid)
+			#self.SetBackgroundColour(gmGuiTheme.get_themed_color('valid_input_field'))
 			self.SetBackgroundColour(self.__previous_enabled_bg_color)
 		elif enable is False:
 			self.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_BACKGROUND))
@@ -700,7 +674,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 		event.Skip()
 
 		self.__background_color_without_focus = self.GetBackgroundColour()
-		self.SetBackgroundColour(COLOR_BG_PRW_WITH_FOCUS)
+		self.SetBackgroundColour(gmGuiTheme.get_themed_color('focussed_input_field'))
 		self.Refresh()
 
 		# notify interested parties

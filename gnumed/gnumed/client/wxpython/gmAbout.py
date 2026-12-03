@@ -32,7 +32,7 @@ else:
 
 from Gnumed.pycommon import gmTools
 
-from Gnumed.wxpython import gmGuiHelpers
+from Gnumed.wxpython import gmGuiTheme
 
 #====================================================================
 class ScrollTxtWin (wx.Window):
@@ -74,7 +74,7 @@ class ScrollTxtWin (wx.Window):
 
 	def __init__ (self, parent):
 		wx.Window.__init__(self, parent, -1, size=(250,23), style=wx.SUNKEN_BORDER)
-		if not gmGuiHelpers.is_probably_dark_theme():
+		if not gmGuiTheme.is_probably_dark_theme():
 			self.SetBackgroundColour(wx.Colour(255, 255, 255))  # original white
 		else:
 			pass  # another color for dark theme

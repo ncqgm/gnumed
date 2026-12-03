@@ -82,6 +82,7 @@ from Gnumed.business import gmAutoFileImport
 from Gnumed.exporters import gmPatientExporter
 
 from Gnumed.wxpython import gmGuiHelpers
+from Gnumed.wxpython import gmGuiTheme
 from Gnumed.wxpython import gmHorstSpace
 from Gnumed.wxpython import gmDemographicsWidgets
 from Gnumed.wxpython import gmPersonCreationWidgets
@@ -3511,6 +3512,7 @@ class gmApp(wx.App):
 				self.GTKSuppressDiagnostics()
 
 		self.__starting_up = True
+		gmGuiTheme.init_themed_colors()
 		wx.ToolTip.SetAutoPop(3000)		# show tooltips for x msecs
 		gmExceptionHandlingWidgets.install_wx_exception_handler()
 		gmExceptionHandlingWidgets.set_client_version(_cfg.get(option = 'client_version'))
@@ -3652,7 +3654,6 @@ class gmApp(wx.App):
 		self.user_activity_timer.Start(oneShot = True)
 		self.autoimport_timer.Start(oneShot = True)
 		gmHooks.run_hook_script(hook = 'startup-after-GUI-init')
-		log_syscolors()
 		#log_colors_known2wx()		# takes too long
 
 	#----------------------------------------------
@@ -4155,21 +4156,6 @@ def setup_safe_wxEndBusyCursor():
 def setup_callbacks():
 	gmPerson.set_yielder(wx.Yield)
 	gmClinicalRecord.set_delayed_executor(wx.CallAfter)
-
-#==============================================================================
-def log_syscolors():
-	sys_color_names = [ c for c in dir(wx) if c.startswith('SYS_COL') ]
-	sys_color_lines = []
-	for sys_color_name in sys_color_names:
-		wx.Yield()
-		sys_color_id = getattr(wx, sys_color_name)
-		sys_color_val = wx.SystemSettings.GetColour(sys_color_id)
-		sys_color_lines.append('wx.%s (%s): %s' % (sys_color_name, sys_color_id, sys_color_val))
-	gmLog.log_multiline (
-		level = logging.DEBUG,
-		message = 'current system colors:',
-		text = '\n'.join(sys_color_lines)
-	)
 
 #==============================================================================
 def log_colors_known2wx():
