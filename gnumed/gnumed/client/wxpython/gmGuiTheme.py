@@ -53,13 +53,18 @@ __THEME_COLORS = None
 
 #======================================================================
 def log_syscolors():
+	col_db = wx.ColourDatabase()
 	sys_color_names = [ c for c in dir(wx) if c.startswith('SYS_COL') ]
 	sys_color_lines = []
 	for sys_color_name in sys_color_names:
 		wx.Yield()
 		sys_color_id = getattr(wx, sys_color_name)
-		sys_color_val = wx.SystemSettings.GetColour(sys_color_id)
-		sys_color_lines.append('wx.%s (%s): %s' % (sys_color_name, sys_color_id, sys_color_val))
+		sys_color = wx.SystemSettings.GetColour(sys_color_id)
+		col_name = col_db.FindName(sys_color)
+		if col_name:
+			sys_color_lines.append('wx.%s (id %s): "%s" %s' % (sys_color_name, sys_color_id, col_name, sys_color))
+		else:
+			sys_color_lines.append('wx.%s (id %s): %s' % (sys_color_name, sys_color_id, sys_color))
 	gmLog.log_multiline (
 		level = logging.DEBUG,
 		message = 'current system colors:',
