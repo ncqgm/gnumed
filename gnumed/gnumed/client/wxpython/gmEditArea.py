@@ -18,6 +18,7 @@ if __name__ == '__main__':
 	_ = lambda x:x
 from Gnumed.pycommon import gmDispatcher
 from Gnumed.wxpython.gmGuiHelpers import decorate_window_title
+from Gnumed.wxpython.gmGuiTheme import get_themed_color
 
 
 _log = logging.getLogger('gm.ui')
@@ -165,7 +166,7 @@ class cXxxEAPnl(wxgXxxEAPnl.wxgXxxEAPnl, gmEditArea.cGenericEditAreaMixin):
 		self.successful_save_msg = None
 		self.__tctrl_validity_colors = {
 			True: wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW),
-			False: 'pink'
+			False: get_themed_color('invalid_input_field')
 		}
 		self._refresh_as_new()
 
