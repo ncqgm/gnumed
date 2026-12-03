@@ -778,22 +778,6 @@ def gm_show_multiline_text(text:str=None, title:str=None, font_fixed_width:bool=
 	dlg.DestroyLater()
 
 #======================================================================
-__IS_DARK_THEME:bool=None	# hash calculation, requires client restart for dark/ligth theme change
-
-def is_probably_dark_theme():
-	global __IS_DARK_THEME
-	if __IS_DARK_THEME is not None:
-		return __IS_DARK_THEME
-
-	bg_colour = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-	# detect if light/dark color
-	brightness = (bg_colour.Red() * 299 + bg_colour.Green() * 587 + bg_colour.Blue() * 114) / 1000
-	__IS_DARK_THEME = (brightness < 128)		# dark background/theme ?
-	_log.debug('wx.SYS_COLOUR_WINDOW brightness: %s', brightness)
-	_log.debug('considered dark theme: %s (brightness < 128)', __IS_DARK_THEME)
-	return __IS_DARK_THEME
-
-#======================================================================
 if __name__ == '__main__':
 
 	if len(sys.argv) < 2:
@@ -848,19 +832,10 @@ if __name__ == '__main__':
 		print(decorate_window_title('test window'))
 
 	#------------------------------------------------------------------
-	def test_is_probably_dark_theme():
-		from Gnumed.wxpython import gmGuiTest
-		frame = gmGuiTest.setup_widget_test_env(patient = None)
-		print(frame)
-		print(is_probably_dark_theme())
-		print(is_probably_dark_theme())
-
-	#------------------------------------------------------------------
 	#test_scale_img()
 	#test_sql_logic_prw()
 	#test_clipboard()
 	#test_take_screenshot()
-	#test_decorate_window_title()
-	test_is_probably_dark_theme()
+	test_decorate_window_title()
 
 #======================================================================

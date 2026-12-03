@@ -29,15 +29,11 @@ if __name__ == '__main__':
 from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmDispatcher
 
+from Gnumed.wxpython import gmGuiTheme
 
 import logging
 _log = logging.getLogger('macosx')
 
-
-color_prw_invalid = 'pink'
-color_prw_partially_invalid = 'yellow'
-color_prw_valid:wx._core.Colour = None		# this is used by code outside this module
-COLOR_BG_PRW_WITH_FOCUS = 'light yellow'
 
 #default_phrase_separators = r'[;/|]+'
 default_phrase_separators = r';+'
@@ -191,9 +187,6 @@ class cPhraseWheelBase(wx.TextCtrl):
 
 		self.__my_startup_color = self.GetBackgroundColour()
 		self.__background_color_without_focus = self.GetBackgroundColour()
-		global color_prw_valid
-		if color_prw_valid is None:
-			color_prw_valid = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
 
 		self.__init_dropdown(parent = parent)
 		self.__register_events()
@@ -288,9 +281,9 @@ class cPhraseWheelBase(wx.TextCtrl):
 		if valid is True:
 			color2show = self.__my_startup_color
 		elif valid is False:
-			color2show = color_prw_invalid
+			color2show = gmGuiTheme.get_themed_color('invalid_input_field')
 		else:
-			color2show = color_prw_partially_invalid
+			color2show = gmGuiTheme.get_themed_color('partially_invalid_input_field')
 		if self.IsEnabled():
 			self.SetBackgroundColour(color2show)
 			self.Refresh()
@@ -312,7 +305,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 		super(cPhraseWheelBase, self).Enable(enable)
 
 		if enable is True:
-			#self.SetBackgroundColour(color_prw_valid)
+			#self.SetBackgroundColour(gmGuiTheme.get_themed_color('valid_input_field'))
 			self.SetBackgroundColour(self.__previous_enabled_bg_color)
 		elif enable is False:
 			self.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_BACKGROUND))
@@ -681,7 +674,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 		event.Skip()
 
 		self.__background_color_without_focus = self.GetBackgroundColour()
-		self.SetBackgroundColour(COLOR_BG_PRW_WITH_FOCUS)
+		self.SetBackgroundColour(gmGuiTheme.get_themed_color('focussed_input_field'))
 		self.Refresh()
 
 		# notify interested parties

@@ -82,6 +82,7 @@ from Gnumed.business import gmAutoFileImport
 from Gnumed.exporters import gmPatientExporter
 
 from Gnumed.wxpython import gmGuiHelpers
+from Gnumed.wxpython import gmGuiTheme
 from Gnumed.wxpython import gmHorstSpace
 from Gnumed.wxpython import gmDemographicsWidgets
 from Gnumed.wxpython import gmPersonCreationWidgets
@@ -3511,6 +3512,7 @@ class gmApp(wx.App):
 				self.GTKSuppressDiagnostics()
 
 		self.__starting_up = True
+		gmGuiTheme.init_themed_colors()
 		wx.ToolTip.SetAutoPop(3000)		# show tooltips for x msecs
 		gmExceptionHandlingWidgets.install_wx_exception_handler()
 		gmExceptionHandlingWidgets.set_client_version(_cfg.get(option = 'client_version'))
@@ -3652,7 +3654,6 @@ class gmApp(wx.App):
 		self.user_activity_timer.Start(oneShot = True)
 		self.autoimport_timer.Start(oneShot = True)
 		gmHooks.run_hook_script(hook = 'startup-after-GUI-init')
-		log_syscolors()
 		#log_colors_known2wx()		# takes too long
 
 	#----------------------------------------------
