@@ -194,22 +194,20 @@ where narrative %(fragment_condition)s
 	def __is_valid_for_save(self):
 
 		if self._PRW_trigger.GetValue().strip() == '':
-			#self._PRW_trigger.SetBackgroundColour('pink')
-			#self._PRW_trigger.Refresh()
 			self._PRW_trigger.display_as_valid(False)
 			self._PRW_trigger.SetFocus()
 			return False
-		#self._PRW_trigger.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW))
+
 		self._PRW_trigger.display_as_valid(True)
 		self._PRW_trigger.Refresh()
-
 		if not self._DPRW_date_noted.is_valid_timestamp(empty_is_valid = False):
 			self._DPRW_date_noted.display_as_valid(False)
 			self._DPRW_date_noted.SetFocus()
 			return False
-		self._DPRW_date_noted.display_as_valid(True)
 
+		self._DPRW_date_noted.display_as_valid(True)
 		return True
+
 	#--------------------------------------------------------
 	def save(self, can_create=True):
 		if not self.__is_valid_for_save():
