@@ -52,6 +52,7 @@ from Gnumed.wxpython import gmEMRStructWidgets
 from Gnumed.wxpython import gmCfgWidgets
 from Gnumed.wxpython import gmDocumentWidgets
 from Gnumed.wxpython import gmFormWidgets
+from Gnumed.wxpython import gmGuiTheme
 
 
 _log = logging.getLogger('gm.ui')
@@ -2091,7 +2092,7 @@ class cMeasurementsGrid(wx.grid.Grid):
 			#	self.SetCellFont(row_idx, col_idx, font)
 			if cell_has_out_of_bounds_value:
 				#self.SetCellBackgroundColour(row_idx, col_idx, 'cornflower blue')
-				self.SetCellBackgroundColour(row_idx, col_idx, 'PALE TURQUOISE')
+				self.SetCellBackgroundColour(row_idx, col_idx, gmGuiTheme.get_themed_bg_color('abnormal_measurement_cell'))
 		self.EndBatch()
 
 		#self.AutoSize()		# prevents scrolling the grid when larger than the client area

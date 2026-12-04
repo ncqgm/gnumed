@@ -73,10 +73,10 @@ class cDatabaseTranslationEAPnl(wxgDatabaseTranslationEAPnl.wxgDatabaseTranslati
 		for field in fields:
 			if field.GetValue().strip() == '':
 				has_errors = True
-				field.SetBackgroundColour(gmGuiTheme.get_themed_color('invalid_input_field'))
+				field.SetBackgroundColour(gmGuiTheme.get_themed_bg_color('invalid_input_field'))
 				field.SetFocus()
 			else:
-				field.SetBackgroundColour(gmGuiTheme.get_themed_color('valid_input_field'))
+				field.SetBackgroundColour(gmGuiTheme.get_themed_bg_color('valid_input_field'))
 
 		return (has_errors is False)
 	#----------------------------------------------------------------

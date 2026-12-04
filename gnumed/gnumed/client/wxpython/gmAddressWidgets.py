@@ -401,9 +401,9 @@ class cProvinceEAPnl(wxgProvinceEAPnl.wxgProvinceEAPnl, gmEditArea.cGenericEditA
 		if self._PRW_region.GetData() is None:
 			if self._TCTRL_code.GetValue().strip() == '':
 				validity = False
-				self._TCTRL_code.SetBackgroundColour(gmGuiTheme.get_themed_color('invalid_input_field'))
+				self._TCTRL_code.SetBackgroundColour(gmGuiTheme.get_themed_bg_color('invalid_input_field'))
 			else:
-				self._TCTRL_code.SetBackgroundColour(gmGuiTheme.get_themed_color('valid_input_field'))
+				self._TCTRL_code.SetBackgroundColour(gmGuiTheme.get_themed_bg_color('valid_input_field'))
 
 		if self._PRW_country.GetData() is None:
 			validity = False
