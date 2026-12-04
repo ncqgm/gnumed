@@ -281,9 +281,9 @@ class cPhraseWheelBase(wx.TextCtrl):
 		if valid is True:
 			color2show = self.__my_startup_color
 		elif valid is False:
-			color2show = gmGuiTheme.get_themed_color('invalid_input_field')
+			color2show = gmGuiTheme.get_themed_bg_color('invalid_input_field')
 		else:
-			color2show = gmGuiTheme.get_themed_color('partially_invalid_input_field')
+			color2show = gmGuiTheme.get_themed_bg_color('partially_invalid_input_field')
 		if self.IsEnabled():
 			self.SetBackgroundColour(color2show)
 			self.Refresh()
@@ -305,7 +305,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 		super(cPhraseWheelBase, self).Enable(enable)
 
 		if enable is True:
-			#self.SetBackgroundColour(gmGuiTheme.get_themed_color('valid_input_field'))
+			#self.SetBackgroundColour(gmGuiTheme.get_themed_bg_color('valid_input_field'))
 			self.SetBackgroundColour(self.__previous_enabled_bg_color)
 		elif enable is False:
 			self.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_BACKGROUND))
@@ -674,7 +674,7 @@ class cPhraseWheelBase(wx.TextCtrl):
 		event.Skip()
 
 		self.__background_color_without_focus = self.GetBackgroundColour()
-		self.SetBackgroundColour(gmGuiTheme.get_themed_color('focussed_input_field'))
+		self.SetBackgroundColour(gmGuiTheme.get_themed_bg_color('focussed_input_field'))
 		self.Refresh()
 
 		# notify interested parties

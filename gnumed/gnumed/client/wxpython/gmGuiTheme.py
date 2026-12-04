@@ -93,19 +93,25 @@ def init_themed_colors():
 
 	__THEME_COLORS = {
 		'light': {
-			'valid_input_field': wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW),
-			'invalid_input_field': wx.Colour('pink'),
-			'partially_invalid_input_field': wx.Colour('yellow'),
-			'focussed_input_field': wx.Colour('light yellow'),
-			'abnormal_value_cell': wx.Colour('pale turquoise')
+			'background': {
+				'valid_input_field': wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW),
+				'invalid_input_field': wx.Colour('pink'),
+				'partially_invalid_input_field': wx.Colour('yellow'),
+				'focussed_input_field': wx.Colour('light yellow'),
+				'abnormal_value_cell': wx.Colour('pale turquoise')
+			},
+			'foreground': {}
 		},
 		'dark': {
-			'valid_input_field': wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW),
-			'invalid_input_field': wx.Colour('indian red'),
-			'partially_invalid_input_field': wx.Colour('navy'),
-			'focussed_input_field': wx.Colour(69, 69, 69),		# a dark-ish gray, white text comfortably visible
-			'abnormal_value_cell': wx.Colour('steel blue')		# dark-ish light blue (?)
-			# 'abnormal_value_cell': wx.Colour('slate blue')	# light-ish violet
+			'background': {
+				'valid_input_field': wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW),
+				'invalid_input_field': wx.Colour('indian red'),
+				'partially_invalid_input_field': wx.Colour('navy'),
+				'focussed_input_field': wx.Colour(69, 69, 69),		# a dark-ish gray, white text comfortably visible
+				'abnormal_value_cell': wx.Colour('steel blue')		# dark-ish light blue (?)
+				# 'abnormal_value_cell': wx.Colour('slate blue')	# light-ish violet
+			},
+			'foreground': {}
 		}
 	}
 	_log.debug('light theme:')
@@ -115,9 +121,9 @@ def init_themed_colors():
 	log_syscolors()
 
 #-------------------------------------------------------------------------
-def get_themed_color(color_use:str) -> wx.Colour:
+def get_themed_bg_color(color_use:str) -> wx.Colour:
 	theme = 'dark' if is_probably_dark_theme() else 'light'
-	return __THEME_COLORS[theme][color_use]
+	return __THEME_COLORS[theme]['background'][color_use]
 
 #======================================================================
 if __name__ == '__main__':

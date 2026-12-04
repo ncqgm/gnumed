@@ -3364,7 +3364,7 @@ class cStatusBar(wx.StatusBar):
 
 		self.__msg_fifo = []
 		self.__normal_background_colour = self.GetBackgroundColour()
-		self.__blink_background_color = gmGuiTheme.get_themed_color('partially_invalid_input_field')
+		self.__blink_background_color = gmGuiTheme.get_themed_bg_color('partially_invalid_input_field')
 		self.__times_to_blink = 0
 		self.__blink_counter = 0
 
