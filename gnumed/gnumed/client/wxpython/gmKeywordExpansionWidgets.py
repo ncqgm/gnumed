@@ -20,6 +20,7 @@ from Gnumed.pycommon import gmTools
 from Gnumed.business import gmKeywordExpansion
 from Gnumed.wxpython import gmEditArea
 from Gnumed.wxpython import gmListWidgets
+from Gnumed.wxpython import gmGuiTheme
 
 
 _log = logging.getLogger('gm.ui')
@@ -459,7 +460,7 @@ class cTextExpansionFillInDlg(wxgTextExpansionFillInDlg.wxgTextExpansionFillInDl
 		font.SetPointSize(pointSize = font.GetPointSize() + 1)
 		self._TCTRL_fillin.SetFont(font)
 		self._TCTRL_fillin.SetValue('')
-		self._TCTRL_fillin.SetBackgroundColour('yellow')
+		self._TCTRL_fillin.SetBackgroundColour(gmGuiTheme.get_themed_color('partially_invalid_input_field'))
 		self._TCTRL_fillin.Disable()
 		self._TCTRL_fillin.Hide()
 		font = self._LBL_right_part.GetFont()
