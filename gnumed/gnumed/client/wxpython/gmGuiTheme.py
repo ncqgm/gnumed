@@ -101,7 +101,7 @@ def init_themed_colors():
 		'dark': {
 			'valid_input_field': wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW),
 			'invalid_input_field': wx.Colour('indian red'),
-			'partially_invalid_input_field': wx.Colour('steel blue'),
+			'partially_invalid_input_field': wx.Colour('navy'),
 			'focussed_input_field': wx.Colour(69, 69, 69)		# a dark-ish gray, white text comfortably visible
 		}
 	}
