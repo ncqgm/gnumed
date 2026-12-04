@@ -27,7 +27,6 @@ from Gnumed.pycommon import gmDispatcher
 
 from Gnumed.wxpython import gmListWidgets
 from Gnumed.wxpython import gmEditArea
-from Gnumed.wxpython import gmPhraseWheel
 from Gnumed.wxpython import gmGuiHelpers
 from Gnumed.wxpython import gmGuiTheme
 from Gnumed.wxpython import gmAuthWidgets

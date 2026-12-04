@@ -42,9 +42,9 @@ class cColoredStatus_TextCtrlMixin():
 		if valid is True:
 			color2show = self.__initial_background_color
 		elif valid is False:
-			color2show = gmGuiTheme.get_themed_colour('invalid_input_field')
+			color2show = gmGuiTheme.get_themed_color('invalid_input_field')
 		elif valid is None:
-			color2show = gmGuiTheme.get_themed_colour('partially_invalid_input_field')
+			color2show = gmGuiTheme.get_themed_color('partially_invalid_input_field')
 		else:
 			raise ValueError('<valid> must be True or False or None')
 

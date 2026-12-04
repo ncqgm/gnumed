@@ -43,7 +43,6 @@ else:
 		from Gnumed.pycommon import gmI18N
 		gmI18N.activate_locale()
 		gmI18N.install_domain()
-from Gnumed.pycommon import gmTools
 from Gnumed.pycommon import gmLog
 
 _log = logging.getLogger('gm.theme')
