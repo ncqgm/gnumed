@@ -35,6 +35,7 @@ from Gnumed.wxpython import gmPhraseWheel
 from Gnumed.wxpython import gmGuiHelpers
 from Gnumed.wxpython import gmListWidgets
 from Gnumed.wxpython import gmEditArea
+from Gnumed.wxpython import gmGuiTheme
 
 
 _log = logging.getLogger('gm.ui')
@@ -512,7 +513,7 @@ class cEncounterEditAreaPnl(wxgEncounterEditAreaPnl.wxgEncounterEditAreaPnl):
 	def __is_valid_for_save(self):
 
 		if self._PRW_encounter_type.GetData() is None:
-			self._PRW_encounter_type.SetBackgroundColour('pink')
+			self._PRW_encounter_type.SetBackgroundColour(gmGuiTheme.get_themed_color('invalid_input_field'))
 			self._PRW_encounter_type.Refresh()
 			self._PRW_encounter_type.SetFocus()
 			return False
@@ -521,12 +522,12 @@ class cEncounterEditAreaPnl(wxgEncounterEditAreaPnl.wxgEncounterEditAreaPnl):
 
 		# start
 		if self._PRW_start.GetValue().strip() == '':
-			self._PRW_start.SetBackgroundColour('pink')
+			self._PRW_start.SetBackgroundColour(gmGuiTheme.get_themed_color('invalid_input_field'))
 			self._PRW_start.Refresh()
 			self._PRW_start.SetFocus()
 			return False
 		if not self._PRW_start.is_valid_timestamp(empty_is_valid = False):
-			self._PRW_start.SetBackgroundColour('pink')
+			self._PRW_start.SetBackgroundColour(gmGuiTheme.get_themed_color('invalid_input_field'))
 			self._PRW_start.Refresh()
 			self._PRW_start.SetFocus()
 			return False
@@ -535,7 +536,7 @@ class cEncounterEditAreaPnl(wxgEncounterEditAreaPnl.wxgEncounterEditAreaPnl):
 
 		# last_affirmed
 		if not self._PRW_end.is_valid_timestamp(empty_is_valid = False):
-			self._PRW_end.SetBackgroundColour('pink')
+			self._PRW_end.SetBackgroundColour(gmGuiTheme.get_themed_color('invalid_input_field'))
 			self._PRW_end.Refresh()
 			self._PRW_end.SetFocus()
 			return False
