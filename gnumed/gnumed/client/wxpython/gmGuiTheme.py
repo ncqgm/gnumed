@@ -98,7 +98,7 @@ def init_themed_colors():
 				'invalid_input_field': wx.Colour('pink'),
 				'partially_invalid_input_field': wx.Colour('yellow'),
 				'focussed_input_field': wx.Colour('light yellow'),
-				'abnormal_value_cell': wx.Colour('pale turquoise')
+				'abnormal_measurement_cell': wx.Colour('pale turquoise')
 			},
 			'foreground': {}
 		},
@@ -108,8 +108,8 @@ def init_themed_colors():
 				'invalid_input_field': wx.Colour('indian red'),
 				'partially_invalid_input_field': wx.Colour('navy'),
 				'focussed_input_field': wx.Colour(69, 69, 69),		# a dark-ish gray, white text comfortably visible
-				'abnormal_value_cell': wx.Colour('steel blue')		# dark-ish light blue (?)
-				# 'abnormal_value_cell': wx.Colour('slate blue')	# light-ish violet
+				'abnormal_measurement_cell': wx.Colour('steel blue')		# dark-ish light blue (?)
+				# 'abnormal_measurement_cell': wx.Colour('slate blue')	# light-ish violet
 			},
 			'foreground': {}
 		}

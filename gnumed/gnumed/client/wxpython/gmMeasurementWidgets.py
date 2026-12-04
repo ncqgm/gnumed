@@ -2092,7 +2092,7 @@ class cMeasurementsGrid(wx.grid.Grid):
 			#	self.SetCellFont(row_idx, col_idx, font)
 			if cell_has_out_of_bounds_value:
 				#self.SetCellBackgroundColour(row_idx, col_idx, 'cornflower blue')
-				self.SetCellBackgroundColour(row_idx, col_idx, gmGuiTheme.get_themed_bg_color('abnormal_value_cell'))
+				self.SetCellBackgroundColour(row_idx, col_idx, gmGuiTheme.get_themed_bg_color('abnormal_measurement_cell'))
 		self.EndBatch()
 
 		#self.AutoSize()		# prevents scrolling the grid when larger than the client area
