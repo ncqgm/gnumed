@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GNUmed\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 16:51+0100\n"
+"POT-Creation-Date: 2026-12-07 00:29+0100\n"
 "PO-Revision-Date: 2026-10-20 22:49+0200\n"
 "Last-Translator: Karsten Hilbert <Karsten.Hilbert@gmx.net>\n"
 "Language-Team: Deutsch\n"
@@ -2851,22 +2851,19 @@ msgstr "Typ der Identifikation"
 msgid "Issuer"
 msgstr "Herausgeber"
 
-msgid "Info"
-msgstr "Info"
+msgid "Measurement details"
+msgstr "Details zur Messung"
 
-msgid "&Sign"
-msgstr "&Signieren"
-
-msgid "&Abnormal"
-msgstr "&Außerhalb Normbereich"
-
-msgid "&Relevant"
-msgstr "&Relevant"
+msgid "Test"
+msgstr "Test"
 
 msgid ""
 "Select, or enter for creation, the type of test or measurement this result "
 "is about."
 msgstr "Das Testverfahren für dieses Meßergebnis."
+
+msgid "Info"
+msgstr "Info"
 
 msgid "Show a web search on this test type."
 msgstr "Eine Websuche zu dieser Meßmethode anzeigen."
@@ -2875,8 +2872,14 @@ msgid ""
 "The result of the measurement. Numeric and alphanumeric input is allowed."
 msgstr "Das Meßergebnis. Buchstaben, Zahlen und Sonderzeichen sind erlaubt."
 
+msgid "Units"
+msgstr "Einheit"
+
 msgid "The units this result comes in."
 msgstr "Die Einheit des Meßergebnisses."
+
+msgid "Indicator"
+msgstr "Indikator"
 
 msgid ""
 "Enter an indicator for the degree of abnormality.\n"
@@ -2892,6 +2895,9 @@ msgstr ""
 "Wann das Ergebnis ermittelt wurde. Zwischen \"Probengewinnung\" und "
 "\"Ergebnismeldung\" liegend, zuweilen identisch."
 
+msgid "Context"
+msgstr "Kontext"
+
 msgid ""
 "A technical comment on the result.\n"
 "Usually by the entering Medical Technical Assistant."
@@ -2899,8 +2905,17 @@ msgstr ""
 "Ein technischer Kommentar zum Ergebnis.\n"
 "Für gewöhnlich durch den/die MTA."
 
+msgid "Clinical details"
+msgstr "Medizinischer Bezug"
+
+msgid "In charge"
+msgstr "Verantwortlicher"
+
 msgid "The doctor in charge who will have to assess and sign off this result."
 msgstr "Der Arzt, der dieses Ergebnis abzeichen muß."
+
+msgid "Problem"
+msgstr "Problem"
 
 msgid "The medical problem this test results pertains to."
 msgstr "Das zu dieser Messung gehörige Gesundheitsproblem."
@@ -2915,11 +2930,26 @@ msgstr ""
 "Eine medizinische Bewertung der Messung.\n"
 "Für gewöhnlich durch einen Arzt."
 
+msgid "Review"
+msgstr "Beurteilung"
+
+msgid "&Sign"
+msgstr "&Signieren"
+
 msgid "Check if you want to save a review."
 msgstr "Hier ankreuzen, um eine Bewertung zu speichern."
 
+msgid "Mark as:"
+msgstr "Markieren als:"
+
+msgid "&Abnormal"
+msgstr "&Außerhalb Normbereich"
+
 msgid "Check if this result is technically abnormal."
 msgstr "Hier ankreuzen, wenn das Ergebnis außerhalb des Normbereichs liegt."
+
+msgid "&Relevant"
+msgstr "&Relevant"
 
 msgid "Check if this result is clinically relevant."
 msgstr ""
@@ -2928,14 +2958,26 @@ msgstr ""
 msgid "A comment on this review."
 msgstr "Ein Kommentar zu dieser Bewertung."
 
+msgid "Reference information"
+msgstr "Referenzinformationen"
+
 msgid "The lower bound of the range of technically normal values."
 msgstr "Die Untergrenze des labortechnischen Normalbereichs."
+
+msgid "--"
+msgstr "bis"
 
 msgid "The upper bound of the range of technically normal values."
 msgstr "Die Obergrenze des labortechnischen Normalbereichs."
 
+msgid "or"
+msgstr "oder"
+
 msgid "An alphanumeric range of technically normal values."
 msgstr "Der Normalbereich als Beschreibung."
+
+msgid "Target"
+msgstr "Ziel"
 
 msgid "The lower bound of the target range for this test in this patient."
 msgstr ""
@@ -2945,55 +2987,13 @@ msgstr ""
 msgid "An alphanumeric target range for this test in this patient."
 msgstr "Ein beschreibender Zielbereich für diesen Test bei diesem Patienten."
 
+msgid "Norm"
+msgstr "Normalbereich"
+
 msgid ""
 "The reference groups (norms) the normal/target ranges for this value pertain "
 "to."
 msgstr "Die Referenzgruppe, für die dieser Normal-/Zielbereich gilt."
-
-msgid "Measurement details"
-msgstr "Details zur Messung"
-
-msgid "Test"
-msgstr "Test"
-
-msgid "Units"
-msgstr "Einheit"
-
-msgid "Indicator"
-msgstr "Indikator"
-
-msgid "Context"
-msgstr "Kontext"
-
-msgid "Clinical details"
-msgstr "Medizinischer Bezug"
-
-msgid "In charge"
-msgstr "Verantwortlicher"
-
-msgid "Problem"
-msgstr "Problem"
-
-msgid "Review"
-msgstr "Beurteilung"
-
-msgid "Mark as:"
-msgstr "Markieren als:"
-
-msgid "Reference information"
-msgstr "Referenzinformationen"
-
-msgid "--"
-msgstr "bis"
-
-msgid "or"
-msgstr "oder"
-
-msgid "Target"
-msgstr "Ziel"
-
-msgid "Norm"
-msgstr "Normalbereich"
 
 msgid "left extra"
 msgstr "links extra"
@@ -3965,29 +3965,20 @@ msgstr "Das Höchstalter für die Gabe diese Impfstoffs."
 msgid "Any comment you may wish to relate to this vaccine."
 msgstr "Ein Kommentar zu diesem Impfstoff."
 
+msgid "Active problems"
+msgstr "Aktuelle Probleme"
+
+msgid "Include:"
+msgstr "Einschließen:"
+
 msgid "Closed episodes"
 msgstr "Beendete Episoden"
 
-msgid "Non-relevant issues"
-msgstr "Irrelevante Grunderkrankungen"
-
-msgid "Notes only"
-msgstr "Nur Notizen"
-
-msgid "Everything"
-msgstr "Alles"
-
-msgid ""
-"In this area GNUmed will place the notes of the\n"
-"previous encounter as well as notes by other\n"
-"staff for the current encounter.\n"
-"\n"
-"Note that this may change depending on which\n"
-"active problem is selected in the editor below."
-msgstr ""
-
 msgid "Show closed episodes as pseudo-problems ?"
 msgstr "Beendete Episoden als \"potentielle\" Probleme anzeigen ?"
+
+msgid "Non-relevant issues"
+msgstr "Irrelevante Grunderkrankungen"
 
 msgid "Show issues marked clinically NOT relevant."
 msgstr ""
@@ -4000,20 +3991,29 @@ msgstr ""
 "Die Liste der aktiven Probleme. Diese umfassen die laufenden Episoden und "
 "die aktiven Grunderkrankungen."
 
+msgid "Most recent info on above problem"
+msgstr "Letzte Informationen zum obigen Problem"
+
+msgid "Notes only"
+msgstr "Nur Notizen"
+
 msgid "Show notes only (regarding the above problem)"
 msgstr "Ausschließlich Notizen zeigen (zum obigen Problem)"
+
+msgid "Everything"
+msgstr "Alles"
 
 msgid "Show full information (regarding above problem)"
 msgstr "Zeige alle Informationen zum obigen Problem"
 
-msgid "Most recent info on above problem"
-msgstr "Letzte Informationen zum obigen Problem"
-
-msgid "Active problems"
-msgstr "Aktuelle Probleme"
-
-msgid "Include:"
-msgstr "Einschließen:"
+msgid ""
+"In this area GNUmed will place the notes of the\n"
+"previous encounter as well as notes by other\n"
+"staff for the current encounter.\n"
+"\n"
+"Note that this may change depending on which\n"
+"active problem is selected in the editor below."
+msgstr ""
 
 msgid "Schock index"
 msgstr "Schockindex"
@@ -6529,20 +6529,20 @@ msgstr ""
 "\n"
 "Eine leere Nachricht unterdrückt die Begrüßung."
 
-msgid "&Last modification time"
-msgstr "&Letzter Bearbeitungszeitpunkt"
+msgid "Order by:"
+msgstr "Sortieren nach:"
 
 msgid "Show journal ordered by encounter."
 msgstr "Krankenjournal nach APK sortieren."
+
+msgid "&Last modification time"
+msgstr "&Letzter Bearbeitungszeitpunkt"
 
 msgid "Show journal ordered by time of last modification."
 msgstr "Krankenjournal nach letztem Bearbeitungszeitpunkt sortieren."
 
 msgid "Show search dialog."
 msgstr "Suchfunktion anzeigen."
-
-msgid "Order by:"
-msgstr "Sortieren nach:"
 
 msgid "THIS IS NOT A VERIFIED MEASUREMENT. DO NOT USE FOR ACTUAL CARE."
 msgstr "KEINE GEEICHTE MESSUNG. NICHT ZUR BEHANDLUNG ZUGELASSEN."
@@ -19954,6 +19954,12 @@ msgstr "Meßmethode bearbeiten"
 msgid "Cannot delete measurement type [%s (%s)] because it is in use."
 msgstr "Kann die Meßmethode [%s (%s)] nicht löschen, da sie in Benutzung ist."
 
+msgid "You must select a test type first."
+msgstr "Sie müssen wenigstens eine Meßmethode auswählen."
+
+msgid "Selected test type has no LOINC. Cannot assign to a panel."
+msgstr "Die Meßmethode benötigt einen LOINC, um einem Profil zugeordnet werden zu können."
+
 msgid "Measurement types."
 msgstr "Testverfahren."
 
@@ -26471,9 +26477,6 @@ msgstr "Abbrechen und keine Verbindung zu GNUmed herstellen."
 #~ msgstr ""
 #~ "\n"
 #~ "Die GNUmed bekannten Impfstoffe.\n"
-
-#~ msgid "You must select at least one indication."
-#~ msgstr "Sie müssen wenigstens eine Indikation auswählen."
 
 #~ msgid "Pick the diseases this vaccine protects against."
 #~ msgstr "Wählen Sie die Krankheiten, vor denen dieser Impfstoff schützt."
