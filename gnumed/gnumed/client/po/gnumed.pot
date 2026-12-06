@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 16:51+0100\n"
+"POT-Creation-Date: 2026-12-07 00:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2511,21 +2511,18 @@ msgstr ""
 msgid "Issuer"
 msgstr ""
 
-msgid "Info"
+msgid "Measurement details"
 msgstr ""
 
-msgid "&Sign"
-msgstr ""
-
-msgid "&Abnormal"
-msgstr ""
-
-msgid "&Relevant"
+msgid "Test"
 msgstr ""
 
 msgid ""
 "Select, or enter for creation, the type of test or measurement this result "
 "is about."
+msgstr ""
+
+msgid "Info"
 msgstr ""
 
 msgid "Show a web search on this test type."
@@ -2535,7 +2532,13 @@ msgid ""
 "The result of the measurement. Numeric and alphanumeric input is allowed."
 msgstr ""
 
+msgid "Units"
+msgstr ""
+
 msgid "The units this result comes in."
+msgstr ""
+
+msgid "Indicator"
 msgstr ""
 
 msgid ""
@@ -2548,12 +2551,24 @@ msgid ""
 "for \"sample taken\" and \"result reported\"."
 msgstr ""
 
+msgid "Context"
+msgstr ""
+
 msgid ""
 "A technical comment on the result.\n"
 "Usually by the entering Medical Technical Assistant."
 msgstr ""
 
+msgid "Clinical details"
+msgstr ""
+
+msgid "In charge"
+msgstr ""
+
 msgid "The doctor in charge who will have to assess and sign off this result."
+msgstr ""
+
+msgid "Problem"
 msgstr ""
 
 msgid "The medical problem this test results pertains to."
@@ -2567,10 +2582,25 @@ msgid ""
 "Usually by a doctor."
 msgstr ""
 
+msgid "Review"
+msgstr ""
+
+msgid "&Sign"
+msgstr ""
+
 msgid "Check if you want to save a review."
 msgstr ""
 
+msgid "Mark as:"
+msgstr ""
+
+msgid "&Abnormal"
+msgstr ""
+
 msgid "Check if this result is technically abnormal."
+msgstr ""
+
+msgid "&Relevant"
 msgstr ""
 
 msgid "Check if this result is clinically relevant."
@@ -2579,13 +2609,25 @@ msgstr ""
 msgid "A comment on this review."
 msgstr ""
 
+msgid "Reference information"
+msgstr ""
+
 msgid "The lower bound of the range of technically normal values."
+msgstr ""
+
+msgid "--"
 msgstr ""
 
 msgid "The upper bound of the range of technically normal values."
 msgstr ""
 
+msgid "or"
+msgstr ""
+
 msgid "An alphanumeric range of technically normal values."
+msgstr ""
+
+msgid "Target"
 msgstr ""
 
 msgid "The lower bound of the target range for this test in this patient."
@@ -2594,54 +2636,12 @@ msgstr ""
 msgid "An alphanumeric target range for this test in this patient."
 msgstr ""
 
+msgid "Norm"
+msgstr ""
+
 msgid ""
 "The reference groups (norms) the normal/target ranges for this value pertain "
 "to."
-msgstr ""
-
-msgid "Measurement details"
-msgstr ""
-
-msgid "Test"
-msgstr ""
-
-msgid "Units"
-msgstr ""
-
-msgid "Indicator"
-msgstr ""
-
-msgid "Context"
-msgstr ""
-
-msgid "Clinical details"
-msgstr ""
-
-msgid "In charge"
-msgstr ""
-
-msgid "Problem"
-msgstr ""
-
-msgid "Review"
-msgstr ""
-
-msgid "Mark as:"
-msgstr ""
-
-msgid "Reference information"
-msgstr ""
-
-msgid "--"
-msgstr ""
-
-msgid "or"
-msgstr ""
-
-msgid "Target"
-msgstr ""
-
-msgid "Norm"
 msgstr ""
 
 msgid "left extra"
@@ -3490,28 +3490,19 @@ msgstr ""
 msgid "Any comment you may wish to relate to this vaccine."
 msgstr ""
 
+msgid "Active problems"
+msgstr ""
+
+msgid "Include:"
+msgstr ""
+
 msgid "Closed episodes"
 msgstr ""
 
-msgid "Non-relevant issues"
-msgstr ""
-
-msgid "Notes only"
-msgstr ""
-
-msgid "Everything"
-msgstr ""
-
-msgid ""
-"In this area GNUmed will place the notes of the\n"
-"previous encounter as well as notes by other\n"
-"staff for the current encounter.\n"
-"\n"
-"Note that this may change depending on which\n"
-"active problem is selected in the editor below."
-msgstr ""
-
 msgid "Show closed episodes as pseudo-problems ?"
+msgstr ""
+
+msgid "Non-relevant issues"
 msgstr ""
 
 msgid "Show issues marked clinically NOT relevant."
@@ -3522,19 +3513,28 @@ msgid ""
 "as active health issues."
 msgstr ""
 
+msgid "Most recent info on above problem"
+msgstr ""
+
+msgid "Notes only"
+msgstr ""
+
 msgid "Show notes only (regarding the above problem)"
+msgstr ""
+
+msgid "Everything"
 msgstr ""
 
 msgid "Show full information (regarding above problem)"
 msgstr ""
 
-msgid "Most recent info on above problem"
-msgstr ""
-
-msgid "Active problems"
-msgstr ""
-
-msgid "Include:"
+msgid ""
+"In this area GNUmed will place the notes of the\n"
+"previous encounter as well as notes by other\n"
+"staff for the current encounter.\n"
+"\n"
+"Note that this may change depending on which\n"
+"active problem is selected in the editor below."
 msgstr ""
 
 msgid "Schock index"
@@ -5626,19 +5626,19 @@ msgid ""
 "To disable that popup leave the message empty."
 msgstr ""
 
-msgid "&Last modification time"
+msgid "Order by:"
 msgstr ""
 
 msgid "Show journal ordered by encounter."
+msgstr ""
+
+msgid "&Last modification time"
 msgstr ""
 
 msgid "Show journal ordered by time of last modification."
 msgstr ""
 
 msgid "Show search dialog."
-msgstr ""
-
-msgid "Order by:"
 msgstr ""
 
 msgid "THIS IS NOT A VERIFIED MEASUREMENT. DO NOT USE FOR ACTUAL CARE."
@@ -17410,6 +17410,12 @@ msgstr ""
 
 #, python-format
 msgid "Cannot delete measurement type [%s (%s)] because it is in use."
+msgstr ""
+
+msgid "You must select a test type first."
+msgstr ""
+
+msgid "Selected test type has no LOINC. Cannot assign to a panel."
 msgstr ""
 
 msgid "Measurement types."
