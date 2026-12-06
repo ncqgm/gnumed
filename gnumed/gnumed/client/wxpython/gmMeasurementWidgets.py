@@ -3375,7 +3375,11 @@ def manage_measurement_types(parent=None):
 
 	#------------------------------------------------------------
 	def manage_panels_of_type(test_type):
+		if test_type is None:
+			gmDispatcher.send(signal = 'statustext', msg = _('You must select a test type first.'), beep = False)
+			return False
 		if test_type['loinc'] is None:
+			gmDispatcher.send(signal = 'statustext', msg = _('Selected test type has no LOINC. Cannot assign to a panel.'), beep = False)
 			return False
 		all_panels = gmPathLab.get_test_panels(order_by = 'description')
 		curr_panels = test_type.test_panels
