@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GNUmed\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 16:18-0300\n"
-"PO-Revision-Date: 2026-11-27 16:19-0300\n"
+"POT-Creation-Date: 2026-12-06 23:22-0300\n"
+"PO-Revision-Date: 2026-12-06 23:25-0300\n"
 "Last-Translator: Maria Scappini <mscappiniv@gmail.com>\n"
 "Language-Team: Español\n"
 "Language: es\n"
@@ -4007,14 +4007,11 @@ msgstr "Expansión"
 msgid "Scope"
 msgstr "Ámbito"
 
-msgid "Info"
-msgstr "Info"
+msgid "Measurement details"
+msgstr "Detalles de la medición"
 
-msgid "&Sign"
-msgstr "&Firma"
-
-msgid "&Abnormal"
-msgstr "A&normal"
+msgid "Test"
+msgstr "Prueba"
 
 msgid ""
 "Select, or enter for creation, the type of test or measurement this result "
@@ -4022,6 +4019,9 @@ msgid ""
 msgstr ""
 "Escoja o ingrese para crear el tipo de prueba o medición a la que "
 "corresponde este resultado."
+
+msgid "Info"
+msgstr "Info"
 
 msgid "Show a web search on this test type."
 msgstr "Mostrar una búsqueda web para este tipo de prueba."
@@ -4032,8 +4032,14 @@ msgstr ""
 "El resultado de la medición. Se permite la entrada de datos numéricos y "
 "alfanuméricos."
 
+msgid "Units"
+msgstr "Unidades"
+
 msgid "The units this result comes in."
 msgstr "Las unidades en las que se expresa este resultado."
+
+msgid "Indicator"
+msgstr "Indicador"
 
 msgid ""
 "Enter an indicator for the degree of abnormality.\n"
@@ -4050,6 +4056,9 @@ msgstr ""
 "la toma de muestra, o bien una fecha entre ésta y la del reporte de "
 "resultados."
 
+msgid "Context"
+msgstr "Contexto"
+
 msgid ""
 "A technical comment on the result.\n"
 "Usually by the entering Medical Technical Assistant."
@@ -4057,8 +4066,17 @@ msgstr ""
 "Un comentario técnico sobre el resultado.\n"
 "Generalmente ingresado por el asistente técnico médico."
 
+msgid "Clinical details"
+msgstr "Detalles clínicos"
+
+msgid "In charge"
+msgstr "Encargado"
+
 msgid "The doctor in charge who will have to assess and sign off this result."
 msgstr "El médico encargado de evaluar y firmar este resultado."
+
+msgid "Problem"
+msgstr "Problema"
 
 msgid "The medical problem this test results pertains to."
 msgstr "El problema médico al que pertenecen estos resultados."
@@ -4073,8 +4091,20 @@ msgstr ""
 "Evaluación clínica de la medición.\n"
 "Usualmente realizada por un médico."
 
+msgid "Review"
+msgstr "Revisión"
+
+msgid "&Sign"
+msgstr "&Firma"
+
 msgid "Check if you want to save a review."
 msgstr "Escoja esta opción si desea guardar una revisión."
+
+msgid "Mark as:"
+msgstr "Marcar como:"
+
+msgid "&Abnormal"
+msgstr "A&normal"
 
 msgid "Check if this result is technically abnormal."
 msgstr "Escoja esta opción si este resultado es técnicamente anormal."
@@ -4085,14 +4115,26 @@ msgstr "Escoja esta opción si este resultado es clínicamente relevante."
 msgid "A comment on this review."
 msgstr "Un comentario sobre esta revisión."
 
+msgid "Reference information"
+msgstr "Información de referencia"
+
 msgid "The lower bound of the range of technically normal values."
 msgstr "El límite inferior del rango de valores técnicamente normales."
+
+msgid "--"
+msgstr "--"
 
 msgid "The upper bound of the range of technically normal values."
 msgstr "El límite superior del rango de valores técnicamente normales."
 
+msgid "or"
+msgstr "o"
+
 msgid "An alphanumeric range of technically normal values."
 msgstr "Un rango alfanumérico de valores técnicamente normales."
+
+msgid "Target"
+msgstr "Objetivo"
 
 msgid "The lower bound of the target range for this test in this patient."
 msgstr ""
@@ -4101,57 +4143,15 @@ msgstr ""
 msgid "An alphanumeric target range for this test in this patient."
 msgstr "Un rango objetivo alfanumérico para esta prueba en este paciente."
 
+msgid "Norm"
+msgstr "Norma"
+
 msgid ""
 "The reference groups (norms) the normal/target ranges for this value pertain "
 "to."
 msgstr ""
 "Los grupos de referencia (normas) a los que pertenecen los rangos normales u "
 "objetivos de este valor."
-
-msgid "Measurement details"
-msgstr "Detalles de la medición"
-
-msgid "Test"
-msgstr "Prueba"
-
-msgid "Units"
-msgstr "Unidades"
-
-msgid "Indicator"
-msgstr "Indicador"
-
-msgid "Context"
-msgstr "Contexto"
-
-msgid "Clinical details"
-msgstr "Detalles clínicos"
-
-msgid "In charge"
-msgstr "Encargado"
-
-msgid "Problem"
-msgstr "Problema"
-
-msgid "Review"
-msgstr "Revisión"
-
-msgid "Mark as:"
-msgstr "Marcar como:"
-
-msgid "Reference information"
-msgstr "Información de referencia"
-
-msgid "--"
-msgstr "--"
-
-msgid "or"
-msgstr "o"
-
-msgid "Target"
-msgstr "Objetivo"
-
-msgid "Norm"
-msgstr "Norma"
 
 msgid "Waiting list details for this patient."
 msgstr "Detalles de la lista de espera de este paciente."
@@ -5737,20 +5737,20 @@ msgstr "N° de Unidades"
 msgid "Factor"
 msgstr "Factor"
 
-msgid "&Last modification time"
-msgstr "&Última fecha de modificación"
+msgid "Order by:"
+msgstr "Ordenar por:"
 
 msgid "Show journal ordered by encounter."
 msgstr "Mostrar historial ordenado por consulta."
+
+msgid "&Last modification time"
+msgstr "&Última fecha de modificación"
 
 msgid "Show journal ordered by time of last modification."
 msgstr "Mostrar historial ordenado por fecha de última modificación."
 
 msgid "Show search dialog."
 msgstr "Mostrar diálogo de búsqueda."
-
-msgid "Order by:"
-msgstr "Ordenar por:"
 
 msgid "&First pregnancy"
 msgstr "&Primer embarazo"
@@ -6096,17 +6096,45 @@ msgstr "Usar el nombre y la dirección indicados arriba."
 msgid "Abort the receiver selection."
 msgstr "Cancelar la selección del destinatario."
 
+msgid "Active problems"
+msgstr "Problemas activos"
+
+msgid "Include:"
+msgstr "Incluir:"
+
 msgid "Closed episodes"
 msgstr "Episodios cerrados"
+
+msgid "Show closed episodes as pseudo-problems ?"
+msgstr "¿Mostrar episodios cerrados como pseudoproblemas?"
 
 msgid "Non-relevant issues"
 msgstr "Problemas no relevantes"
 
+msgid "Show issues marked clinically NOT relevant."
+msgstr "Mostrar problemas marcados como clínicamente NO relevantes."
+
+msgid ""
+"This shows the list of active problems, They include open episodes as well "
+"as active health issues."
+msgstr ""
+"Esto muestra la lista de problemas activos. Incluye episodios abiertos y "
+"problemas de salud activos."
+
+msgid "Most recent info on above problem"
+msgstr "Información más reciente sobre el problema anterior"
+
 msgid "Notes only"
 msgstr "Solo notas"
 
+msgid "Show notes only (regarding the above problem)"
+msgstr "Mostrar solo notas (relacionadas con el problema de arriba)"
+
 msgid "Everything"
 msgstr "Todo"
+
+msgid "Show full information (regarding above problem)"
+msgstr "Mostrar información completa (relacionada con el problema de arriba)"
 
 msgid ""
 "In this area GNUmed will place the notes of the\n"
@@ -6122,34 +6150,6 @@ msgstr ""
 "\n"
 "Tenga en cuenta que esto puede cambiar dependiendo\n"
 "del problema activo escogido en el editor."
-
-msgid "Show closed episodes as pseudo-problems ?"
-msgstr "¿Mostrar episodios cerrados como pseudoproblemas?"
-
-msgid "Show issues marked clinically NOT relevant."
-msgstr "Mostrar problemas marcados como clínicamente NO relevantes."
-
-msgid ""
-"This shows the list of active problems, They include open episodes as well "
-"as active health issues."
-msgstr ""
-"Esto muestra la lista de problemas activos. Incluye episodios abiertos y "
-"problemas de salud activos."
-
-msgid "Show notes only (regarding the above problem)"
-msgstr "Mostrar solo notas (relacionadas con el problema de arriba)"
-
-msgid "Show full information (regarding above problem)"
-msgstr "Mostrar información completa (relacionada con el problema de arriba)"
-
-msgid "Most recent info on above problem"
-msgstr "Información más reciente sobre el problema anterior"
-
-msgid "Active problems"
-msgstr "Problemas activos"
-
-msgid "Include:"
-msgstr "Incluir:"
 
 msgid "▲"
 msgstr "▲"
@@ -13117,6 +13117,14 @@ msgstr "Editando un tipo de medición"
 #, python-format
 msgid "Cannot delete measurement type [%s (%s)] because it is in use."
 msgstr "No se puede eliminar el tipo de medición [%s (%s)] porque está en uso."
+
+msgid "You must select a test type first."
+msgstr "Debe escoger un tipo de medición."
+
+msgid "Selected test type has no LOINC. Cannot assign to a panel."
+msgstr ""
+"El tipo escogido no tiene LOINC correspondiente. No se puede asignar a "
+"paneles."
 
 msgid "Measurement types."
 msgstr "Tipos de medición."
