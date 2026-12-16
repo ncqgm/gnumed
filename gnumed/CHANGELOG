@@ -2394,6 +2394,10 @@ FIX: missing cast to ::text in dem.date_trunc_utc() calls
 # gnumed_v23
 ------------------------------------------------
 
+	23.1
+
+FIX: superfluous SQL failing on PG18+ (thanks Marc)
+
 	23.0
 
 NEW: add list position to export items
