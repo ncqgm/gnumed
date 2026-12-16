@@ -38,9 +38,6 @@ alter table clin.substance_intake
 
 -- --------------------------------------------------------------
 -- .fk_episode
-alter table clin.substance_intake
-	alter column fk_episode
-		drop not null;
 -- PostgreSQL 18+ stores NOT NULL as inherited constraints which a child
 -- table cannot drop while clin.clin_root_item.fk_episode is NOT NULL.
 -- A freshly bootstrapped database holds no intakes without episode anyway,
