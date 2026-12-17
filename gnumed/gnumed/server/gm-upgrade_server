@@ -14,6 +14,7 @@
 # those probably need some adjustment from package maintainers:
 
 GM_LOG_BASE="/var/log/gnumed/server"
+GM_BACKUP_BASE="/var/lib/gnumed/server/backups"
 GM_SERVER_DIR="/usr/lib/gnumed/server/bootstrap"
 
 #==============================================================
@@ -23,6 +24,8 @@ GM_SERVER_DIR="/usr/lib/gnumed/server/bootstrap"
 cd ${GM_SERVER_DIR} || ( echo "=> Cannot change into ${GM_SERVER_DIR}. Aborting." ; exit 1 )
 mkdir -p ${GM_LOG_BASE}
 export GM_LOG_BASE
+[ -d "${GM_BACKUP_BASE}" ] || mkdir -p -m 770 "${GM_BACKUP_BASE}"
+export GM_BACKUP_BASE
 ./upgrade-db.sh "$@"
 
 #==============================================================

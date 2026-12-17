@@ -75,13 +75,14 @@ if test "$QUIET" != "quiet"; then
 fi ;
 
 
-LOG_BASE="."
+LOG_BASE="${GM_LOG_BASE:-.}"
+BACKUP_BASE="${GM_BACKUP_BASE:-.}"
 FIXUP_LOG="${LOG_BASE}/fixup_db-v${PREV_VER}.log"
 FIXUP_CONF="fixup_db-v${PREV_VER}.conf"
 UPGRADE_LOG="${LOG_BASE}/upgrade_db-v${PREV_VER}_v${NEXT_VER}.log"
 UPGRADE_CONF="upgrade_db-v${PREV_VER}_v${NEXT_VER}.conf"
 TS=$(date +%Y-%m-%d-%H-%M-%S)
-BAK_FILE="backup-upgrade_v${PREV_VER}_to_v${NEXT_VER}-$(hostname)-${TS}.tar"
+BAK_FILE="${BACKUP_BASE}/backup-upgrade_v${PREV_VER}_to_v${NEXT_VER}-$(hostname)-${TS}.tar"
 GM_DBO="gm-dbo"
 SYSTEM=$(uname -s)
 
