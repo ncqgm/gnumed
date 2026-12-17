@@ -20,7 +20,7 @@ set -o pipefail
 
 VER="$1"
 QUIET="$2"
-LOG_BASE="."
+LOG_BASE="${GM_LOG_BASE:-.}"
 LOG="${LOG_BASE}/fixup_db-v${VER}.log"
 CONF="fixup_db-v${VER}.conf"
 
