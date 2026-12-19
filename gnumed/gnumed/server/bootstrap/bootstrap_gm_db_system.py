@@ -849,13 +849,13 @@ class cDatabase:
 		)
 		source_db_conn.cookie = 'check_data_plausibility: source'
 
-		target_conn = connect (
+		target_db_conn = connect (
 			host = _PG_CLUSTER.hostname,
 			port = _PG_CLUSTER.port,
 			db = self.target_db_name,
 			user = _PG_SUPERUSER,
 		)
-		target_conn.cookie = 'check_data_plausibility: target'
+		target_db_conn.cookie = 'check_data_plausibility: target'
 
 		all_tests_successful = True
 		def_of_check = None
@@ -878,37 +878,41 @@ class cDatabase:
 				_log.exception('error in plausibility check, aborting')
 				_log.error('old DB: [%s]', def_of_check)
 				_log.error('new DB: [%s]', SQL__new_db)
-				print_msg("    ... failed (check definition error)")
+				print_msg('    ... failed (check definition error): [%s]' % tag_of_check)
 				all_tests_successful = False
 				def_of_check = None
 				continue
 			# run checks in old/new DB
 			try:
-				rows = gmPG2.run_ro_queries (link_obj = source_db_conn, queries = [{'sql': SQL__old_db}])
+				rows = gmPG2.run_ro_queries(link_obj = source_db_conn, queries = [{'sql': SQL__old_db}])
 				val_in_old_db = rows[0][0]
 			except:
 				_log.exception('error in plausibility check [%s] (old DB), aborting' % tag_of_check)
 				_log.error('SQL: %s', SQL__old_db)
-				print_msg("    ... failed (SQL error)")
+				print_msg('    ... failed (old DB, SQL error): [%s]' % tag_of_check)
 				all_tests_successful = False
 				def_of_check = None
 				continue
+			finally:
+				source_db_conn.rollback()
 			try:
-				rows = gmPG2.run_ro_queries(link_obj = target_conn,	queries = [{'sql': SQL__new_db}])
+				rows = gmPG2.run_ro_queries(link_obj = target_db_conn,	queries = [{'sql': SQL__new_db}])
 				val_in_new_db = rows[0][0]
 			except:
 				_log.exception('error in plausibility check [%s] (new DB), aborting' % tag_of_check)
 				_log.error('SQL: %s', SQL__new_db)
-				print_msg("    ... failed (SQL error)")
+				print_msg('    ... failed (new DB, SQL error): [%s]' % tag_of_check)
 				all_tests_successful = False
 				def_of_check = None
 				continue
+			finally:
+				target_db_conn.rollback()
 			# evaluate
 			if val_in_new_db != val_in_old_db:
 				_log.error('plausibility check [%s] failed, expected: [%s] (from old DB), found: [%s] (in new DB)', tag_of_check, val_in_old_db, val_in_new_db)
 				_log.error('SQL (old DB): %s', SQL__old_db)
 				_log.error('SQL (new DB): %s', SQL__new_db)
-				print_msg("    ... failed (data error, check [%s])" % tag_of_check)
+				print_msg('    ... failed (data error): [%s]' % tag_of_check)
 				all_tests_successful = False
 				def_of_check = None
 				continue
@@ -916,7 +920,7 @@ class cDatabase:
 			_log.info('plausibility check [%s] succeeded' % tag_of_check)
 
 		source_db_conn.close()
-		target_conn.close()
+		target_db_conn.close()
 
 		return all_tests_successful
 
