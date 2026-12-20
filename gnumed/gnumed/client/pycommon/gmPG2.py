@@ -856,7 +856,10 @@ def create_role(role:str=None, password:str=None, link_obj=None) -> bool:
 
 	if password:
 		_log.debug('creating role "%s" with password', role)
-		SQL = 'CREATE ROLE "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (role, password)
+		SQL = 'CREATE ROLE "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (
+			role,
+			encrypt_role_password(role = role, password = password, scope = link_obj)
+		)
 	else:
 		_log.debug('creating role "%s" withOUT password', role)
 		SQL = 'CREATE ROLE "%s"' % role
@@ -892,7 +895,10 @@ def create_user_role(user_role:str=None, password:str=None, link_obj=None) -> bo
 
 	_log.debug('creating user (can_login) role "%s"', user_role)
 	# implies LOGIN
-	SQL = 'CREATE USER "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (user_role, password)
+	SQL = 'CREATE USER "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (
+		user_role,
+		encrypt_role_password(role = user_role, password = password, scope = link_obj)
+	)
 	run_rw_query(link_obj = link_obj, sql = SQL, return_data = False)
 	return role_exists(role = user_role, link_obj = link_obj)
 
@@ -917,6 +923,21 @@ def user_needs_password_encryption_switch(user:str=None) -> bool:
 		return False
 
 	_log.debug('PostgreSQL cluster configured for SCRAM-SHA256 password encryption, re-encryption of user password recommended')
+	return True
+
+#------------------------------------------------------------------------
+def encrypt_role_password(role:str=None, password:str=None, algorithm:str=None, scope=None) -> str:
+	if not algorithm:
+		algorithm = 'scram-sha-256'
+	return dbapi.extensions.encrypt_password(password, role, algorithm = algorithm, scope = scope)
+
+#------------------------------------------------------------------------
+def set_role_password(role:str=None, password:str=None, link_obj=None) -> bool:
+	SQL = """ALTER ROLE "%s" WITH ENCRYPTED PASSWORD '%s'""" % (
+		role,
+		encrypt_role_password(role = role, password = password, scope = link_obj)
+	)
+	run_rw_query(link_obj = link_obj, sql = SQL, return_data = False)
 	return True
 
 #------------------------------------------------------------------------
