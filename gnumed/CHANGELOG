@@ -2394,6 +2394,8 @@ FIX: missing cast to ::text in dem.date_trunc_utc() calls
 # gnumed_v24
 ------------------------------------------------
 
+NEW: introduce gm-admin role
+
 IMPROVED: bootstrapper: do not bail out on first failing plausibility check
 
 ------------------------------------------------
