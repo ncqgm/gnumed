@@ -314,6 +314,48 @@ def connect_to_database(max_attempts=3, expected_version=None, require_version=T
 	return connected
 
 #================================================================
+def get_admin_connection(procedure=None, admin_password=None, admin_account='gm-admin', verbose:bool=True):
+	if procedure is None:
+		procedure = _('<restricted procedure>')
+	# 1) get password for gm-admin
+	if admin_password is None:
+		admin_password = wx.GetPasswordFromUser (
+			message = _("""
+ [%s]
+
+This is a restricted procedure. We need the
+current password for the GNUmed admin.
+
+Please enter the current password for <%s>:""") % (
+				procedure,
+				admin_account
+			),
+			caption = procedure
+		)
+		if admin_password == '':
+			return None
+
+	gmLog.add_word2hide(admin_password)
+	# 2) connect as gm-admin
+	pool = gmConnectionPool.gmConnectionPool()
+	conn = None
+	try:
+		conn = pool.get_admin_connection (
+			readonly = False,
+			verbose = verbose,
+			admin_password = admin_password,
+			admin_account = admin_account
+		)
+	except Exception:
+		_log.exception('cannot connect')
+		gmGuiHelpers.gm_show_error (
+			error = _('Cannot connect as the GNUmed admin <%s>.') % admin_account,
+			title = procedure
+		)
+		gmPG2.log_database_access(action = 'failed to connect as admin for [%s]' % procedure)
+	return conn
+
+#================================================================
 def get_dbowner_connection(procedure=None, dbo_password=None, dbo_account='gm-dbo', verbose:bool=True):
 	if procedure is None:
 		procedure = _('<restricted procedure>')
