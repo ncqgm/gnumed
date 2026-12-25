@@ -2405,6 +2405,7 @@ IMPROVED: upgrade dexterity (thanks Marc)
 IMPROVED: hints on manually running constraint revalidation
 
 FIX: superfluous SQL failing on PG18+ (thanks Marc)
+FIX: properly check for identity dupes on upgrade/usage (thanks Marc)
 
 	23.0
 
