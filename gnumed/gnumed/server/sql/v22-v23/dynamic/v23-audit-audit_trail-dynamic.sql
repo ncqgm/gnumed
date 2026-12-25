@@ -263,6 +263,11 @@ BEGIN
 			CAST(__audit_table__table_oid AS regclass),
 			__src_table__pk_name
 		);
+		-- the per-row UPDATE below filters on the logged PK column of
+		-- the audit table, which is not indexed, so each UPDATE would
+		-- seq-scan the whole audit table (O(n^2), days on large tables)
+		EXECUTE format(''CREATE INDEX IF NOT EXISTS tmp_v23_fill_pk_audit ON %s (%I)'', CAST(__audit_table__table_oid AS regclass), __src_table__pk_name);
+		EXECUTE format(''ANALYZE %s'', CAST(__audit_table__table_oid AS regclass));
 		-- loop over rows in this audit log table
 		FOR __audit_row IN EXECUTE __SQL LOOP
 			EXECUTE format (
@@ -283,6 +288,7 @@ BEGIN
 			);
 			EXECUTE __SQL_update_audit_row USING __pk_audit_in_src_row, __audit_row.pk;
 		END LOOP;
+		EXECUTE ''DROP INDEX IF EXISTS audit.tmp_v23_fill_pk_audit'';
 	END LOOP;
 	-- fill in pk_audit values in log tables whose logged tables do not exist anymore...
 	update audit.audit_trail
