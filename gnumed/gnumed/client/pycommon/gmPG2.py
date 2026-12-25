@@ -1193,6 +1193,12 @@ def revalidate_constraints(link_obj:_TLnkObj=None) -> str | bool:
 		except dbapi.errors.UndefinedFunction as exc:						# type-x: ignore [attr-defined] # pylint: disable=no-member
 			if 'gm.revalidate_all_constraints() does not exist' in exc.pgerror:
 				_log.error('gm.revalidate_all_constraints() does not exist')
+				_log.debug('to manually run constraint revalidation:')
+				_log.debug('- connect to the database as the database owner')
+				_log.debug('- make sure function gm.revalidate_all_constraints() now exists')
+				_log.debug('  (this needs a GNUmed DB version of at least v23.0)')
+				_log.debug('- set the connection to readwrite')
+				_log.debug('- execute gm.revalidate_all_constraints()')
 				return None
 
 		except dbapi.errors.InvalidSchemaName as exc:						# type-x: ignore [attr-defined] # pylint: disable=no-member

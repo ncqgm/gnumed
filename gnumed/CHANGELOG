@@ -2402,6 +2402,7 @@ FIX: missing cast to ::text in dem.date_trunc_utc() calls
 
 IMPROVED: no writes under /usr on upgrade/fixup (thanks Marc)
 IMPROVED: upgrade dexterity (thanks Marc)
+IMPROVED: hints on manually running constraint revalidation
 
 FIX: superfluous SQL failing on PG18+ (thanks Marc)
 

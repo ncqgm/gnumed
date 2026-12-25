@@ -1098,7 +1098,7 @@ class cDatabase:
 
 		if revalidated is None:
 			_log.error('constraint validation function missing, DO MANUALLY')
-			print_msg('    ... unavailable, DO MANUALLY')
+			print_msg('    ... unavailable, DO MANUALLY (see log)')
 			return '_\\//'
 
 		return revalidated
