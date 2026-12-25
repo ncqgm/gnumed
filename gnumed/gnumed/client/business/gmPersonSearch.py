@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """GNUmed person search How-To
 
-	Details of patient stored in GNUmed:
+	Given these patient details have been stored in GNUmed:
 
 		name:     		Leonard Spock "Pointy-Ears" NIMOY-ZALDANA
 			firstnames:		Leonard Spock
@@ -12,9 +12,9 @@
 		ext ID:   		abcd-13d-4d
 		ext ID:   		#abcd-13d-4d
 
-	Ways of searching for patient:
+	The following ways of searching for the patient are supported:
 
-	by name part(s) (first, last, nick)
+	by name part(s) (first, last, nick):
 
 		'leon'
 		'spo'
@@ -26,7 +26,7 @@
 		'leon nim zald'
 		'kirk, jam'
 
-	by LASTNAME only
+	by LASTNAME *only*:
 
 		capitalize complete search term or end it with a comma
 
@@ -35,26 +35,26 @@
 		'nIm,'
 		'Zal,'
 
-	by firstname only
+	by firstname *only*:
 
 		start with comma
 
 		', spo'
 		',Leon'
 
-	by nickname only
+	by nickname *only*:
 
 		start with '!'
 
 		'!point'
 		'!ear'
 
-	by first-and-lastname only
+	by first-and-lastname *only*:
 
 		'Leonard NIMO'
 		'spock ZALDA'
 
-	by fragment anywhere inside name
+	by fragment anywhere inside name:
 
 		start with three dots
 
@@ -70,7 +70,7 @@
 
 		'15101975' (will also search by GNUmed ID)
 
-	by date of birth only:
+	by date of birth *only*:
 
 		start with '*'
 
@@ -87,7 +87,7 @@
 		'12345678' (also searches by DOB, but not by external ID)
 		'#12345678' (also searches by external ID, but not by DOB)
 
-	by external ID only:
+	by external ID *only*:
 
 		start with two '#'s
 
