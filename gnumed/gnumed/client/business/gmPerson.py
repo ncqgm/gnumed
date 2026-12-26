@@ -1028,7 +1028,7 @@ class cPerson(gmBusinessDBObject.cBusinessDBObject):
 		queries:list[dict] = []
 		args = {'pat2del': other_identity.ID, 'pat2keep': self.ID}
 
-		# disambiguate identity to be deleted for good measure until deletion:
+		# disambiguate for now identity to be deleted:
 		# - exact duplicates (same names, dob, gender, comment) cannot
 		#   otherwise be merged at all because already the first UPDATE
 		#   on dem.names below trips dem.trf_assert_unique_named_identity
@@ -1207,8 +1207,19 @@ class cPerson(gmBusinessDBObject.cBusinessDBObject):
 			'args': args
 		})
 		# remove old identity entry
+		# - unlock deletion
+		queries.append ({
+			'sql': 'DROP RULE r_del_identity ON dem.identity RESTRICT',
+			'args': args
+		})
+		# - remove identity
 		queries.append ({
 			'sql': 'delete from dem.identity where pk = %(pat2del)s',
+			'args': args
+		})
+		# - relock deletion
+		queries.append ({
+			'sql': 'CREATE RULE r_del_identity ON DELETE TO dem.identity DO INSTEAD UPDATE dem.identity SET deleted = True WHERE pk = OLD.pk',
 			'args': args
 		})
 		args['date'] = gmDateTime.pydt_now_here().strftime('%Y %B %d  %H:%M')
