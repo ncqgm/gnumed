@@ -378,7 +378,13 @@ upgrade_source_to_target_database
 #vacuum_target_database
 
 
-perhaps_echo_msg ""
+if test "$SKIP_BACKUP" == "no-backup" ; then
+	perhaps_echo_msg ""
+else
+	perhaps_echo_msg "Pre-upgrade backup:"
+	perhaps_echo_msg " ${BAK_FILE}"
+	perhaps_echo_msg ""
+fi;
 perhaps_echo_msg "=========================================================="
 perhaps_echo_msg " Make sure to upgrade your database backup procedures to"
 perhaps_echo_msg " appropriately refer to the new database \"gnumed_v${NEXT_VER}\" !"

@@ -57,17 +57,21 @@ DECLARE
 	__dupes_by_pk_identity int[];
 BEGIN
 	__SQL := ''
+		-- must look at ALL names (active and inactive, of deleted
+		-- identities, too) because that is what the trigger below
+		-- checks, dem.v_all_persons only lists active names
 		select dupes_by_pk_identity from (
 			select
-				count(1) as dupe_count,
-				array_agg(pk_identity) as dupes_by_pk_identity
-			from dem.v_all_persons
+				count(distinct d_n.id_identity) as dupe_count,
+				array_agg(distinct d_n.id_identity) as dupes_by_pk_identity
+			from dem.names d_n
+				join dem.identity d_i on (d_i.pk = d_n.id_identity)
 			group by
-				lower(lastnames),
-				lower(firstnames),
-				lower(gender),
-				date_trunc(''''day'''', dob),
-				lower(comment)
+				lower(d_n.lastnames),
+				lower(d_n.firstnames),
+				lower(d_i.gender),
+				date_trunc(''''day'''', d_i.dob),
+				lower(d_i.comment)
 		) as dupes
 		where dupe_count > 1;
 	'';
@@ -134,8 +138,9 @@ BEGIN
 			-- no dupes found for this name, happens on INSERT
 			CONTINUE;
 		END IF;
-		IF _other_identities[1] = _identity_row.pk THEN
+		IF _other_identities <@ ARRAY[_identity_row.pk] THEN
 			-- no real dupes found, only found existing record, happens on UPDATE
+			-- (do not rely on array order: [1] may or may not be ourselves)
 			CONTINUE;
 		END IF;
 		RAISE EXCEPTION

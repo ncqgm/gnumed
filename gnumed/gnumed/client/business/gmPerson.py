@@ -1027,6 +1027,23 @@ class cPerson(gmBusinessDBObject.cBusinessDBObject):
 		distinguisher = _('merge of #%s into #%s @ %s') % (other_identity.ID, self.ID, gmDateTime.pydt_now_here().isoformat())
 		queries:list[dict] = []
 		args = {'pat2del': other_identity.ID, 'pat2keep': self.ID}
+
+		# disambiguate for now identity to be deleted:
+		# - exact duplicates (same names, dob, gender, comment) cannot
+		#   otherwise be merged at all because already the first UPDATE
+		#   on dem.names below trips dem.trf_assert_unique_named_identity
+		# - the deleted identity keeps its (active) name, so without this
+		#   it will clash with the surviving identity later on (say, when
+		#   an upgrade touches all rows)
+		queries.append ({
+			'sql': """
+				UPDATE dem.identity SET
+					comment = coalesce(comment || ' ', '') || '(%s)'
+				WHERE
+					pk = %%(pat2del)s
+				""" % distinguisher,
+			'args': args
+		})
 		# merge allergy state
 		queries.append ({
 			'sql': """
@@ -1068,15 +1085,13 @@ class cPerson(gmBusinessDBObject.cBusinessDBObject):
 		#    (the active one will be disambiguated upon being moved)
 		queries.append ({
 			'sql': """
-				UPDATE dem.names d_n1 SET
-					comment = coalesce (
-						comment, ''
-					) || coalesce (
+				UPDATE dem.names d_n SET
+					comment = coalesce(comment, '') || coalesce (
 						' (from identity: "' || (SELECT comment FROM dem.identity WHERE pk = %%(pat2del)s) || '")',
 						''
 					) || ' (during: "%s")'
 				WHERE
-					d_n1.id_identity = %%(pat2del)s
+					d_n.id_identity = %%(pat2del)s
 				""" % distinguisher,
 			'args': args
 		})
@@ -1192,8 +1207,19 @@ class cPerson(gmBusinessDBObject.cBusinessDBObject):
 			'args': args
 		})
 		# remove old identity entry
+		# - unlock deletion
+		queries.append ({
+			'sql': 'DROP RULE r_del_identity ON dem.identity RESTRICT',
+			'args': args
+		})
+		# - remove identity
 		queries.append ({
 			'sql': 'delete from dem.identity where pk = %(pat2del)s',
+			'args': args
+		})
+		# - relock deletion
+		queries.append ({
+			'sql': 'CREATE RULE r_del_identity ON DELETE TO dem.identity DO INSTEAD UPDATE dem.identity SET deleted = True WHERE pk = OLD.pk',
 			'args': args
 		})
 		args['date'] = gmDateTime.pydt_now_here().strftime('%Y %B %d  %H:%M')
@@ -1206,6 +1232,7 @@ class cPerson(gmBusinessDBObject.cBusinessDBObject):
 				script.write(';\n')
 			script.write('\nROLLBACK;\n')
 			script.write('--COMMIT;\n')
+		_log.info('assimilation script filename: %s', script_name)
 		if not dry_run:
 			try:
 				gmPG2.run_rw_queries(link_obj = link_obj, queries = queries, end_tx = True)
