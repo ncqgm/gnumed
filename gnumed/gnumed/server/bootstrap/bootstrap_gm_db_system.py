@@ -55,7 +55,7 @@ GNUmed roles:
 	- not needed for *running* the client
 	- local login only
 
-* gm-adm
+* gm-admin
 	- user role
 	- has permissions to modify any database *content*
 	- needed for priviledged operations from within the client
@@ -547,7 +547,6 @@ class cPostgresqlCluster:
 			if not gmPG2.create_user_role(user_role = _GM_ADM_ROLE, password = _gm_adm_pwd, link_obj = self.conn_superuser_at_maintenance_db):
 				return False
 
-		#in role "gnumed_vXX", "gm-doctors"
 		SQL = (
 			'GRANT "%s" TO "%s" WITH ADMIN OPTION;'		# gm-admin in gm-logins; in v17 add: ", INHERIT FALSE, SET FALSE"
 			'ALTER ROLE "%s" NOSUPERUSER NOCREATEDB CREATEROLE LOGIN;'
