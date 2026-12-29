@@ -2452,13 +2452,18 @@ def sanitize_pg_regex(expression=None, escape_all=False):
 		#']', '\]',			# not needed
 
 #------------------------------------------------------------------------
-def __safely_close_cursor_and_rollback_close_conn(close_cursor=None, rollback_tx=None, close_conn=None):
+def __safely__close_cursor__end_tx__close_conn(close_cursor=None, rollback_tx=None, close_conn=None, commit_tx=None) -> bool:
+	"""Winds down a database link.
+
+	If instructed to commit (commit_tx not None) it will raise an exception if committing does so.
+	"""
 	if close_cursor:
 		try:
 			close_cursor()
 		except PG_ERROR_EXCEPTION as pg_exc:
 			_log.exception('cannot close cursor')
 			gmConnectionPool.log_pg_exception_details(pg_exc)
+	# attempt rollback _before_ commit for paranoia
 	if rollback_tx:
 		try:
 			# need to rollback so ABORT state isn't retained in pooled connections
@@ -2466,6 +2471,13 @@ def __safely_close_cursor_and_rollback_close_conn(close_cursor=None, rollback_tx
 		except PG_ERROR_EXCEPTION as pg_exc:
 			_log.exception('cannot rollback transaction')
 			gmConnectionPool.log_pg_exception_details(pg_exc)
+	if commit_tx:
+		try:
+			commit_tx()
+		except PG_ERROR_EXCEPTION as pg_exc:
+			_log.exception('cannot commit transaction')
+			gmConnectionPool.log_pg_exception_details(pg_exc)
+			raise
 	if close_conn:
 		try:
 			close_conn()
@@ -2581,7 +2593,7 @@ def run_ro_queries (
 		except PG_ERROR_EXCEPTION as pg_exc:
 			_log.error('query failed in RO connection')
 			gmConnectionPool.log_pg_exception_details(pg_exc)
-			__safely_close_cursor_and_rollback_close_conn (
+			__safely__close_cursor__end_tx__close_conn (
 				close_cursor = curs_close,
 				rollback_tx = tx_rollback,	# rollback so any ABORT state isn't preserved in pooled connections
 				close_conn = False			# do not close connection, RO connections are pooled
@@ -2592,7 +2604,7 @@ def run_ro_queries (
 		except Exception:
 			_log.exception('error during query run in RO connection')
 			gmConnectionPool.log_cursor_state(curs)
-			__safely_close_cursor_and_rollback_close_conn (
+			__safely__close_cursor__end_tx__close_conn (
 				close_cursor = curs_close,
 				rollback_tx = tx_rollback,	# rollback so any ABORT state isn't preserved in pooled connections
 				close_conn = False			# do not close connection, RO connections are pooled
@@ -2602,7 +2614,7 @@ def run_ro_queries (
 		gmConnectionPool.log_cursor_state(curs) if verbose else None
 	# queries done
 	if not return_data:
-		__safely_close_cursor_and_rollback_close_conn (
+		__safely__close_cursor__end_tx__close_conn (
 			close_cursor = curs_close,
 			rollback_tx = readonly_rollback_just_in_case,
 			close_conn = False			# do not close connection, RO connections are pooled
@@ -2612,7 +2624,7 @@ def run_ro_queries (
 	data = curs.fetchall()
 	_log.debug('last query returned [%s (%s)] rows', curs.rowcount, len(data)) if verbose else None
 	_log.debug('cursor description: %s', curs.description) if verbose else None
-	__safely_close_cursor_and_rollback_close_conn (
+	__safely__close_cursor__end_tx__close_conn (
 		close_cursor = curs_close,
 		rollback_tx = readonly_rollback_just_in_case,
 		close_conn = False			# do not close connection, RO connections are pooled
@@ -2732,7 +2744,7 @@ def run_rw_queries (
 		except dbapi.Error as pg_exc:			# DB related exceptions
 			_log.error('query failed in RW connection')
 			gmConnectionPool.log_pg_exception_details(pg_exc)
-			__safely_close_cursor_and_rollback_close_conn (
+			__safely__close_cursor__end_tx__close_conn (
 				close_cursor = curs_close,
 				rollback_tx = tx_rollback,
 				close_conn = conn_close
@@ -2745,7 +2757,7 @@ def run_rw_queries (
 			_log.exception('error running query in RW connection')
 			gmConnectionPool.log_cursor_state(curs)
 			gmLog.log_stack_trace()
-			__safely_close_cursor_and_rollback_close_conn (
+			__safely__close_cursor__end_tx__close_conn (
 				close_cursor = curs_close,
 				rollback_tx = tx_rollback,
 				close_conn = conn_close
@@ -2755,9 +2767,11 @@ def run_rw_queries (
 		gmConnectionPool.log_cursor_state(curs) if verbose else None
 	# queries done
 	if not return_data:
-		curs_close()
-		tx_commit()
-		conn_close()
+		__safely__close_cursor__end_tx__close_conn (
+			close_cursor = curs_close,
+			commit_tx = tx_commit,
+			close_conn = conn_close
+		)
 		return None
 
 	data = None
@@ -2765,16 +2779,18 @@ def run_rw_queries (
 	except Exception:
 		_log.exception('error fetching data from RW query')
 		gmLog.log_stack_trace()
-		__safely_close_cursor_and_rollback_close_conn (
+		__safely__close_cursor__end_tx__close_conn (
 			close_cursor = curs_close,
 			rollback_tx = tx_rollback,
 			close_conn = conn_close
 		)
 		raise
 
-	curs_close()
-	tx_commit()
-	conn_close()
+	__safely__close_cursor__end_tx__close_conn (
+		close_cursor = curs_close,
+		commit_tx = tx_commit,
+		close_conn = conn_close
+	)
 	return data
 
 # =======================================================================
