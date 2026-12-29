@@ -147,7 +147,8 @@ map_client_branch2required_db_version = {
 	'1.6': 21,
 	'1.7': 22,
 	'1.8': 22,		# Yes, SAME as 1.7, no DB change.
-	'1.9': 23
+	'1.9': 23,
+	'2.0': 24
 }
 
 # get columns and data types for a given table
@@ -175,7 +176,7 @@ order by
 	cols.ordinal_position"""
 
 # only works for single-column FKs but that's fine
-# needs gm-dbo, any-doc won't work
+# needs gm-admin, any-doc won't work
 SQL_foreign_key_name = """SELECT
 	fk_tbl.*,
 	(SELECT nspname FROM pg_catalog.pg_namespace WHERE oid = fk_tbl.connamespace) AS constraint_schema,
@@ -1198,7 +1199,7 @@ def get_row_history(link_obj:_TLnkObj=None, schema:str=None, table:str=None, pk_
 def revalidate_constraints(link_obj:_TLnkObj=None) -> str | bool:
 	"""Revalidate all database constraints.
 
-	This needs a gm-dbo connection.
+	This needs a gm-admin connection.
 
 	Note that reindexing should have been run *before*
 	this if fixing collations.

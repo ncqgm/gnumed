@@ -1016,7 +1016,7 @@ class gmConnectionPool(gmBorg.cBorg):
 		)
 
 	#--------------------------------------------------
-	def get_dbowner_connection(self, readonly:bool=True, verbose:bool=False, connection_name:str=None, autocommit:bool=False, dbo_password:str=None, dbo_account:str='gm-dbo') -> psycopg2.extras.DictConnection:
+	def old_get_dbowner_connection(self, readonly:bool=True, verbose:bool=False, connection_name:str=None, autocommit:bool=False, dbo_password:str=None, dbo_account:str='gm-dbo') -> psycopg2.extras.DictConnection:
 		"""Return a connection for the database owner.
 
 		Will not touch the pool.

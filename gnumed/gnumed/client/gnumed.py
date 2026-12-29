@@ -378,8 +378,8 @@ _known_tools = {
 	'generate_man_page': 'Generate man page.',
 	'get_object_passphrases': 'Retrieve encrypted passphrases for a file previously encrypted by and exported from GNUmed.',
 	'update_collations': 'Update collations version information in the database.',
-	'explant_patient': 'Export all data of a patient into an SQL script for transplanting the patient into another GNUmed database (log in as gm-dbo to include the audit trail).',
-	'implant_patient': 'Import a patient from a GNUmed transplant script (log in as gm-dbo).'
+	'explant_patient': 'Export all data of a patient into an SQL script for transplanting the patient into another GNUmed database (log in as gm-admin to include the audit trail).',
+	'implant_patient': 'Import a patient from a GNUmed transplant script (log in as gm-admin).'
 }
 
 
