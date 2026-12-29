@@ -8,6 +8,8 @@
 
 	1.9.1
 
+FIX: patient search query generation (thanks Marc)
+
 IMPROVED: patient search documentation
 IMPROVED: patient record merging
 

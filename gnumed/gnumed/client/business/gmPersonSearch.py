@@ -813,34 +813,34 @@ class cPatientSearcher_SQL:
 			queries = []
 			# assumption: first last
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s))",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s))",
 				'args': [_('name: first-last'), '^' + gmTools.capitalize(name_parts[0], mode=gmTools.CAPS_NAMES), '^' + gmTools.capitalize(name_parts[1], mode=gmTools.CAPS_NAMES)]
 			})
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s)))",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s)))",
 				'args': [_('name: first-last'), '^' + name_parts[0], '^' + name_parts[1]]
 			})
 			# assumption: last first
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s))",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s))",
 				'args': [_('name: last-first'), '^' + gmTools.capitalize(name_parts[1], mode=gmTools.CAPS_NAMES), '^' + gmTools.capitalize(name_parts[0], mode=gmTools.CAPS_NAMES)]
 			})
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s)))",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s)))",
 				'args': [_('name: last-first'), '^' + name_parts[1], '^' + name_parts[0]]
 			})
 			# assumption: last nick
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.preferred ~ %s AND n.lastnames ~ %s))",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.preferred ~ %s AND n.lastnames ~ %s))",
 				'args': [_('name: last-nick'), '^' + gmTools.capitalize(name_parts[1], mode=gmTools.CAPS_NAMES), '^' + gmTools.capitalize(name_parts[0], mode=gmTools.CAPS_NAMES)]
 			})
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.preferred) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s)))",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.preferred) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s)))",
 				'args': [_('name: last-nick'), '^' + name_parts[1], '^' + name_parts[0]]
 			})
 			# name parts anywhere inside name - third order query ...
 			queries.append ({
-				'sql': """SELECT DISTINCT ON (id_identity)
+				'sql': """SELECT DISTINCT ON (pk_identity)
 							d_vap.*,
 							%s::text AS match_type
 						FROM
@@ -868,25 +868,25 @@ class cPatientSearcher_SQL:
 			# special case: 3 words, exactly 1 of them a date, no ",;"
 			# assumption: first, last, dob - first order
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s)) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s)) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
 				'args': [_('names: first-last, date of birth'), '^' + gmTools.capitalize(name_parts[0], mode=gmTools.CAPS_NAMES), '^' + gmTools.capitalize(name_parts[1], mode=gmTools.CAPS_NAMES), date_part.replace(',', '.')]
 			})
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s))) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s))) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
 				'args': [_('names: first-last, date of birth'), '^' + name_parts[0], '^' + name_parts[1], date_part.replace(',', '.')]
 			})
 			# assumption: last, first, dob - second order query
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s)) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE n.firstnames ~ %s AND n.lastnames ~ %s)) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
 				'args': [_('names: last-first, date of birth'), '^' + gmTools.capitalize(name_parts[1], mode=gmTools.CAPS_NAMES), '^' + gmTools.capitalize(name_parts[0], mode=gmTools.CAPS_NAMES), date_part.replace(',', '.')]
 			})
 			queries.append ({
-				'sql': "SELECT DISTINCT ON (id_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s))) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
+				'sql': "SELECT DISTINCT ON (pk_identity) d_vap.*, %s::text AS match_type FROM dem.v_active_persons d_vap WHERE d_vap.pk_identity = ANY(ARRAY(SELECT n.id_identity FROM dem.names n WHERE lower(n.firstnames) ~* lower(%s) AND lower(n.lastnames) ~* lower(%s))) AND dem.date_trunc_utc('day'::text, dob) = dem.date_trunc_utc('day'::text, %s::timestamp with time zone)",
 				'args': [_('names: last-first, dob'), '^' + name_parts[1], '^' + name_parts[0], date_part.replace(',', '.')]
 			})
 			# name parts anywhere in name - third order query ...
 			queries.append ({
-				'sql': """SELECT DISTINCT ON (id_identity)
+				'sql': """SELECT DISTINCT ON (pk_identity)
 							d_vap.*,
 							%s::text AS match_type
 						FROM
