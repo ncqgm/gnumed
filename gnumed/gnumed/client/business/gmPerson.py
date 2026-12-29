@@ -1225,7 +1225,8 @@ class cPerson(gmBusinessDBObject.cBusinessDBObject):
 		if not dry_run:
 			try:
 				gmPG2.run_rw_queries(link_obj = link_obj, queries = queries, end_tx = True)
-			except Exception:
+			except Exception as exc:
+				_log.exception('error running merge')
 				return False, _('The merge failed. Check the log and [%s]') % script_name
 
 			self.add_external_id (
