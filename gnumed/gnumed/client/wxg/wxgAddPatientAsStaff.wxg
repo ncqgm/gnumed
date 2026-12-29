@@ -119,7 +119,7 @@
                         <option>0</option>
                         <border>3</border>
                         <flag>wxRIGHT|wxALIGN_RIGHT|wxALIGN_CENTER_VERTICAL</flag>
-                        <object class="wxStaticText" name="__lbl_dbo_password" base="EditStaticText">
+                        <object class="wxStaticText" name="__lbl_adm_password" base="EditStaticText">
                             <style>wxALIGN_RIGHT</style>
                             <label>Admin password</label>
                         </object>
@@ -128,8 +128,8 @@
                         <option>1</option>
                         <border>0</border>
                         <flag>wxEXPAND</flag>
-                        <object class="wxTextCtrl" name="_TXT_dbo_password" base="EditTextCtrl">
-                            <tooltip>Enlisting GNUmed users is a privileged operation.\nYou must enter the password for the database administrator "gm-dbo" here.</tooltip>
+                        <object class="wxTextCtrl" name="_TXT_adm_password" base="EditTextCtrl">
+                            <tooltip>Enlisting GNUmed users is a privileged operation.\nYou must enter the password for the GNUmed administrator "gm-admin" here.</tooltip>
                             <style>wxTE_PASSWORD</style>
                         </object>
                     </object>

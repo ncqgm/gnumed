@@ -200,11 +200,12 @@ def manage_translations(parent=None, language=None):
 		if not delete_it:
 			return False
 
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('deleting a translation'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('deleting a translation'))
+		if adm_conn is None:
 			return False
 
-		return gmPG2.delete_translation_from_database(link_obj = conn, language = translation['lang'], original = translation['orig'])
+		return gmPG2.delete_translation_from_database(link_obj = adm_conn, language = translation['lang'], original = translation['orig'])
+
 	#---------------------------------------------------------------------
 	def contribute_translations(item=None):
 

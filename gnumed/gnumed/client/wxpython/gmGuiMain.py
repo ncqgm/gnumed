@@ -710,7 +710,7 @@ class gmTopLevelFrame(wx.Frame):
 			self.Bind(wx.EVT_MENU, self.__on_toggle_patient_lock, item)
 		menu_tests = wx.Menu()
 		item = menu_tests.Append(-1, _('Admin connection'), _('Test connecting to the database as admin.'))
-		self.Bind(wx.EVT_MENU, self.__on_gm_dbo_connection_test, item)
+		self.Bind(wx.EVT_MENU, self.__on_gm_adm_connection_test, item)
 		if _cfg.get(option = 'debug'):
 			item = menu_tests.Append(-1, _('Error handling'), _('Throw an exception to test error handling.'))
 			self.Bind(wx.EVT_MENU, self.__on_test_exception, item)
@@ -2485,13 +2485,13 @@ class gmTopLevelFrame(wx.Frame):
 		gmDispatcher.send(signal = 'statustext', msg = _('pgAdmin III not found.'), beep = True)
 
 	#----------------------------------------------
-	def __on_gm_dbo_connection_test(self, evt):
-		conn = gmAuthWidgets.get_dbowner_connection (
-			procedure = _('Test for connecting as database admin (owner).'),
-			dbo_account = 'gm-dbo'
+	def __on_gm_adm_connection_test(self, evt):
+		adm_conn = gmAuthWidgets.get_admin_connection (
+			procedure = _('Test for connecting as GNUmed admin.'),
+			admin_account = 'gm-admin'
 		)
-		if conn is not None:
-			gmGuiHelpers.gm_show_info(_('Successfully connected as database owner.'))
+		if adm_conn is not None:
+			gmGuiHelpers.gm_show_info(_('Successfully connected as GNUmed admin.'))
 
 	#----------------------------------------------
 	def __on_reload_hook_script(self, evt):

@@ -1250,7 +1250,7 @@ class _cExporter:
 				continue
 			if not readable:
 				# fail closed: cannot rule out patient data in there
-				raise cTransplantError(_('Cannot check the table [%s] for data of the patient (no permission). Export as the database owner (gm-dbo).') % tbl)
+				raise cTransplantError(_('Cannot check the table [%s] for data of the patient (no permission). Export as the database owner (gm-admin).') % tbl)
 			if _run_sql_query(curs, sql, args)[0][0] > 0:
 				raise cTransplantError(_('The patient has data in the legacy table [%s] which cannot be transplanted.') % tbl)
 		# bills must not contain items of other patients
@@ -1957,7 +1957,7 @@ CONTAINS PATIENT DATA - handle confidentially !!!
 
 usage:
 
-  psql -v ON_ERROR_STOP=1 -U gm-dbo -d <gnumed_v23> -f <this file>
+  psql -v ON_ERROR_STOP=1 -U gm-admin -d <gnumed_v23> -f <this file>
 
   or GNUmed: Person -> Import -> GNUmed transplant script
 
@@ -1990,7 +1990,7 @@ _CFG_HELP_DRY_RUN = """--
 -- Dry run: check all, then roll back."""
 _CFG_HELP_FALLBACK = """--
 -- Fallback staff member (alias) for unmappable staff; NULL = staff member of the
--- session account. Set this when importing as gm-dbo!"""
+-- session account. Set this when importing as gm-admin!"""
 _CFG_HELP_STAFF_MAP = """--
 -- Staff mapping old -> new: put the target alias into the last column,
 -- NULL = automatic (see staff_match).
@@ -2917,7 +2917,7 @@ def explant_patient(pk_identity:int, filename:str=None, conn=None, include_histo
 	Args:
 		pk_identity: the patient (dem.identity.pk)
 		filename: where to put the script, default: work directory
-		conn: a connection to read from, should be gm-dbo
+		conn: a connection to read from, should be gm-admin
 			such that the audit trail can be read; if None a
 			connection of the current user is used
 		include_history: whether to include the audit trail
@@ -3014,7 +3014,7 @@ def run_patient_explant_tool():
 	from Gnumed.business import gmPersonSearch
 	print('praxis branch:', gmPraxis.gmCurrentPraxisBranch.from_first_branch())
 	print('Note: the change history (audit trail) of the patient can only')
-	print('      be exported when logged in as the database owner (gm-dbo).')
+	print('      be exported when logged in as the database owner (gm-admin).')
 	exit_code = 0
 	pat = gmPersonSearch.ask_for_patient()
 	while pat:
@@ -3163,7 +3163,7 @@ def implant_patient(filename:str, conn, patient_mode:str=None, same_patient_as:i
 	Settings passed in override the configuration block of the script.
 
 	Args:
-		conn: connection to the target database, should be gm-dbo
+		conn: connection to the target database, should be gm-admin
 		patient_mode: 'detect' / 'new' / 'add'
 		same_patient_as: target patient pk to add the data to (implies patient_mode 'add')
 		staff_match: 'strict' / 'lenient'

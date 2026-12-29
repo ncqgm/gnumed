@@ -138,7 +138,7 @@
                             <events>
                                 <handler event="EVT_BUTTON">_on_save_button_pressed</handler>
                             </events>
-                            <tooltip>Save modified user details.\n\nYou will need to know the password for the GNUmed database administrator &lt;gm-dbo&gt;.</tooltip>
+                            <tooltip>Save modified user details.\n\nYou will need to know the password for the GNUmed administrator &lt;gm-admin&gt;.</tooltip>
                             <disabled>1</disabled>
                             <label>Save</label>
                         </object>
@@ -159,7 +159,7 @@
                             <events>
                                 <handler event="EVT_BUTTON">_on_activate_button_pressed</handler>
                             </events>
-                            <tooltip>Activate selected user.\n\nYou will need to know the password for the GNUmed database administrator &lt;gm-dbo&gt;.</tooltip>
+                            <tooltip>Activate selected user.\n\nYou will need to know the password for the GNUmed administrator &lt;gm-admin&gt;.</tooltip>
                             <disabled>1</disabled>
                             <label>Activate</label>
                         </object>
@@ -171,7 +171,7 @@
                             <events>
                                 <handler event="EVT_BUTTON">_on_deactivate_button_pressed</handler>
                             </events>
-                            <tooltip>Deactivate selected user.\n\nYou will need to know the password for the GNUmed database administrator &lt;gm-dbo&gt;.</tooltip>
+                            <tooltip>Deactivate selected user.\n\nYou will need to know the password for the GNUmed administrator &lt;gm-admin&gt;.</tooltip>
                             <disabled>1</disabled>
                             <label>Deactivate</label>
                         </object>
@@ -183,7 +183,7 @@
                             <events>
                                 <handler event="EVT_BUTTON">_on_delete_button_pressed</handler>
                             </events>
-                            <tooltip>Entirely remove the GNUmed user (including the database account).\n\nThis will only be possible if no patient data was saved under this account. If any data exists the entry will be deactivated instead.\n\nYou will need to know the password for the GNUmed database administrator &lt;gm-dbo&gt;.</tooltip>
+                            <tooltip>Entirely remove the GNUmed user (including the database account).\n\nThis will only be possible if no patient data was saved under this account. If any data exists the entry will be deactivated instead.\n\nYou will need to know the password for the GNUmed administrator &lt;gm-admin&gt;.</tooltip>
                             <disabled>1</disabled>
                             <label>Delete</label>
                         </object>

@@ -136,11 +136,11 @@ def manage_paperwork_passphrases(parent=None, single_selection:bool=True):
 
 	#------------------------------------------------------------
 	def refresh(lctrl):
-		dbo_conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Show list of paperwork passphrases.'))
-		if not dbo_conn:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Show list of paperwork passphrases.'))
+		if not adm_conn:
 			phrases = []
 		else:
-			phrases = gmExportArea.get_object_passphrases(link_obj = dbo_conn) or []
+			phrases = gmExportArea.get_object_passphrases(link_obj = adm_conn) or []
 		items = [ [
 			p['hash'],
 			p['hash_type'],

@@ -63,8 +63,8 @@ def install_data_pack(data_pack=None):
 		_log.info('user did not agree to terms of data pack use')
 		return True
 
-	gm_dbo_conn = gmAuthWidgets.get_dbowner_connection(procedure = _('installing data pack'))
-	if gm_dbo_conn is None:
+	adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('installing data pack'))
+	if adm_conn is None:
 		msg = _('Lacking permissions to install data pack.')
 		gmGuiHelpers.gm_show_error(msg, _('Installing data pack'))
 		return False
@@ -128,7 +128,7 @@ def install_data_pack(data_pack=None):
 
 	wx.BeginBusyCursor()
 	try:
-		installed = gmNetworkTools.install_data_pack(data_pack, gm_dbo_conn)
+		installed = gmNetworkTools.install_data_pack(data_pack, adm_conn)
 	finally:
 		wx.EndBusyCursor()
 

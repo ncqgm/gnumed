@@ -129,13 +129,13 @@ class cMergePatientsDlg(wxgMergePatientsDlg.wxgMergePatientsDlg):
 		if not doit:
 			return
 
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Merging patients'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Merging patients'))
+		if adm_conn is None:
 			gmDispatcher.send(signal = 'statustext', msg = _('Cannot merge patients without admin access.'), beep = True)
 			return
 
-		success, msg = patient2keep.assimilate_identity(other_identity = patient2merge, link_obj = conn)
-		conn.close()
+		success, msg = patient2keep.assimilate_identity(other_identity = patient2merge, link_obj = adm_conn)
+		adm_conn.close()
 		if not success:
 			gmDispatcher.send(signal = 'statustext', msg = msg, beep = True)
 			return
@@ -221,16 +221,16 @@ def export_patient_as_transplant_script(parent=None, patient=None) -> str:
 	if not go_ahead:
 		return None
 
-	# the audit trail can only be read by the database owner
-	conn = gmAuthWidgets.get_dbowner_connection (
+	# the audit trail can only be read by the admin
+	adm_conn = gmAuthWidgets.get_admin_connection (
 		procedure = _('Patient transplant: export including change history'),
 		verbose = False
 	)
 	include_history = True
-	if conn is None:
+	if adm_conn is None:
 		include_history = False
 		q = _(
-			'Without the password of the GNUmed database owner\n'
+			'Without the password of the GNUmed admin\n'
 			'the change history (audit trail) of the patient\n'
 			'cannot be exported.\n'
 			'\n'
@@ -252,7 +252,7 @@ def export_patient_as_transplant_script(parent=None, patient=None) -> str:
 	fname = dlg.GetPath()
 	dlg.DestroyLater()
 	if choice != wx.ID_OK:
-		conn.close() if conn else None
+		adm_conn.close() if adm_conn else None
 		return None
 
 	passphrase = None
@@ -266,7 +266,7 @@ def export_patient_as_transplant_script(parent=None, patient=None) -> str:
 		msg = _('Enter passphrase for encrypting the transplant script (at least 5 characters):')
 		passphrase = gmGuiHelpers.get_passphrase (title = title, msg = msg, min_length = 5)
 		if not passphrase:
-			conn.close() if conn else None
+			adm_conn.close() if adm_conn else None
 			return None
 
 	wx.BeginBusyCursor()
@@ -274,7 +274,7 @@ def export_patient_as_transplant_script(parent=None, patient=None) -> str:
 		fname = gmPatientTransplant.explant_patient (
 			pk_identity = patient.ID,
 			filename = fname,
-			conn = conn,
+			conn = adm_conn,
 			include_history = include_history,
 			passphrase = passphrase
 		)
@@ -285,7 +285,7 @@ def export_patient_as_transplant_script(parent=None, patient=None) -> str:
 
 	finally:
 		wx.EndBusyCursor()
-		conn.close() if conn else None
+		adm_conn.close() if adm_conn else None
 
 	info = _(
 		'The patient has been exported as transplant script:\n'
@@ -392,8 +392,8 @@ def __import_transplant_script(parent=None, fname:str=None, title:str=None) -> b
 		return False
 
 	p = _('Patient transplant: import')
-	conn = gmAuthWidgets.get_dbowner_connection(procedure = p, verbose = False)
-	if conn is None:
+	adm_conn = gmAuthWidgets.get_admin_connection(procedure = p, verbose = False)
+	if adm_conn is None:
 		gmDispatcher.send(signal = 'statustext', msg = _('Cannot import transplant script without admin access.'), beep = True)
 		return False
 
@@ -405,7 +405,7 @@ def __import_transplant_script(parent=None, fname:str=None, title:str=None) -> b
 		while True:
 			wx.BeginBusyCursor()
 			try:
-				result = gmPatientTransplant.implant_patient(fname, conn, dry_run = True, **settings)
+				result = gmPatientTransplant.implant_patient(fname, adm_conn, dry_run = True, **settings)
 			finally:
 				wx.EndBusyCursor()
 
@@ -468,7 +468,7 @@ def __import_transplant_script(parent=None, fname:str=None, title:str=None) -> b
 
 			wx.BeginBusyCursor()
 			try:
-				result = gmPatientTransplant.implant_patient(fname, conn, dry_run = False, **settings)
+				result = gmPatientTransplant.implant_patient(fname, adm_conn, dry_run = False, **settings)
 			finally:
 				wx.EndBusyCursor()
 			if result.status != 'imported':
@@ -486,7 +486,7 @@ def __import_transplant_script(parent=None, fname:str=None, title:str=None) -> b
 
 			break
 	finally:
-		conn.close()
+		adm_conn.close()
 
 	if result.summary.get('patient_mode') == 'add':
 		done_msg = _('The data has been added to patient #%s.') % result.pk_identity

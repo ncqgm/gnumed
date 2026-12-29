@@ -143,13 +143,13 @@ def list_configuration(parent=None):
 		if not delete_it:
 			return False
 
-		from Gnumed.wxpython.gmAuthWidgets import get_dbowner_connection
-		conn = get_dbowner_connection(procedure = _('Deleting option'))
-		if conn is None:
-			gmDispatcher.send(signal = 'statustext', msg = _('Cannot connect as database owner. Unable to delete option.'))
+		from Gnumed.wxpython.gmAuthWidgets import get_admin_connection
+		adm_conn = get_admin_connection(procedure = _('Deleting option'))
+		if adm_conn is None:
+			gmDispatcher.send(signal = 'statustext', msg = _('Cannot connect as admin. Unable to delete option.'))
 			return False
 
-		gmCfgDB.delete(conn = conn, pk_option = item['pk_cfg_item'])
+		gmCfgDB.delete(conn = adm_conn, pk_option = item['pk_cfg_item'])
 		return True
 
 	#---------------

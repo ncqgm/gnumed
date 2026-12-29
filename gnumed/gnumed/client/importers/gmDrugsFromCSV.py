@@ -24,7 +24,7 @@ SQL_start = """-- ---------------------------------------------------------
 -- https://www.gnumed.de/bin/view/Gnumed/GmManualReferenceData
 -- ---------------------------------------------------------
 -- enable this if running locally via
--- psql -d gnumed_vXX -U gm-dbo -f install-data-pack.sql
+-- psql -d gnumed_vXX -U gm-admin -f install-data-pack.sql
 --SET default_transaction_read_only TO OFF;
 
 -- ---------------------------------------------------------

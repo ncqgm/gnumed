@@ -142,12 +142,12 @@ def manage_dynamic_hints(parent=None):
 		if not really_delete:
 			return False
 
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('deleting a dynamic hint'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('deleting a dynamic hint'))
+		if adm_conn is None:
 			return False
-		gmAutoHints.delete_dynamic_hint(link_obj = conn, pk_hint = hint['pk_auto_hint'])
-		conn.commit()
-		conn.close()
+		gmAutoHints.delete_dynamic_hint(link_obj = adm_conn, pk_hint = hint['pk_auto_hint'])
+		adm_conn.commit()
+		adm_conn.close()
 		return True
 	#------------------------------------------------------------
 	def refresh(lctrl):
@@ -531,11 +531,11 @@ class cAutoHintEAPnl(wxgAutoHintEAPnl.wxgAutoHintEAPnl, gmEditArea.cGenericEditA
 
 	#----------------------------------------------------------------
 	def _save_as_new(self):
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('creating a new dynamic hint'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('creating a new dynamic hint'))
+		if adm_conn is None:
 			return False
 
-		curs = conn.cursor()
+		curs = adm_conn.cursor()
 		data = gmAutoHints.create_dynamic_hint (
 			link_obj = curs,		# it seems this MUST be a cursor or else the successfully created row will not show up -- but why ?!?
 			query = self._TCTRL_query.GetValue().strip(),
@@ -556,9 +556,9 @@ class cAutoHintEAPnl(wxgAutoHintEAPnl.wxgAutoHintEAPnl, gmEditArea.cGenericEditA
 			data['popup_type'] = 2
 		else:
 			raise ValueError('no popup type radio button selected - should be impossible')
-		data.save(conn = conn)
-		conn.commit()
-		conn.close()
+		data.save(conn = adm_conn)
+		adm_conn.commit()
+		adm_conn.close()
 
 		self.data = data
 
@@ -566,8 +566,8 @@ class cAutoHintEAPnl(wxgAutoHintEAPnl.wxgAutoHintEAPnl, gmEditArea.cGenericEditA
 
 	#----------------------------------------------------------------
 	def _save_as_update(self):
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('updating an existing dynamic hint'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('updating an existing dynamic hint'))
+		if adm_conn is None:
 			return False
 
 		self.data['title'] = self._TCTRL_title.GetValue().strip()
@@ -586,9 +586,9 @@ class cAutoHintEAPnl(wxgAutoHintEAPnl.wxgAutoHintEAPnl, gmEditArea.cGenericEditA
 			self.data['popup_type'] = 2
 		else:
 			raise ValueError('no popup type radio button selected - should be impossible')
-		self.data.save(conn = conn)
-		conn.commit()
-		conn.close()
+		self.data.save(conn = adm_conn)
+		adm_conn.commit()
+		adm_conn.close()
 
 		return True
 

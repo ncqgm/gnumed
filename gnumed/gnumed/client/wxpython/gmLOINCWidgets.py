@@ -54,14 +54,14 @@ def update_loinc_reference_data():
 
 	wx.EndBusyCursor()
 
-	conn = gmAuthWidgets.get_dbowner_connection(procedure = _('importing LOINC reference data'))
-	if conn is None:
+	adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('importing LOINC reference data'))
+	if adm_conn is None:
 		return False
 
 	wx.BeginBusyCursor()
 
 	# import data
-	if gmLOINC.loinc_import(data_fname = data_fname, license_fname = license_fname, conn = conn):
+	if gmLOINC.loinc_import(data_fname = data_fname, license_fname = license_fname, conn = adm_conn):
 		gmDispatcher.send(signal = 'statustext', msg = _('Successfully imported LOINC reference data.'))
 	else:
 		gmDispatcher.send(signal = 'statustext', msg = _('Importing LOINC reference data failed.'), beep = True)
