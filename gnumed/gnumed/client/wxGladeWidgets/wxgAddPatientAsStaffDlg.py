@@ -64,12 +64,12 @@ class wxgAddPatientAsStaffDlg(wx.Dialog):
 		self._TXT_password_again.SetToolTip(_("The database password must be typed again to enable double-checking to protect against typos."))
 		__gszr_middle.Add(self._TXT_password_again, 1, wx.EXPAND, 0)
 
-		__lbl_dbo_password = wx.StaticText(self, wx.ID_ANY, _("Admin password"), style=wx.ALIGN_RIGHT)
-		__gszr_middle.Add(__lbl_dbo_password, 0, wx.ALIGN_CENTER_VERTICAL | wx.ALIGN_RIGHT | wx.RIGHT, 3)
+		__lbl_adm_password = wx.StaticText(self, wx.ID_ANY, _("Admin password"), style=wx.ALIGN_RIGHT)
+		__gszr_middle.Add(__lbl_adm_password, 0, wx.ALIGN_CENTER_VERTICAL | wx.ALIGN_RIGHT | wx.RIGHT, 3)
 
-		self._TXT_dbo_password = wx.TextCtrl(self, wx.ID_ANY, "", style=wx.TE_PASSWORD)
-		self._TXT_dbo_password.SetToolTip(_("Enlisting GNUmed users is a privileged operation.\nYou must enter the password for the database administrator \"gm-dbo\" here."))
-		__gszr_middle.Add(self._TXT_dbo_password, 1, wx.EXPAND, 0)
+		self._TXT_adm_password = wx.TextCtrl(self, wx.ID_ANY, "", style=wx.TE_PASSWORD)
+		self._TXT_adm_password.SetToolTip(_("Enlisting GNUmed users is a privileged operation.\nYou must enter the password for the administrator \"gm-admin\" here."))
+		__gszr_middle.Add(self._TXT_adm_password, 1, wx.EXPAND, 0)
 
 		__szr_buttons = wx.BoxSizer(wx.HORIZONTAL)
 		__szr_main.Add(__szr_buttons, 0, wx.ALL | wx.EXPAND, 5)

@@ -995,7 +995,28 @@ class gmConnectionPool(gmBorg.cBorg):
 		return conn
 
 	#--------------------------------------------------
-	def get_dbowner_connection(self, readonly:bool=True, verbose:bool=False, connection_name:str=None, autocommit:bool=False, dbo_password:str=None, dbo_account:str='gm-dbo') -> psycopg2.extras.DictConnection:
+	def get_admin_connection(self, readonly:bool=True, verbose:bool=False, connection_name:str=None, autocommit:bool=False, admin_password:str=None, admin_account:str='gm-admin') -> psycopg2.extras.DictConnection:
+		"""Return a connection for the GNUmed admin.
+
+		Will not touch the pool.
+		"""
+		admin_creds = cPGCredentials()
+		admin_creds.user = admin_account
+		admin_creds.password = admin_password
+		admin_creds.database = self.__creds.database
+		admin_creds.host = self.__creds.host
+		admin_creds.port = self.__creds.port
+		return self.get_connection (
+			pooled = False,
+			readonly = readonly,
+			verbose = verbose,
+			connection_name = connection_name,
+			autocommit = autocommit,
+			credentials = admin_creds
+		)
+
+	#--------------------------------------------------
+	def old_get_dbowner_connection(self, readonly:bool=True, verbose:bool=False, connection_name:str=None, autocommit:bool=False, dbo_password:str=None, dbo_account:str='gm-dbo') -> psycopg2.extras.DictConnection:
 		"""Return a connection for the database owner.
 
 		Will not touch the pool.

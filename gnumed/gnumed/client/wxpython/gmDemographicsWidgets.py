@@ -200,12 +200,12 @@ class cTagImageEAPnl(wxgTagImageEAPnl.wxgTagImageEAPnl, gmEditArea.cGenericEditA
 	#----------------------------------------------------------------
 	def _save_as_new(self):
 
-		dbo_conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Creating tag with image'))
-		if dbo_conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Creating tag with image'))
+		if adm_conn is None:
 			return False
 
-		data = gmDemographicRecord.create_tag_image(description = self._TCTRL_description.GetValue().strip(), link_obj = dbo_conn)
-		dbo_conn.close()
+		data = gmDemographicRecord.create_tag_image(description = self._TCTRL_description.GetValue().strip(), link_obj = adm_conn)
+		adm_conn.close()
 
 		data['filename'] = self._TCTRL_filename.GetValue().strip()
 		data.save()
@@ -219,13 +219,13 @@ class cTagImageEAPnl(wxgTagImageEAPnl.wxgTagImageEAPnl, gmEditArea.cGenericEditA
 	#----------------------------------------------------------------
 	def _save_as_update(self):
 
-		# this is somewhat fake as it never actually uses the gm-dbo conn
+		# this is somewhat fake as it never actually uses the gm-admin conn
 		# (although it does verify it)
-		dbo_conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Updating tag with image'))
-		if dbo_conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Updating tag with image'))
+		if adm_conn is None:
 			return False
-		dbo_conn.close()
 
+		adm_conn.close()
 		self.data['description'] = self._TCTRL_description.GetValue().strip()
 		self.data['filename'] = self._TCTRL_filename.GetValue().strip()
 		self.data.save()
@@ -591,13 +591,13 @@ def disable_identity(identity=None):
 		return False
 
 	# get admin connection
-	conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Disabling record'))
+	adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Disabling record'))
 	# - user cancelled
-	if conn is False:
+	if adm_conn is False:
 		return False
 
 	# - error
-	if conn is None:
+	if adm_conn is None:
 		return None
 
 	# disable patient

@@ -77,13 +77,13 @@ def update_atc_reference_data():
 	cfg_file = dlg.GetPath()
 	dlg.DestroyLater()
 
-	conn = gmAuthWidgets.get_dbowner_connection(procedure = _('importing ATC reference data'))
-	if conn is None:
+	adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('importing ATC reference data'))
+	if adm_conn is None:
 		return False
 
 	wx.BeginBusyCursor()
 
-	if gmATC.atc_import(cfg_fname = cfg_file, conn = conn):
+	if gmATC.atc_import(cfg_fname = cfg_file, conn = adm_conn):
 		gmDispatcher.send(signal = 'statustext', msg = _('Successfully imported ATC reference data.'))
 	else:
 		gmDispatcher.send(signal = 'statustext', msg = _('Importing ATC reference data failed.'), beep = True)

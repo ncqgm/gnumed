@@ -52,8 +52,8 @@ _log = logging.getLogger('gm.vacc')
 #----------------------------------------------------------------------
 def regenerate_generic_vaccines():
 
-	dbo_conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Regenerating generic vaccines'))
-	if dbo_conn is None:
+	adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Regenerating generic vaccines'))
+	if adm_conn is None:
 		return False
 
 	wx.BeginBusyCursor()
@@ -61,7 +61,7 @@ def regenerate_generic_vaccines():
 	with open(sql_script_fname, mode = 'w', encoding = 'utf8') as sql_script:
 		sql_script.write(gmVaccDefs.v23_generate_generic_vaccines_SQL())
 	_log.debug('regenerating generic vaccines, SQL script: %s', sql_script_fname)
-	if not gmPG2.run_sql_script(sql_script_fname, conn = dbo_conn):
+	if not gmPG2.run_sql_script(sql_script_fname, conn = adm_conn):
 		wx.EndBusyCursor()
 		w = _('Error regenerating generic vaccines.\n\nSee [%s]') % sql_script_fname
 		t = _('Regenerating generic vaccines')

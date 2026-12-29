@@ -147,7 +147,8 @@ map_client_branch2required_db_version = {
 	'1.6': 21,
 	'1.7': 22,
 	'1.8': 22,		# Yes, SAME as 1.7, no DB change.
-	'1.9': 23
+	'1.9': 23,
+	'2.0': 24
 }
 
 # get columns and data types for a given table
@@ -175,7 +176,7 @@ order by
 	cols.ordinal_position"""
 
 # only works for single-column FKs but that's fine
-# needs gm-dbo, any-doc won't work
+# needs gm-admin, any-doc won't work
 SQL_foreign_key_name = """SELECT
 	fk_tbl.*,
 	(SELECT nspname FROM pg_catalog.pg_namespace WHERE oid = fk_tbl.connamespace) AS constraint_schema,
@@ -856,7 +857,10 @@ def create_role(role:str=None, password:str=None, link_obj=None) -> bool:
 
 	if password:
 		_log.debug('creating role "%s" with password', role)
-		SQL = 'CREATE ROLE "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (role, password)
+		SQL = 'CREATE ROLE "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (
+			role,
+			encrypt_role_password(role = role, password = password, scope = link_obj)
+		)
 	else:
 		_log.debug('creating role "%s" withOUT password', role)
 		SQL = 'CREATE ROLE "%s"' % role
@@ -892,7 +896,10 @@ def create_user_role(user_role:str=None, password:str=None, link_obj=None) -> bo
 
 	_log.debug('creating user (can_login) role "%s"', user_role)
 	# implies LOGIN
-	SQL = 'CREATE USER "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (user_role, password)
+	SQL = 'CREATE USER "%s" WITH ENCRYPTED PASSWORD \'%s\'' % (
+		user_role,
+		encrypt_role_password(role = user_role, password = password, scope = link_obj)
+	)
 	run_rw_query(link_obj = link_obj, sql = SQL, return_data = False)
 	return role_exists(role = user_role, link_obj = link_obj)
 
@@ -917,6 +924,21 @@ def user_needs_password_encryption_switch(user:str=None) -> bool:
 		return False
 
 	_log.debug('PostgreSQL cluster configured for SCRAM-SHA256 password encryption, re-encryption of user password recommended')
+	return True
+
+#------------------------------------------------------------------------
+def encrypt_role_password(role:str=None, password:str=None, algorithm:str=None, scope=None) -> str:
+	if not algorithm:
+		algorithm = 'scram-sha-256'
+	return dbapi.extensions.encrypt_password(password, role, algorithm = algorithm, scope = scope)
+
+#------------------------------------------------------------------------
+def set_role_password(role:str=None, password:str=None, link_obj=None) -> bool:
+	SQL = """ALTER ROLE "%s" WITH ENCRYPTED PASSWORD '%s'""" % (
+		role,
+		encrypt_role_password(role = role, password = password, scope = link_obj)
+	)
+	run_rw_query(link_obj = link_obj, sql = SQL, return_data = False)
 	return True
 
 #------------------------------------------------------------------------
@@ -1177,7 +1199,7 @@ def get_row_history(link_obj:_TLnkObj=None, schema:str=None, table:str=None, pk_
 def revalidate_constraints(link_obj:_TLnkObj=None) -> str | bool:
 	"""Revalidate all database constraints.
 
-	This needs a gm-dbo connection.
+	This needs a gm-admin connection.
 
 	Note that reindexing should have been run *before*
 	this if fixing collations.

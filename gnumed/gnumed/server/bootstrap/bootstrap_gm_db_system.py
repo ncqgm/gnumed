@@ -46,11 +46,31 @@ This script does NOT set up user specific configuration options.
 All definitions are loaded from a config file.
 
 
+GNUmed roles:
+
+* gm-dbo
+	- user role
+	- owns all database objects
+	- can modify the database layout ("schema")
+	- not needed for *running* the client
+	- local login only
+
+* gm-admin
+	- user role
+	- has permissions to modify any database *content*
+	- needed for priviledged operations from within the client
+
+* gm-logins
+	- group role
+	- roles which are allowed to log into a GNUmed database must be members
+	- note that this is different from the PostgreSQL "LOGIN" role attribute
+
+
 --quiet
 --log-file=
 --conf-file=
 
-Requires psycopg 2.7.4.
+Requires psycopg 2.9+
 """
 #==================================================================
 #==================================================================
@@ -135,6 +155,7 @@ _PG_CLUSTER:'cPostgresqlCluster' = None
 #==================================================================
 _GM_LOGINS_GROUP = 'gm-logins'
 _GM_DBO_ROLE = 'gm-dbo'
+_GM_ADM_ROLE = 'gm-admin'
 _REGEX_holy_auth_line = r'local.*samerole.*\+gm-logins'
 _REGEX_holy_auth_line_inactive = r'#\s*local.*samerole.*\+gm-logins'
 
@@ -153,12 +174,19 @@ DROP INDEX IF EXISTS %(idx_schema)s.%(idx_name)s CASCADE;
 CREATE INDEX %(idx_name)s ON %(idx_schema)s.%(idx_table)s(%(idx_col)s);
 """
 
-_MSG_create_gm_dbo = """The database owner [%s] must be created.
+_MSG_create_gm_dbo = """The GNUmed database owner [%s] must be created.
 
 You will have to provide a new password for it.
 
 MAKE SURE to remember the password for later use !
 """ % _GM_DBO_ROLE
+
+_MSG_create_gm_adm = """The GNUmed admin [%s] must be created.
+
+You will have to provide a new password for it.
+
+MAKE SURE to remember the password for later use !
+""" % _GM_ADM_ROLE
 
 #==================================================================
 def get_from_os_env(env_var:str, allow_empty:bool=False):
@@ -290,7 +318,23 @@ def connect(host:str=None, port:int=5432, db:str=None, user:str=None, conn_name:
 #==================================================================
 def get_gm_dbo_password() -> str:
 	_log.info('getting password for [%s] from user', _GM_DBO_ROLE)
-	print("I need the password for the database user [%s]." % _GM_DBO_ROLE)
+	print("I need a password for database user [%s]." % _GM_DBO_ROLE)
+	password = getpass.getpass("Please type the password: ")
+	_log.info('got password')
+	pwd4check = None
+	while pwd4check != password:
+		_log.info('asking for password confirmation')
+		pwd2 = getpass.getpass("Please retype the password: ")
+		if pwd2 == password:
+			break
+		_log.error('password mismatch, asking again')
+		print('Password mismatch. Try again or CTRL-C to abort.')
+	return password
+
+#-----------------------------------------------------------------
+def get_gm_adm_password() -> str:
+	_log.info('getting password for [%s] from user', _GM_ADM_ROLE)
+	print("I need a password for database user [%s]." % _GM_ADM_ROLE)
 	password = getpass.getpass("Please type the password: ")
 	_log.info('got password')
 	pwd4check = None
@@ -432,6 +476,10 @@ class cPostgresqlCluster:
 			_log.error("Cannot create GNUmed database owner.")
 			return False
 
+		if not self.__create_gm_admin():
+			_log.error('Cannot create GNUmed admin.')
+			return False
+
 		# seems superfluous but this GRANTs ADMIN to _GM_DBO_ROLE in GNUmed groups
 		if not self.__setup_groups(admin_role = _GM_DBO_ROLE):
 			_log.error('Cannot grant [%s] ADMIN option on configured group roles.', _GM_DBO_ROLE)
@@ -484,6 +532,34 @@ class cPostgresqlCluster:
 		except:
 			_log.error(">>>[%s]<<< failed." % SQL)
 			_log.exception("Cannot add GNUmed database owner [%s] to group [%s]." % (_GM_DBO_ROLE, _GM_LOGINS_GROUP))
+			cursor.close()
+			return False
+
+		cursor.close()
+		self.conn_superuser_at_maintenance_db.commit()
+		return True
+
+	#--------------------------------------------------------------
+	def __create_gm_admin(self) -> bool:
+		if not gmPG2.user_role_exists(user_role = _GM_ADM_ROLE, link_obj = self.conn_superuser_at_maintenance_db):
+			print_msg(_MSG_create_gm_adm)
+			_gm_adm_pwd = get_gm_adm_password()
+			if not gmPG2.create_user_role(user_role = _GM_ADM_ROLE, password = _gm_adm_pwd, link_obj = self.conn_superuser_at_maintenance_db):
+				return False
+
+		SQL = (
+			'GRANT "%s" TO "%s" WITH ADMIN OPTION;'		# gm-admin in gm-logins; in v17 add: ", INHERIT FALSE, SET FALSE"
+			'ALTER ROLE "%s" NOSUPERUSER NOCREATEDB CREATEROLE LOGIN;'
+		) % (
+			_GM_LOGINS_GROUP, _GM_ADM_ROLE,
+			_GM_ADM_ROLE
+		)
+		cursor = self.conn_superuser_at_maintenance_db.cursor()
+		try:
+			cursor.execute(SQL)
+		except:
+			_log.error(">>>[%s]<<< failed." % SQL)
+			_log.exception("Cannot add GNUmed admin user [%s] to group [%s]." % (_GM_ADM_ROLE, _GM_LOGINS_GROUP))
 			cursor.close()
 			return False
 

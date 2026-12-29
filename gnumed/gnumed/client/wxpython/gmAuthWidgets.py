@@ -314,7 +314,49 @@ def connect_to_database(max_attempts=3, expected_version=None, require_version=T
 	return connected
 
 #================================================================
-def get_dbowner_connection(procedure=None, dbo_password=None, dbo_account='gm-dbo', verbose:bool=True):
+def get_admin_connection(procedure:str=None, admin_password=None, admin_account='gm-admin', verbose:bool=True):
+	if procedure is None:
+		procedure = _('<restricted procedure>')
+	# 1) get password for gm-admin
+	if admin_password is None:
+		admin_password = wx.GetPasswordFromUser (
+			message = _("""
+ [%s]
+
+This is a restricted procedure. We need the
+current password for the GNUmed admin.
+
+Please enter the current password for <%s>:""") % (
+				procedure,
+				admin_account
+			),
+			caption = procedure
+		)
+		if admin_password == '':
+			return None
+
+	gmLog.add_word2hide(admin_password)
+	# 2) connect as gm-admin
+	pool = gmConnectionPool.gmConnectionPool()
+	conn = None
+	try:
+		conn = pool.get_admin_connection (
+			readonly = False,
+			verbose = verbose,
+			admin_password = admin_password,
+			admin_account = admin_account
+		)
+	except Exception:
+		_log.exception('cannot connect as <%s>', admin_account)
+		gmGuiHelpers.gm_show_error (
+			error = _('Cannot connect as GNUmed admin <%s>.') % admin_account,
+			title = procedure
+		)
+		gmPG2.log_database_access(action = 'failed to connect as admin for [%s]' % procedure)
+	return conn
+
+#================================================================
+def old_get_dbowner_connection(procedure=None, dbo_password=None, dbo_account='gm-dbo', verbose:bool=True):
 	if procedure is None:
 		procedure = _('<restricted procedure>')
 
@@ -361,13 +403,11 @@ Please enter the current password for <%s>:""") % (
 def change_gmdbowner_password():
 
 	title = _('Changing GNUmed database owner password')
-
 	dbo_account = wx.GetTextFromUser (
 		message = _("Enter the account name of the GNUmed database owner:"),
 		caption = title,
 		default_value = ''
 	)
-
 	if dbo_account.strip() == '':
 		return False
 
@@ -386,7 +426,6 @@ def change_gmdbowner_password():
 		return False
 
 	gmLog.add_word2hide(dbo_pwd_new_1)
-
 	dbo_pwd_new_2 = wx.GetPasswordFromUser (
 		message = _("""Enter the NEW password for the GNUmed database owner, again.
 
@@ -401,53 +440,8 @@ def change_gmdbowner_password():
 		return False
 
 	# pwd2 == pwd1 at this point so no need to hide (again)
-
-	r"""	On Mon, Mar 13, 2017 at 12:19:22PM -0400, Tom Lane wrote:
-		> Date: Mon, 13 Mar 2017 12:19:22 -0400
-		> From: Tom Lane <tgl@sss.pgh.pa.us>
-		> To: Adrian Klaver <adrian.klaver@aklaver.com>
-		> cc: Schmid Andreas <Andreas.Schmid@bd.so.ch>,
-		>  "'pgsql-general@postgresql.org'" <pgsql-general@postgresql.org>
-		> Subject: Re: [GENERAL] createuser: How to specify a database to connect to
-		> 
-		> Adrian Klaver <adrian.klaver@aklaver.com> writes:
-		> > On 03/13/2017 08:52 AM, Tom Lane wrote:
-		> >> If by "history" you're worried about the server-side statement log, this
-		> >> is merest fantasy: the createuser program is not magic, it just constructs
-		> >> and sends a CREATE USER command for you.  You'd actually be more secure
-		> >> using psql, where (if you're superuser) you could shut off log_statement
-		> >> for your session first.
-		> 
-		> > There is a difference though:
-		> 
-		> > psql> CREATE USER:
-		> 
-		> > postgres-2017-03-13 09:03:27.147 PDT-0LOG:  statement: create user 
-		> > dummy_user with login password '1234';
-		> 
-		> Well, what you're supposed to do is
-		> 
-		> postgres=# create user dummy_user;
-		> postgres=# \password dummy_user
-		> Enter new password: 
-		> Enter it again: 
-		> postgres=# 
-		> 
-		> which will result in sending something like
-		> 
-		> ALTER USER dummy_user PASSWORD 'md5c5e9567bc40082671d02c654260e0e09'
-		> 
-		> You can additionally protect that by wrapping it into one transaction
-		> (if you have a setup where the momentary existence of the role without a
-		> password would be problematic) and/or shutting off logging beforehand.
-	"""
-
-	# this REALLY should be prefixed with md5 and the md5sum sent rather than the pwd
-	cmd = """ALTER ROLE "%s" ENCRYPTED PASSWORD '%s';""" % (
-		dbo_account,
-		dbo_pwd_new_2
-	)
-	gmPG2.run_rw_queries(link_obj = dbo_conn, queries = [{'sql': cmd}], end_tx = True)
+	gmPG2.set_role_password(role = dbo_account, password = dbo_pwd_new_2, link_obj = dbo_conn)
+	dbo_conn.commit()
 	return True
 
 #================================================================

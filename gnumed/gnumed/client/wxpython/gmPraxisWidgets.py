@@ -64,14 +64,14 @@ def show_audit_trail(parent=None):
 	if parent is None:
 		parent = wx.GetApp().GetTopWindow()
 
-	conn = gmAuthWidgets.get_dbowner_connection(procedure = _('showing audit trail'))
-	if conn is None:
+	adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('showing audit trail'))
+	if adm_conn is None:
 		return False
 
 	#-----------------------------------
 	def refresh(lctrl):
 		cmd = 'SELECT * FROM audit.v_audit_trail ORDER BY event_when_ts'
-		rows = gmPG2.run_ro_queries(link_obj = conn, queries = [{'sql': cmd}])
+		rows = gmPG2.run_ro_queries(link_obj = adm_conn, queries = [{'sql': cmd}])
 		lctrl.set_string_items (
 			[ [
 				r['event_when'],
@@ -172,11 +172,11 @@ def configure_workplace_plugins(parent=None):
 
 		include_cfg = dlg.checkbox_is_checked()
 		dlg.DestroyLater()
-		dbo_conn = gmAuthWidgets.get_dbowner_connection(procedure = _('delete workplace'))
-		if not dbo_conn:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('delete workplace'))
+		if not adm_conn:
 			return False
 
-		gmPraxis.delete_workplace(workplace = workplace, conn = dbo_conn, delete_config = include_cfg)
+		gmPraxis.delete_workplace(workplace = workplace, conn = adm_conn, delete_config = include_cfg)
 		return True
 
 	#-----------------------------------

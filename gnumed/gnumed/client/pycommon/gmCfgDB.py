@@ -320,7 +320,7 @@ class cCfgSQL:
 
 		Args:
 			conn: optionally, a connection to use, note that you can only
-				delete your own options, unless conn belongs to gm-dbo
+				delete your own options, unless conn belongs to gm-admin
 			pk_option: primary key in cfg.cfg_item
 		"""
 		if conn is None:

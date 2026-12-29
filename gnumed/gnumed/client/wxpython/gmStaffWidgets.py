@@ -153,51 +153,55 @@ class cEditStaffListDlg(wxgEditStaffListDlg.wxgEditStaffListDlg):
 	#--------------------------------------------------------
 	def _on_activate_button_pressed(self, evt):
 		pk_staff = self._LCTRL_staff.GetItemData(self._LCTRL_staff.GetFirstSelected())
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Activating GNUmed user.'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Activating GNUmed user.'))
+		if adm_conn is None:
 			return False
-		gmStaff.activate_staff(conn = conn, pk_staff = pk_staff)
-		conn.close()
+
+		gmStaff.activate_staff(conn = adm_conn, pk_staff = pk_staff)
+		adm_conn.close()
 		self.__init_ui_data()
 		return True
 	#--------------------------------------------------------
 	def _on_deactivate_button_pressed(self, evt):
 		pk_staff = self._LCTRL_staff.GetItemData(self._LCTRL_staff.GetFirstSelected())
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Deactivating GNUmed user.'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Deactivating GNUmed user.'))
+		if adm_conn is None:
 			return False
-		gmStaff.deactivate_staff(conn = conn, pk_staff = pk_staff)
-		conn.close()
+
+		gmStaff.deactivate_staff(conn = adm_conn, pk_staff = pk_staff)
+		adm_conn.close()
 		self.__init_ui_data()
 		return True
 	#--------------------------------------------------------
 	def _on_delete_button_pressed(self, event):
 		pk_staff = self._LCTRL_staff.GetItemData(self._LCTRL_staff.GetFirstSelected())
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Removing GNUmed user.'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Removing GNUmed user.'))
+		if adm_conn is None:
 			return False
-		success, msg = gmStaff.delete_staff(conn = conn, pk_staff = pk_staff)
-		conn.close()
+
+		success, msg = gmStaff.delete_staff(conn = adm_conn, pk_staff = pk_staff)
+		adm_conn.close()
 		self.__init_ui_data()
 		if not success:
 			gmGuiHelpers.gm_show_error(error = msg, title = _('Removing GNUmed user'))
 			return False
+
 		return True
 	#--------------------------------------------------------
 	def _on_save_button_pressed(self, event):
 		pk_staff = self._LCTRL_staff.GetItemData(self._LCTRL_staff.GetFirstSelected())
 
-		conn = gmAuthWidgets.get_dbowner_connection(procedure = _('Modifying GNUmed user.'))
-		if conn is None:
+		adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('Modifying GNUmed user.'))
+		if adm_conn is None:
 			return False
 
 		staff = gmStaff.cStaff(aPK_obj = pk_staff)
 		staff['short_alias'] = self._TCTRL_alias.GetValue()
 		staff['db_user'] = self._TCTRL_account.GetValue()
 		staff['comment'] = self._TCTRL_comment.GetValue()
-		success, data = staff.save_payload(conn = conn)
+		success, data = staff.save_payload(conn = adm_conn)
 		if not success:
-			conn.close()
+			adm_conn.close()
 			gmGuiHelpers.gm_show_error (
 				error = _('Failed to save changes to GNUmed database user.'),
 				title = _('Modifying GNUmed user')
@@ -206,13 +210,13 @@ class cEditStaffListDlg(wxgEditStaffListDlg.wxgEditStaffListDlg):
 
 		target_role = self._PRW_user_role.GetData()
 		if target_role is not None:
-			if not staff.set_role(conn = conn, role = target_role):
+			if not staff.set_role(conn = adm_conn, role = target_role):
 				gmGuiHelpers.gm_show_error (
 					error = _('Failed to set role [%s] for GNUmed database user.') % self._PRW_user_role.GetValue().strip(),
 					title = _('Modifying GNUmed user')
 				)
 
-		conn.close()
+		adm_conn.close()
 		self.__init_ui_data()
 		return True
 #==========================================================================
@@ -271,23 +275,23 @@ class cAddPatientAsStaffDlg(wxgAddPatientAsStaffDlg.wxgAddPatientAsStaffDlg):
 			if not really_wants_empty_password:
 				return False
 
-		# connect as "gm-dbo"
-		conn = gmAuthWidgets.get_dbowner_connection (
+		# connect as "gm-admin"
+		adm_conn = gmAuthWidgets.get_admin_connection (
 			procedure = _('Enlisting person as user.'),
-			dbo_password = gmTools.none_if(self._TXT_dbo_password.GetValue(), '')
+			admin_password = gmTools.none_if(self._TXT_adm_password.GetValue(), '')
 		)
-		if conn is None:
+		if adm_conn is None:
 			return False
 
 		# create new user
 		success, msg = gmStaff.create_staff (
-			conn = conn,
+			conn = adm_conn,
 			db_account = self._TXT_account.GetValue(),
 			password = self._TXT_password.GetValue(),
 			identity = gmPerson.gmCurrentPatient().ID,
 			short_alias = self._TXT_short_alias.GetValue().strip()
 		)
-		conn.close()
+		adm_conn.close()
 		if not success:
 			gmGuiHelpers.gm_show_error(error = msg, title = _('Adding GNUmed user'))
 			return False

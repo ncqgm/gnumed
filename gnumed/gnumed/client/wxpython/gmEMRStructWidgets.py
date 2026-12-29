@@ -133,10 +133,10 @@ class cEmrItemInfoButton(wx.Button):
 			lines.extend(self.__emr_item.formatted_tech_info)
 			lines.append(gmTools.u_box_horiz_4dashes * 40)
 			lines.extend(self.__emr_item.format())
-			dbo_conn = gmAuthWidgets.get_dbowner_connection(procedure = _('retrieving revision history'))
-			if dbo_conn:
+			adm_conn = gmAuthWidgets.get_admin_connection(procedure = _('retrieving revision history'))
+			if adm_conn:
 				lines.append(gmTools.u_box_horiz_4dashes * 40)
-				lines.extend(self.__emr_item.get_formatted_revision_history(link_obj = dbo_conn))
+				lines.extend(self.__emr_item.get_formatted_revision_history(link_obj = adm_conn))
 			gmGuiHelpers.gm_show_multiline_text (
 				title = _('EMR entry details'),
 				text = '\n'.join(lines),
