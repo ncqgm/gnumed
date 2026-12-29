@@ -16,5 +16,10 @@ set default_transaction_read_only to off;
 -- new user just yet
 GRANT "gnumed_v24" TO "gm-admin" WITH ADMIN OPTION;
 
+-- schema .gm
+GRANT USAGE ON SCHEMA gm TO "gm-admin";
+
+GRANT SELECT ON TABLE gm.obj_export_passphrase TO "gm-admin";
+
 -- --------------------------------------------------------------
 select gm.log_script_insertion('v24-adjust_gm-admin_role.sql', 'v24');
