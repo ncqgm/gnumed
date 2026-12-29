@@ -50,7 +50,7 @@ GNUmed roles:
 
 * gm-dbo
 	- user role
-	- owns all database objects
+	- solely owns all database objects
 	- can modify the database layout ("schema")
 	- not needed for *running* the client
 	- local login only
